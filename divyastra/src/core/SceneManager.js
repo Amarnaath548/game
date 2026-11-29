@@ -195,7 +195,8 @@ export class SceneManager {
       playerPos,
       aimDir,
       shakeX,
-      shakeZ
+      shakeZ,
+      dt
     );
     if (this.map?.updateTreeOcclusion) this.map.updateTreeOcclusion(playerPos, this.camera.position, dt);
   }

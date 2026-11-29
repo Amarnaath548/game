@@ -71,3 +71,22 @@
 .gm-medallion > img.dv-icon-paint { width: 84%; height: 84%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.55)); }
 .sb-sub { width: 42%; height: 42%; bottom: -10%; }
 .sb-sub-0 { right: -16%; } .sb-sub-1 { left: -16%; }
+
+/* Campaign level cards: ribbon sits on the art, name/chip/text fit below, cards stay inside the frame */
+.level-card { height: min(270px, calc(100dvh - 130px)); min-height: 0; }
+.level-card-banner { height: 40%; }
+.level-card-inner { justify-content: flex-start; }
+.level-card .level-num-ribbon.gm-ribbon { position: absolute; top: auto; bottom: 4px; left: 50%; transform: translateX(-50%); margin: 0; }
+.level-card-body { padding: 6px 10px 2px; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.level-card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
+.level-card-footer { flex: 0 0 auto; padding-bottom: 6px; }
+.level-diff-chip { margin-bottom: 3px; }
+@media (max-height: 430px) {
+  #level-select-overlay { padding: 6px 16px; }
+  .level-select-frame { max-height: calc(100dvh - 12px); padding: 30px 22px 14px; }
+  .level-select-header { margin-bottom: 0; }
+  .level-back-btn { min-height: 38px; height: 38px; font-size: 11px; padding: 0 12px; }
+  .level-cards-row { padding: 6px 34px 8px; }
+  .level-card { height: calc(100dvh - 112px); }
+}
+.level-card .level-lock-badge { padding-bottom: 34px; }
