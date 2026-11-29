@@ -79,11 +79,31 @@ const ICONS = {
     <path d="M17 16l17 12-4 0-14-5Z" fill="#fff" opacity=".35"/>`
 };
 
+const PNG = {
+  heart: 'heart',
+  boot: 'boot',
+  magnet: 'magnet',
+  flame: 'flame',
+  clock: 'clock',
+  shield: 'shield',
+  dash: 'dash',
+  coin: 'coin',
+  book: 'book',
+  drop: 'jala',
+  rock: 'prithvi',
+  agni: 'agni',
+  jala: 'jala',
+  prithvi: 'prithvi'
+};
+
 export const paintIcon = (name, size = 40) => {
+  if (PNG[name]) {
+    return `<img class="dv-icon dv-icon-paint" src="/ui/icons/${PNG[name]}.png" width="${size}" height="${size}" alt="" draggable="false">`;
+  }
   const fn = ICONS[name];
   if (!fn) return '';
   uid += 1;
   return wrap(size, fn(`pg${uid}`));
 };
 
-export const ELEMENT_PAINT = { F: 'flame', W: 'drop', E: 'rock' };
+export const ELEMENT_PAINT = { F: 'agni', W: 'jala', E: 'prithvi' };
