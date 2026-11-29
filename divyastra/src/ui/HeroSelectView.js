@@ -1,4 +1,4 @@
-import { HEROES, VALID_HERO_IDS, DEFAULT_UNLOCKED_HEROES } from '../config/constants.js';
+import { HEROES, VALID_HERO_IDS, DEFAULT_UNLOCKED_HEROES, PLAYER_BASE } from '../config/constants.js';
 import { iconGold, iconLock, iconCheck } from './icons.js';
 import { loadAndTrimHero, getHeroSrc } from './HeroImageTrim.js';
 
@@ -68,6 +68,12 @@ export class HeroSelectView {
             <span class="hero-elem-dot"></span>
             <span class="hero-perk-text">${formatPerk(hero.extra)}</span>
           </div>
+          <div class="hero-stats-row">
+            <span>HP ${PLAYER_BASE.MAX_HP}</span>
+            <span>SPD ${PLAYER_BASE.MOVE_SPEED}</span>
+            <span>DASH ${PLAYER_BASE.DASH_COOLDOWN}s</span>
+          </div>
+          ${!isUnlocked ? `<div class="hero-unlock-note">Unlock: ${HERO_UNLOCK_COST} Gold</div>` : ''}
           ${actionHtml}
         </div>
       `;

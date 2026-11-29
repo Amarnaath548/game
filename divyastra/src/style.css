@@ -1,5 +1,23 @@
+:root {
+  --dv-bg: #0d1020;
+  --dv-surface: #1b1f3b;
+  --dv-surface-light: #272c4d;
+  --dv-gold: #e3b04b;
+  --dv-gold-bright: #ffd166;
+  --dv-text: #fdf4dc;
+  --dv-muted: #a8b0c4;
+  --dv-fire: #e4572e;
+  --dv-water: #2fb5c9;
+  --dv-earth: #7fa650;
+  --dv-radius-sm: 8px;
+  --dv-radius-md: 12px;
+  --dv-radius-lg: 18px;
+  --dv-border: 1px solid rgba(227, 176, 75, 0.35);
+}
+
 * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; margin: 0; padding: 0; }
-html, body { width: 100%; height: 100%; overflow: hidden; background: #0d0e15; font-family: system-ui, -apple-system, sans-serif; touch-action: none; overscroll-behavior: none; -webkit-touch-callout: none; color: #fff; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0d0e15; font-family: system-ui, -apple-system, sans-serif; overscroll-behavior: none; -webkit-touch-callout: none; color: #fff; }
+#game-canvas, #hud, .touch-zone { touch-action: none; }
 #game-canvas { display: block; width: 100vw; height: 100vh; }
 
 /* Subtle full-screen vignette overlay */
@@ -166,4 +184,18 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0d0e15; f
 @media (max-height: 440px) {
   .touch-zone { height: 75%; }
   .hero-preview-box { height: 46px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-btn-large,
+  .hero-glow-layer,
+  .lobby-hero-img.active,
+  .element-pick-card,
+  .level-up-banner,
+  .new-astra-pill {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

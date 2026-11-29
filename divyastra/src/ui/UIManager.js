@@ -191,8 +191,16 @@ export class UIManager {
       this.zoneStatusEl.style.color = isSafe ? '#E3B04B' : '#C8431E';
     }
     const hpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
+    const isHpLow = hpPct <= 50 && hpPct > 25;
+    const isHpCrit = hpPct <= 25;
     this.hpFillEl.style.width = `${hpPct}%`;
+    this.hpFillEl.classList.toggle('hp-low', isHpLow);
+    this.hpFillEl.classList.toggle('hp-critical', isHpCrit);
     this.hpTextEl.textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
+    this.hpTextEl.classList.toggle('hp-low', isHpLow);
+    this.hpTextEl.classList.toggle('hp-critical', isHpCrit);
+    const statusEl = this.hpFillEl.closest('#player-status');
+    if (statusEl) statusEl.classList.toggle('hp-critical', isHpCrit);
 
     const currentLvlConfig = getLevelConfig(player.level, player.allowInfiniteLevels) || { xpReq: 0 };
     const nextLvlConfig = getLevelConfig(player.level + 1, player.allowInfiniteLevels) || { xpReq: 999999 };

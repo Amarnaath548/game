@@ -165,6 +165,24 @@
   text-overflow: ellipsis;
 }
 
+.hero-stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #a8b0c4;
+  margin-top: 2px;
+}
+
+.hero-unlock-note {
+  font-size: 10px;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: 0.2px;
+}
+
 .hero-card.gm-card {
   padding: 96px 12px 12px;
   overflow: visible;
