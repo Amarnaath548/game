@@ -156,21 +156,23 @@ export const CAMERA_PHONE = {
 };
 
 export const CAMERA_THIRD_PERSON = {
-  OFFSET_Y: 4.8,
-  OFFSET_Z: 9.5,
-  LOOK_AHEAD_Z: 6.0,
-  LOOK_Y: 1.5,
-  AIM_LOOKAHEAD: 2.5,
-  FOV: 62
+  OFFSET_Y: 10.5,
+  OFFSET_Z: 12.5,
+  LOOK_AHEAD_Z: 1.2,
+  LOOK_Y: 1.4,
+  AIM_LOOKAHEAD: 2.2,
+  YAW_FOLLOW: 1.2,
+  FOV: 54
 };
 
 export const CAMERA_THIRD_PERSON_PHONE = {
-  OFFSET_Y: 4.0,
-  OFFSET_Z: 8.0,
-  LOOK_AHEAD_Z: 5.0,
-  LOOK_Y: 1.4,
-  AIM_LOOKAHEAD: 1.5,
-  FOV: 62
+  OFFSET_Y: 8.8,
+  OFFSET_Z: 10.5,
+  LOOK_AHEAD_Z: 0.9,
+  LOOK_Y: 1.3,
+  AIM_LOOKAHEAD: 1.4,
+  YAW_FOLLOW: 0.8,
+  FOV: 56
 };
 
 export const PLAYER_BASE = {
