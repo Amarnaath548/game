@@ -178,7 +178,7 @@ export class FloatingBarSystem {
         }
       }
 
-      this.projVec.set(actor.x, 3.5, actor.z);
+      this.projVec.set(actor.x, this.camera.position.y < 8 ? 2.9 : 3.5, actor.z); // lower anchor for the chase camera
       this.projVec.project(this.camera);
       if (this.projVec.z > 1) {
         if (state.visible) { el.style.display = 'none'; state.visible = false; }

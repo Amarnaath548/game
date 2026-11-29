@@ -155,24 +155,27 @@ export const CAMERA_PHONE = {
   AIM_LOOKAHEAD: 1.5
 };
 
+// Chase camera: sits behind the hero, turns with the hero's heading, hero offset to the lower left
 export const CAMERA_THIRD_PERSON = {
-  OFFSET_Y: 10.5,
-  OFFSET_Z: 12.5,
-  LOOK_AHEAD_Z: 1.2,
-  LOOK_Y: 1.4,
-  AIM_LOOKAHEAD: 2.2,
-  YAW_FOLLOW: 1.2,
-  FOV: 54
+  DISTANCE: 9.5,
+  HEIGHT: 4.8,
+  SHOULDER: 1.2,
+  LOOK_AHEAD: 7,
+  LOOK_Y: 1.7,
+  FOV: 60,
+  TURN_GAIN: 1.1,
+  TURN_MAX: 1.5
 };
 
 export const CAMERA_THIRD_PERSON_PHONE = {
-  OFFSET_Y: 8.8,
-  OFFSET_Z: 10.5,
-  LOOK_AHEAD_Z: 0.9,
-  LOOK_Y: 1.3,
-  AIM_LOOKAHEAD: 1.4,
-  YAW_FOLLOW: 0.8,
-  FOV: 56
+  DISTANCE: 8.2,
+  HEIGHT: 4.4,
+  SHOULDER: 1.1,
+  LOOK_AHEAD: 6.5,
+  LOOK_Y: 1.6,
+  FOV: 62,
+  TURN_GAIN: 1.1,
+  TURN_MAX: 1.5
 };
 
 export const PLAYER_BASE = {

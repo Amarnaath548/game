@@ -4,8 +4,7 @@ import {
 
 const FOLLOW_RATE_TOP = 6.3;
 const FOLLOW_RATE_THIRD = 10;
-const THIRD_MAX_LAG_X = 4.0;
-const THIRD_MAX_LAG_Z = 4.5;
+const THIRD_MAX_LAG = 3.0;
 const FOV_LERP_RATE = 7.5;
 
 export const CAM_STORAGE_KEY = 'divyastra_cam';
@@ -68,6 +67,7 @@ export class CameraZoom {
     this.currentDistance = getSavedCamDistance();
     this.targetZoom = getCamZoom(this.currentDistance);
     this.currentZoom = this.targetZoom;
+    this.yaw = 0;
   }
 
   isThirdPerson() {
@@ -87,6 +87,22 @@ export class CameraZoom {
   update(lerpSpeed = CAMERA_CONFIG.LERP_SPEED) {
     this.currentZoom += (this.targetZoom - this.currentZoom) * (lerpSpeed || 0.1);
     return this.currentZoom;
+  }
+
+  // Turn the camera toward where the hero is heading (stick up = forward, never turns when backing up)
+  stepYaw(rawMove, dt) {
+    if (!this.isThirdPerson()) { this.yaw = 0; return 0; }
+    const cfg = isTouchDevice() ? CAMERA_THIRD_PERSON_PHONE : CAMERA_THIRD_PERSON;
+    const mag = Math.hypot(rawMove.x, rawMove.z);
+    if (mag > 0.3) {
+      const rel = Math.atan2(rawMove.x, -rawMove.z); // 0 = forward, + = right
+      if (Math.abs(rel) < 2.2) {
+        let rate = Math.max(-cfg.TURN_MAX, Math.min(cfg.TURN_MAX, rel * cfg.TURN_GAIN));
+        if (Math.abs(rel) > 1.2) rate *= 0.25; // mostly sideways = strafe, turn slowly
+        this.yaw += rate * Math.min(mag, 1) * Math.min(Math.max(dt, 0), 0.1);
+      }
+    }
+    return this.yaw;
   }
 
   applyToCamera(camera, desiredPos, lookPos, target, playerPos, aimDir, shakeX = 0, shakeZ = 0, dt = 0.016) {
@@ -109,26 +125,29 @@ export class CameraZoom {
     const pitchBias = thirdPerson ? 1.0 : (CAMERA_CONFIG.PITCH_BIAS || 1.0);
 
     if (thirdPerson) {
-      const yawBiasX = -aimDir.x * (camCfg.YAW_FOLLOW ?? 1.2);
+      // Chase camera: F = where the camera looks on the ground, R = its right side
+      const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
+      const fx = sy, fz = -cy, rx = cy, rz = sy;
+      const dist = camCfg.DISTANCE * zoomMult, sh = camCfg.SHOULDER;
       desiredPos.set(
-        playerPos.x + lookAheadX + yawBiasX + shakeX,
-        camCfg.OFFSET_Y * pitchBias * zoomMult,
-        playerPos.z + (camCfg.OFFSET_Z * pitchBias * zoomMult) + lookAheadZ + shakeZ
+        playerPos.x - fx * dist + rx * sh + shakeX,
+        Math.max(2, camCfg.HEIGHT * zoomMult),
+        playerPos.z - fz * dist + rz * sh + shakeZ
       );
       camera.position.lerp(desiredPos, follow);
 
       lookPos.set(
-        playerPos.x + lookAheadX,
-        camCfg.LOOK_Y ?? 1.4,
-        playerPos.z - (camCfg.LOOK_AHEAD_Z ?? 1.2) + lookAheadZ
+        playerPos.x + fx * camCfg.LOOK_AHEAD + rx * sh,
+        camCfg.LOOK_Y,
+        playerPos.z + fz * camCfg.LOOK_AHEAD + rz * sh
       );
       target.lerp(lookPos, follow);
 
-      // Soft lag clamp so dashes never push the hero out of frame
-      camera.position.x = desiredPos.x + Math.max(-THIRD_MAX_LAG_X, Math.min(THIRD_MAX_LAG_X, camera.position.x - desiredPos.x));
-      camera.position.z = desiredPos.z + Math.max(-THIRD_MAX_LAG_Z, Math.min(THIRD_MAX_LAG_Z, camera.position.z - desiredPos.z));
-      target.x = lookPos.x + Math.max(-THIRD_MAX_LAG_X, Math.min(THIRD_MAX_LAG_X, target.x - lookPos.x));
-      target.z = lookPos.z + Math.max(-THIRD_MAX_LAG_Z, Math.min(THIRD_MAX_LAG_Z, target.z - lookPos.z));
+      // Never let the camera lag so far behind that the hero leaves the frame
+      camera.position.x = desiredPos.x + Math.max(-THIRD_MAX_LAG, Math.min(THIRD_MAX_LAG, camera.position.x - desiredPos.x));
+      camera.position.z = desiredPos.z + Math.max(-THIRD_MAX_LAG, Math.min(THIRD_MAX_LAG, camera.position.z - desiredPos.z));
+      target.x = lookPos.x + Math.max(-THIRD_MAX_LAG, Math.min(THIRD_MAX_LAG, target.x - lookPos.x));
+      target.z = lookPos.z + Math.max(-THIRD_MAX_LAG, Math.min(THIRD_MAX_LAG, target.z - lookPos.z));
     } else {
       desiredPos.set(
         playerPos.x + lookAheadX + shakeX,

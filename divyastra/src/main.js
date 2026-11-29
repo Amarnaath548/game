@@ -177,6 +177,8 @@ function animate() {
 
     sceneManager.checkPerformanceFallback(dt, particleSys);
     const effectiveRange = (player.currentSpell?.range || 24) * (player.perks.includes('SNIPER_VELOCITY') ? 1.35 : 1.0);
+    input.chase = sceneManager.zoom.isThirdPerson();
+    input.camYaw = sceneManager.zoom.stepYaw(input.rawMove, dt);
     input.update(player.group.position, spawnManager.bots, effectiveRange);
     if (input.moveDir.x !== 0 || input.moveDir.z !== 0) tutorialHints.onMove();
     if (player.dashTimer > 0 && player.dashTimer - dt <= 0) {

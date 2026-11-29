@@ -6,6 +6,13 @@ export class InputManager {
     this.camera = camera;
     this.moveDir = { x: 0, z: 0 };
     this.aimDir = { x: 0, z: 1 };
+    // Raw stick/keys (screen space: up = forward). moveDir/aimDir are world space = raw rotated by camYaw.
+    this.rawMove = { x: 0, z: 0 };
+    this.rawAim = { x: 0, z: 0 };
+    this.rawAimActive = false;
+    this.camYaw = 0;
+    this.chase = false;      // true while the chase (third-person) camera is active
+    this.hasAimed = false;
     this.isAiming = false;
     this.fireReleased = false;
     this.dashRequested = false;
@@ -84,11 +91,11 @@ export class InputManager {
           const dist = Math.hypot(dx, dy), angle = Math.atan2(dy, dx), clamped = Math.min(dist, maxRadius);
           leftKnob.style.transform = `translate(${Math.cos(angle) * clamped}px, ${Math.sin(angle) * clamped}px)`;
           if (dist > 6) {
-            this.moveDir.x = (dx / dist) * (clamped / maxRadius);
-            this.moveDir.z = (dy / dist) * (clamped / maxRadius);
+            this.rawMove.x = (dx / dist) * (clamped / maxRadius);
+            this.rawMove.z = (dy / dist) * (clamped / maxRadius);
           } else {
-            this.moveDir.x = 0;
-            this.moveDir.z = 0;
+            this.rawMove.x = 0;
+            this.rawMove.z = 0;
           }
         }
       }
@@ -98,8 +105,8 @@ export class InputManager {
       for (const touch of e.changedTouches) {
         if (touch.identifier === leftId) {
           leftId = null;
-          this.moveDir.x = 0;
-          this.moveDir.z = 0;
+          this.rawMove.x = 0;
+          this.rawMove.z = 0;
           leftBase.style.display = 'none';
         }
       }
@@ -130,8 +137,9 @@ export class InputManager {
           const dist = Math.hypot(dx, dy), angle = Math.atan2(dy, dx), clamped = Math.min(dist, maxRadius);
           rightKnob.style.transform = `translate(${Math.cos(angle) * clamped}px, ${Math.sin(angle) * clamped}px)`;
           if (dist > 10) {
-            this.aimDir.x = dx / dist;
-            this.aimDir.z = dy / dist;
+            this.rawAim.x = dx / dist;
+            this.rawAim.z = dy / dist;
+            this.rawAimActive = true;
             this.dragRatio = clamped / maxRadius;
           }
         }
@@ -143,6 +151,7 @@ export class InputManager {
         if (touch.identifier === rightId) {
           rightId = null;
           this.isAiming = false;
+          this.rawAimActive = false;
           this.fireReleased = true;
           rightBase.style.display = 'none';
         }
@@ -172,8 +181,8 @@ export class InputManager {
       if (this.keys['KeyA'] || this.keys['ArrowLeft']) kx -= 1;
       if (this.keys['KeyD'] || this.keys['ArrowRight']) kx += 1;
       const len = Math.hypot(kx, kz);
-      this.moveDir.x = len > 0 ? kx / len : 0;
-      this.moveDir.z = len > 0 ? kz / len : 0;
+      this.rawMove.x = len > 0 ? kx / len : 0;
+      this.rawMove.z = len > 0 ? kz / len : 0;
 
       this.raycaster.setFromCamera(this.mouseNormalized, this.camera);
       if (this.raycaster.ray.intersectPlane(this.groundPlane, this.intersectPlanePoint)) {
@@ -185,6 +194,21 @@ export class InputManager {
           this.dragRatio = Math.max(0.2, Math.min(1.0, dist / spellRange));
         }
       }
+    }
+
+    if (this.isAiming) this.hasAimed = true;
+    // Chase camera: until the player aims, the hero looks where the camera looks
+    if (this.chase && !this.hasAimed) {
+      this.aimDir.x = Math.sin(this.camYaw);
+      this.aimDir.z = -Math.cos(this.camYaw);
+    }
+    // Camera-relative input -> world space (yaw 0 = classic screen-space controls)
+    const cy = Math.cos(this.camYaw), sy = Math.sin(this.camYaw);
+    this.moveDir.x = cy * this.rawMove.x - sy * this.rawMove.z;
+    this.moveDir.z = sy * this.rawMove.x + cy * this.rawMove.z;
+    if (this.usingTouch && this.rawAimActive) {
+      this.aimDir.x = cy * this.rawAim.x - sy * this.rawAim.z;
+      this.aimDir.z = sy * this.rawAim.x + cy * this.rawAim.z;
     }
 
     if (AIM_ASSIST && potentialTargets.length > 0) {
