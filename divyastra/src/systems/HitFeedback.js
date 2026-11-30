@@ -4,6 +4,7 @@ export class HitFeedback {
     this.player = deps.player;
     this.hitStopTimer = 0;
     this.lastHitStopTime = -999;
+    this.onPlayerHit = null;
   }
 
   static isShakeEnabled() {
@@ -46,6 +47,10 @@ export class HitFeedback {
       const dx = target.x - this.player.x;
       const dz = target.z - this.player.z;
       if (dx * dx + dz * dz > 900) isWithinRange = false;
+    }
+
+    if (isTargetPlayer && damage > 0 && owner && owner !== this.player && owner.x !== undefined) {
+      this.onPlayerHit?.(owner);
     }
 
     // 1. Material Flash

@@ -31,6 +31,7 @@ import { setDifficulty } from './config/difficulty.js';
 import { SettingsView } from './ui/SettingsView.js';
 import { updateVisibilityCulling } from './systems/VisibilityCulling.js';
 import { assetLoader } from './core/AssetLoader.js';
+import { OffscreenIndicators } from './ui/OffscreenIndicators.js';
 
 // Core Systems
 const sceneManager = new SceneManager();
@@ -52,6 +53,7 @@ const killFeed = new KillFeed();
 const banners = new BannerManager();
 const astraVisuals = new AstraVisuals(sceneManager.scene);
 const arenaInteractables = new ArenaInteractables(sceneManager.scene, sceneManager.obelisks, particleSys, sound);
+const offscreenIndicators = new OffscreenIndicators();
 
 // Player Entity
 const player = new Player(sceneManager.scene, input);
@@ -88,6 +90,9 @@ const spawnManager = new SpawnManager(sceneManager.scene, gems, healthOrbs);
 const combatResolver = new CombatResolver({
   sceneManager, sound, particleSys, damageNumbers, killFeed, banners, spawnManager, player, projectiles, questManager, meta, spellbookManager, astraVisuals, arenaInteractables
 });
+combatResolver.hitFeedback.onPlayerHit = (attacker) => {
+  if (input.chase) offscreenIndicators.flashDamageArc(attacker, sceneManager.camera);
+};
 const matchManager = new MatchManager({
   sceneManager, sound, meta, ui: null, banners, floatingBars, damageNumbers, killFeed,
   particleSys, player, spawnManager, combatResolver, projectiles, projPool, gemPool, orbPool, questManager, spellbookManager, arenaInteractables, campaignManager, endlessManager
@@ -215,8 +220,10 @@ function animate() {
     if (devPanel) devPanel.updateCircles(matchManager.getAllAliveActors());
     sceneManager.zoom.setCombatState({ dashing: player.dashTimer > 0, aiming: input.isAiming });
     sceneManager.updateCamera(player.group.position, input.aimDir, dt);
+    offscreenIndicators.update(dt, input.chase, player, spawnManager.bots, sceneManager.camera);
     if (frameCount % 3 === 0) updateVisibilityCulling(sceneManager, spawnManager, arenaInteractables, player);
   } else {
+    offscreenIndicators.hideAll();
     if (crosshairEl && crosshairEl.style.display !== 'none') crosshairEl.style.display = 'none';
     const time = totalTime * 0.2;
     sceneManager.camera.position.x = Math.sin(time) * 45;
