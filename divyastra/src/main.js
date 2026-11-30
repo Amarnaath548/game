@@ -170,6 +170,7 @@ function animate() {
     // Hit-stop: freeze actor animation & projectiles, keep camera & HUD running
     if (combatResolver.hitFeedback.update(dt)) {
       damageNumbers.update(dt);
+      sceneManager.zoom.setCombatState({ dashing: player.dashTimer > 0, aiming: input.isAiming });
       sceneManager.updateCamera(player.group.position, input.aimDir, dt);
       sceneManager.render();
       return;
@@ -205,6 +206,7 @@ function animate() {
     spawnManager.updateProps(dt);
     matchManager.update(dt);
     if (devPanel) devPanel.updateCircles(matchManager.getAllAliveActors());
+    sceneManager.zoom.setCombatState({ dashing: player.dashTimer > 0, aiming: input.isAiming });
     sceneManager.updateCamera(player.group.position, input.aimDir, dt);
     if (frameCount % 3 === 0) updateVisibilityCulling(sceneManager, spawnManager, arenaInteractables, player);
   } else {

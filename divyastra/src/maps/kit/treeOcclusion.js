@@ -42,6 +42,9 @@ export function updateTreeOcclusion(map, playerPos, cameraPos, dt = 0.016) {
   const pz = playerPos.z;
   const vx = cameraPos.x - px;
   const vz = cameraPos.z - pz;
+  const chase = !!map.chaseCamera;
+  const segLenSq = vx * vx + vz * vz;
+  const invSegLenSq = segLenSq > 1e-6 ? 1 / segLenSq : 0;
   const groups = map.treeOcclusionGroups;
   const lerpSpeed = Math.min(1.0, dt * 10);
 
@@ -63,11 +66,23 @@ export function updateTreeOcclusion(map, playerPos, cameraPos, dt = 0.016) {
       if (checkDist) {
         const dx = xs[i] - px;
         const dz = zs[i] - pz;
-        const distSq = dx * dx + dz * dz;
-        if (distSq <= 64 && (dx * vx + dz * vz) > 0) {
-          targetH[i] = 0.3;
+        if (chase) {
+          const t = (dx * vx + dz * vz) * invSegLenSq;
+          if (t >= 0.05 && t <= 1.0) {
+            const perpX = dx - t * vx;
+            const perpZ = dz - t * vz;
+            const maxD = 1.2 * sxs[i] + 1.5;
+            targetH[i] = (perpX * perpX + perpZ * perpZ < maxD * maxD) ? 0.3 : 1.0;
+          } else {
+            targetH[i] = 1.0;
+          }
         } else {
-          targetH[i] = 1.0;
+          const distSq = dx * dx + dz * dz;
+          if (distSq <= 64 && (dx * vx + dz * vz) > 0) {
+            targetH[i] = 0.3;
+          } else {
+            targetH[i] = 1.0;
+          }
         }
       }
 

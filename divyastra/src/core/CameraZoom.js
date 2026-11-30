@@ -1,11 +1,15 @@
 import {
   CAMERA_CONFIG, CAMERA_PHONE, CAMERA_THIRD_PERSON, CAMERA_THIRD_PERSON_PHONE
 } from '../config/constants.js';
+import { resolveCameraDistance } from './CameraCollision.js';
 
 const FOLLOW_RATE_TOP = 6.3;
 const FOLLOW_RATE_THIRD = 10;
 const THIRD_MAX_LAG = 3.0;
 const FOV_LERP_RATE = 7.5;
+const COMBAT_LERP_RATE = 8;
+const COLLISION_IN_RATE = 25;
+const COLLISION_OUT_RATE = 4;
 
 export const CAM_STORAGE_KEY = 'divyastra_cam';
 
@@ -68,6 +72,21 @@ export class CameraZoom {
     this.targetZoom = getCamZoom(this.currentDistance);
     this.currentZoom = this.targetZoom;
     this.yaw = 0;
+    this.map = null;
+    this.collisionFrac = 1.0;
+    this.dashing = false;
+    this.aiming = false;
+    this.combatDistOffset = 0;
+    this.combatFovOffset = 0;
+  }
+
+  setMap(map) {
+    this.map = map;
+  }
+
+  setCombatState({ dashing = false, aiming = false } = {}) {
+    this.dashing = !!dashing;
+    this.aiming = !!aiming;
   }
 
   isThirdPerson() {
@@ -125,15 +144,34 @@ export class CameraZoom {
     const pitchBias = thirdPerson ? 1.0 : (CAMERA_CONFIG.PITCH_BIAS || 1.0);
 
     if (thirdPerson) {
+      const combatLerp = 1 - Math.exp(-COMBAT_LERP_RATE * safeDt);
+      const targetCombatDist = (this.dashing ? 0.9 : 0) + (this.aiming ? -0.7 : 0);
+      const targetCombatFov = (this.dashing ? 6 : 0) + (this.aiming ? -3 : 0);
+      this.combatDistOffset += (targetCombatDist - this.combatDistOffset) * combatLerp;
+      this.combatFovOffset += (targetCombatFov - this.combatFovOffset) * combatLerp;
+
       // Chase camera: F = where the camera looks on the ground, R = its right side
       const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
       const fx = sy, fz = -cy, rx = cy, rz = sy;
-      const dist = camCfg.DISTANCE * zoomMult, sh = camCfg.SHOULDER;
+      const dist = camCfg.DISTANCE * zoomMult + this.combatDistOffset;
+      const sh = camCfg.SHOULDER;
       desiredPos.set(
         playerPos.x - fx * dist + rx * sh + shakeX,
-        Math.max(2, camCfg.HEIGHT * zoomMult),
+        Math.max(1.8, camCfg.HEIGHT * zoomMult),
         playerPos.z - fz * dist + rz * sh + shakeZ
       );
+
+      const targetFrac = resolveCameraDistance(this.map, playerPos, desiredPos);
+      const colRate = targetFrac < this.collisionFrac ? COLLISION_IN_RATE : COLLISION_OUT_RATE;
+      const colLerp = 1 - Math.exp(-colRate * safeDt);
+      this.collisionFrac += (targetFrac - this.collisionFrac) * colLerp;
+      if (this.collisionFrac < 0.999) {
+        desiredPos.x = playerPos.x + (desiredPos.x - playerPos.x) * this.collisionFrac;
+        desiredPos.z = playerPos.z + (desiredPos.z - playerPos.z) * this.collisionFrac;
+        desiredPos.y += (1 - this.collisionFrac) * 0.8;
+      }
+      desiredPos.y = Math.max(1.8, desiredPos.y);
+
       camera.position.lerp(desiredPos, follow);
 
       lookPos.set(
@@ -149,6 +187,9 @@ export class CameraZoom {
       target.x = lookPos.x + Math.max(-THIRD_MAX_LAG, Math.min(THIRD_MAX_LAG, target.x - lookPos.x));
       target.z = lookPos.z + Math.max(-THIRD_MAX_LAG, Math.min(THIRD_MAX_LAG, target.z - lookPos.z));
     } else {
+      this.collisionFrac = 1.0;
+      this.combatDistOffset = 0;
+      this.combatFovOffset = 0;
       desiredPos.set(
         playerPos.x + lookAheadX + shakeX,
         camCfg.OFFSET_Y * pitchBias * zoomMult,
@@ -166,7 +207,7 @@ export class CameraZoom {
       }
     }
 
-    const targetFov = thirdPerson ? (camCfg.FOV || 54) : (CAMERA_CONFIG.FOV || 58);
+    const targetFov = thirdPerson ? ((camCfg.FOV || 62) + this.combatFovOffset) : (CAMERA_CONFIG.FOV || 58);
     if (Math.abs(camera.fov - targetFov) > 0.05) {
       const fovLerp = 1 - Math.exp(-FOV_LERP_RATE * safeDt);
       camera.fov += (targetFov - camera.fov) * fovLerp;

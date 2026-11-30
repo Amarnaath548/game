@@ -12,6 +12,7 @@ export class ArenaMap {
     this.radius = opts.radius ?? 120;
     this.layout = makeLayout(this.radius, opts.anchors);
     this.obstacles = opts.obstacles ?? [];
+    this.chaseCamera = false;
     this.rng = mulberry32(theme.seed ?? 2026);
     this.dummy = new THREE.Object3D();
     this.placed = [];

@@ -132,6 +132,7 @@ export class SceneManager {
       }
     });
     this.mapId = mapId;
+    if (this.zoom?.setMap) this.zoom.setMap(this.map);
   }
 
   async applyBiome(biomeKey = null, bushes = []) {
@@ -198,7 +199,10 @@ export class SceneManager {
       shakeZ,
       dt
     );
-    if (this.map?.updateTreeOcclusion) this.map.updateTreeOcclusion(playerPos, this.camera.position, dt);
+    if (this.map?.updateTreeOcclusion) {
+      this.map.chaseCamera = this.zoom.isThirdPerson();
+      this.map.updateTreeOcclusion(playerPos, this.camera.position, dt);
+    }
   }
 
   onResize() {
