@@ -137,6 +137,7 @@ combatResolver.playerShoot = (input) => { origPlayerShoot(input); devTools.onPla
 // Debug Overlay (?debug=1)
 const isDebug = new URLSearchParams(window.location.search).get('debug') === '1';
 const debugEl = document.getElementById('debug-overlay');
+const crosshairEl = document.getElementById('crosshair');
 if (isDebug && debugEl) debugEl.style.display = 'block';
 let debugTimer = 0, debugFrames = 0;
 
@@ -179,8 +180,14 @@ function animate() {
     sceneManager.checkPerformanceFallback(dt, particleSys);
     const effectiveRange = (player.currentSpell?.range || 24) * (player.perks.includes('SNIPER_VELOCITY') ? 1.35 : 1.0);
     input.chase = sceneManager.zoom.isThirdPerson();
-    input.camYaw = sceneManager.zoom.stepYaw(input.rawMove, dt);
+    if (input.chase) input.look.stepKeys(input.keys, dt);
+    else input.look.reset();
+    input.camYaw = sceneManager.zoom.stepYaw(input.look.consumeYaw(), input.look.consumePitch(), dt);
     input.update(player.group.position, spawnManager.bots, effectiveRange);
+    if (crosshairEl) {
+      crosshairEl.style.display = input.chase ? 'block' : 'none';
+      if (input.chase) crosshairEl.classList.toggle('has-target', !!input.aimAssistTarget);
+    }
     if (input.moveDir.x !== 0 || input.moveDir.z !== 0) tutorialHints.onMove();
     if (player.dashTimer > 0 && player.dashTimer - dt <= 0) {
       sound.playDash(); tutorialHints.onDash();
@@ -210,6 +217,7 @@ function animate() {
     sceneManager.updateCamera(player.group.position, input.aimDir, dt);
     if (frameCount % 3 === 0) updateVisibilityCulling(sceneManager, spawnManager, arenaInteractables, player);
   } else {
+    if (crosshairEl && crosshairEl.style.display !== 'none') crosshairEl.style.display = 'none';
     const time = totalTime * 0.2;
     sceneManager.camera.position.x = Math.sin(time) * 45;
     sceneManager.camera.position.z = Math.cos(time) * 45;

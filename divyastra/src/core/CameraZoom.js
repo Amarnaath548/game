@@ -72,6 +72,8 @@ export class CameraZoom {
     this.targetZoom = getCamZoom(this.currentDistance);
     this.currentZoom = this.targetZoom;
     this.yaw = 0;
+    this.pitchOffset = 0;
+    this.noLookTimer = 0;
     this.map = null;
     this.collisionFrac = 1.0;
     this.dashing = false;
@@ -108,17 +110,25 @@ export class CameraZoom {
     return this.currentZoom;
   }
 
-  // Turn the camera toward where the hero is heading (stick up = forward, never turns when backing up)
-  stepYaw(rawMove, dt) {
-    if (!this.isThirdPerson()) { this.yaw = 0; return 0; }
-    const cfg = isTouchDevice() ? CAMERA_THIRD_PERSON_PHONE : CAMERA_THIRD_PERSON;
-    const mag = Math.hypot(rawMove.x, rawMove.z);
-    if (mag > 0.3) {
-      const rel = Math.atan2(rawMove.x, -rawMove.z); // 0 = forward, + = right
-      if (Math.abs(rel) < 2.2) {
-        let rate = Math.max(-cfg.TURN_MAX, Math.min(cfg.TURN_MAX, rel * cfg.TURN_GAIN));
-        if (Math.abs(rel) > 1.2) rate *= 0.25; // mostly sideways = strafe, turn slowly
-        this.yaw += rate * Math.min(mag, 1) * Math.min(Math.max(dt, 0), 0.1);
+  // Yaw & pitch only change from explicit look input; pitch eases back to 0 after 2s idle
+  stepYaw(lookDeltaYaw = 0, lookDeltaPitch = 0, dt = 0.016) {
+    if (!this.isThirdPerson()) {
+      this.yaw = 0;
+      this.pitchOffset = 0;
+      this.noLookTimer = 0;
+      return 0;
+    }
+    const safeDt = Math.min(Math.max(dt, 0), 0.1);
+    if (lookDeltaYaw !== 0 || lookDeltaPitch !== 0) {
+      this.yaw += lookDeltaYaw;
+      this.pitchOffset = Math.max(-0.15, Math.min(0.30, this.pitchOffset + lookDeltaPitch));
+      this.noLookTimer = 0;
+    } else {
+      this.noLookTimer += safeDt;
+      if (this.noLookTimer >= 2.0) {
+        const ease = 1 - Math.exp(-1.5 * safeDt);
+        this.pitchOffset += (0 - this.pitchOffset) * ease;
+        if (Math.abs(this.pitchOffset) < 0.0005) this.pitchOffset = 0;
       }
     }
     return this.yaw;
@@ -157,7 +167,7 @@ export class CameraZoom {
       const sh = camCfg.SHOULDER;
       desiredPos.set(
         playerPos.x - fx * dist + rx * sh + shakeX,
-        Math.max(1.8, camCfg.HEIGHT * zoomMult),
+        Math.max(1.8, camCfg.HEIGHT * zoomMult + this.pitchOffset * 6),
         playerPos.z - fz * dist + rz * sh + shakeZ
       );
 
@@ -176,7 +186,7 @@ export class CameraZoom {
 
       lookPos.set(
         playerPos.x + fx * camCfg.LOOK_AHEAD + rx * sh,
-        camCfg.LOOK_Y,
+        camCfg.LOOK_Y + this.pitchOffset * -3,
         playerPos.z + fz * camCfg.LOOK_AHEAD + rz * sh
       );
       target.lerp(lookPos, follow);

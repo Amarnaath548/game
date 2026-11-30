@@ -228,10 +228,19 @@ export class Player extends Actor {
     }
 
     const aimAngle = Math.atan2(this.input.aimDir.x, this.input.aimDir.z);
+    if (this.input.chase && !this._chaseFaceInit) {
+      this.faceYaw = Math.atan2(Math.sin(this.input.camYaw), -Math.cos(this.input.camYaw));
+      this.visualMesh.rotation.y = this.faceYaw;
+      this._chaseFaceInit = true;
+    } else if (!this.input.chase) {
+      this._chaseFaceInit = false;
+    }
     if (this.glbHero?.isRigged) {
       const moveLen = Math.hypot(this.input.moveDir.x, this.input.moveDir.z);
       const realSpeed = this.dashTimer > 0 ? PLAYER_BASE.DASH_SPEED : Math.min(1, moveLen) * moveSpeed;
-      updateActorFacing(this, dt, this.input.moveDir.x, this.input.moveDir.z, this.input.aimDir.x, this.input.aimDir.z, this.input.isAiming, realSpeed);
+      const fx = this.input.chase ? Math.sin(this.input.camYaw) : this.input.aimDir.x;
+      const fz = this.input.chase ? -Math.cos(this.input.camYaw) : this.input.aimDir.z;
+      updateActorFacing(this, dt, this.input.moveDir.x, this.input.moveDir.z, fx, fz, this.input.isAiming, realSpeed, this.input.chase ? 0.6 : 0.4);
     } else {
       this.visualMesh.rotation.y = aimAngle;
     }

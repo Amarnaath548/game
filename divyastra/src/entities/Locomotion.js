@@ -36,10 +36,10 @@ export function snapFaceYaw(actor, yaw) {
 /**
  * Updates actor.faceYaw for rigged GLB heroes based on aiming, casting, and movement.
  */
-export function updateActorFacing(actor, dt, moveX, moveZ, aimX, aimZ, isAiming, realSpeed) {
+export function updateActorFacing(actor, dt, moveX, moveZ, aimX, aimZ, isAiming, realSpeed, postCastHold = POST_CAST_HOLD) {
   const isCasting = !!(actor.glbHero?.isCasting || actor.castTimer > 0);
   if (isCasting) {
-    actor.postCastTimer = POST_CAST_HOLD;
+    actor.postCastTimer = postCastHold;
   } else if (actor.postCastTimer > 0) {
     actor.postCastTimer = Math.max(0, actor.postCastTimer - dt);
   }
