@@ -39,6 +39,11 @@ export class LookControl {
     return true;
   }
 
+  addDelta(dx, dy) {
+    this.pendingYaw += dx * LOOK_YAW_SENS;
+    this.pendingPitch -= dy * LOOK_PITCH_SENS;
+  }
+
   startMouseDrag(e) {
     this.isMouseDragging = true;
     this.lastMouseX = e.clientX;

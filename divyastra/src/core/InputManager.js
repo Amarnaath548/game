@@ -125,7 +125,7 @@ export class InputManager {
     leftZone.addEventListener('touchend', endLeft);
     leftZone.addEventListener('touchcancel', endLeft);
 
-    let rightId = null, rightOrigin = { x: 0, y: 0 }, castStartTime = 0, castMaxMove = 0;
+    let rightId = null, rightOrigin = { x: 0, y: 0 }, rightLast = { x: 0, y: 0 }, castStartTime = 0, castMaxMove = 0;
 
     rightZone.addEventListener('touchstart', (e) => {
       e.preventDefault();
@@ -139,6 +139,7 @@ export class InputManager {
         if (rightId === null) {
           rightId = touch.identifier;
           rightOrigin = { x: touch.clientX, y: touch.clientY };
+          rightLast = { x: touch.clientX, y: touch.clientY };
           castStartTime = performance.now();
           castMaxMove = 0;
           rightBase.style.display = 'block';
@@ -157,8 +158,13 @@ export class InputManager {
           const dx = touch.clientX - rightOrigin.x, dy = touch.clientY - rightOrigin.y;
           const dist = Math.hypot(dx, dy), angle = Math.atan2(dy, dx), clamped = Math.min(dist, maxRadius);
           if (dist > castMaxMove) castMaxMove = dist;
+          if (this.chase) {
+            // Third person: dragging while firing also turns the camera
+            this.look.addDelta(touch.clientX - rightLast.x, touch.clientY - rightLast.y);
+            rightLast = { x: touch.clientX, y: touch.clientY };
+          }
           rightKnob.style.transform = `translate(${Math.cos(angle) * clamped}px, ${Math.sin(angle) * clamped}px)`;
-          if (dist > 10) {
+          if (dist > 10 && !this.chase) {
             this.rawAim.x = dx / dist;
             this.rawAim.z = dy / dist;
             this.rawAimActive = true;
