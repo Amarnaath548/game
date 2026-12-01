@@ -109,8 +109,8 @@ export class OffscreenIndicators {
 
     const vw = window.innerWidth, vh = window.innerHeight;
     const cx0 = vw * 0.5, cy0 = vh * 0.5;
-    const minX = Math.min(200, vw * 0.45), maxX = Math.max(minX + 10, vw - 90);
-    const minY = Math.min(70, vh * 0.45), maxY = Math.max(minY + 10, vh - 120);
+    const minX = 26, maxX = Math.max(minX + 10, vw - 86);
+    const minY = 64, maxY = Math.max(minY + 10, vh - 62);
     let slotIdx = 0;
 
     for (let i = 0; i < POOL_SIZE; i++) {

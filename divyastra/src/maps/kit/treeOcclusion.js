@@ -67,14 +67,24 @@ export function updateTreeOcclusion(map, playerPos, cameraPos, dt = 0.016) {
         const dx = xs[i] - px;
         const dz = zs[i] - pz;
         if (chase) {
-          const t = (dx * vx + dz * vz) * invSegLenSq;
-          if (t >= 0.05 && t <= 1.0) {
-            const perpX = dx - t * vx;
-            const perpZ = dz - t * vz;
-            const maxD = 1.2 * sxs[i] + 1.5;
-            targetH[i] = (perpX * perpX + perpZ * perpZ < maxD * maxD) ? 0.3 : 1.0;
+          // Canopy radius is roughly 5x the trunk scale (roots and lobes reach further): flatten trees the camera sits under,
+          // and trees whose canopy crosses the camera->hero line.
+          const cdx = xs[i] - cameraPos.x;
+          const cdz = zs[i] - cameraPos.z;
+          const underR = 6.5 * sxs[i] + 2.5;
+          // Chase camera sits at tree-top height, so squashing a canopy still leaves it in front of the lens: shrink it away.
+          if (cdx * cdx + cdz * cdz < underR * underR) {
+            targetH[i] = 0.04;
           } else {
-            targetH[i] = 1.0;
+            const t = (dx * vx + dz * vz) * invSegLenSq;
+            if (t >= 0.05 && t <= 1.0) {
+              const perpX = dx - t * vx;
+              const perpZ = dz - t * vz;
+              const maxD = 3.5 * sxs[i] + 1.5;
+              targetH[i] = (perpX * perpX + perpZ * perpZ < maxD * maxD) ? 0.04 : 1.0;
+            } else {
+              targetH[i] = 1.0;
+            }
           }
         } else {
           const distSq = dx * dx + dz * dz;
