@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { AIM_ASSIST } from '../config/constants.js';
 import { LookControl, applyAimAssist } from './LookControl.js';
+import { bindTouchControls } from './TouchControls.js';
 
 export class InputManager {
   constructor(camera) {
@@ -13,11 +14,13 @@ export class InputManager {
     this.rawAimActive = false;
     this.camYaw = 0;
     this.chase = false;      // true while the chase (third-person) camera is active
+    this.matchActive = false;
     this.isAiming = false;
     this.fireReleased = false;
     this.dashRequested = false;
     this.dragRatio = 1.0;
     this.aimAssistTarget = null;
+    this.onPointerLockChange = null;
     this.look = new LookControl();
 
     this.keys = {};
@@ -28,7 +31,20 @@ export class InputManager {
     this.usingTouch = false;
 
     this.initKeyboardAndMouse();
-    this.initTouchControls();
+    bindTouchControls(this);
+  }
+
+  releaseMouse() {
+    if (document.pointerLockElement) document.exitPointerLock();
+    this.look.endMouseDrag();
+    this.isAiming = false;
+  }
+
+  isOverlayVisible() {
+    const isShown = (el) => el && getComputedStyle(el).display !== 'none';
+    return isShown(document.getElementById('end-modal'))
+      || isShown(document.getElementById('perk-overlay'))
+      || isShown(document.getElementById('element-picker-wrapper'));
   }
 
   initKeyboardAndMouse() {
@@ -52,13 +68,31 @@ export class InputManager {
       this.mouseNormalized.y = -(e.clientY / window.innerHeight) * 2 + 1;
     });
 
+    document.addEventListener('pointerlockchange', () => {
+      const locked = Boolean(document.pointerLockElement);
+      if (!locked) {
+        this.look.endMouseDrag();
+        this.isAiming = false;
+      }
+      this.onPointerLockChange?.(locked);
+    });
+
     window.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch' || e.target.id === 'dash-btn' || e.target.closest('#cast-btn')) return;
+      if (e.target.closest?.('button, a, input, select, [role="button"], .modal, .dv-modal, #end-modal, #perk-overlay, #element-picker-wrapper, #tutorial-hint-banner')) return;
+      if (!this.matchActive || this.isOverlayVisible()) return;
       if (this.chase && e.button === 2) {
         this.look.startMouseDrag(e);
         return;
       }
-      if (this.chase && e.button === 0 && !document.pointerLockElement && (e.target.tagName === 'CANVAS' || e.target.classList?.contains('touch-zone'))) {
+      if (
+        this.chase &&
+        this.matchActive &&
+        e.button === 0 &&
+        !document.pointerLockElement &&
+        !this.isOverlayVisible() &&
+        (e.target.tagName === 'CANVAS' || e.target.classList?.contains('touch-zone'))
+      ) {
         // PC third person: first click captures the mouse; move it to look, Esc releases
         try { document.body.requestPointerLock?.(); } catch (_) { /* ignore */ }
       }
@@ -76,146 +110,6 @@ export class InputManager {
         this.fireReleased = true;
       }
     });
-  }
-
-  initTouchControls() {
-    const leftZone = document.getElementById('left-zone');
-    const rightZone = document.getElementById('right-zone');
-    const leftBase = document.getElementById('left-base');
-    const leftKnob = document.getElementById('left-knob');
-    const rightBase = document.getElementById('right-base');
-    const rightKnob = document.getElementById('right-knob');
-    const dashBtn = document.getElementById('dash-btn');
-    const maxRadius = 45;
-
-    let leftId = null, leftOrigin = { x: 0, y: 0 };
-
-    leftZone.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      this.usingTouch = true;
-      const touch = e.changedTouches[0];
-      leftId = touch.identifier;
-      leftOrigin = { x: touch.clientX, y: touch.clientY };
-      leftBase.style.display = 'block';
-      leftBase.style.left = `${leftOrigin.x}px`;
-      leftBase.style.top = `${leftOrigin.y}px`;
-      leftKnob.style.transform = `translate(0px, 0px)`;
-    }, { passive: false });
-
-    leftZone.addEventListener('touchmove', (e) => {
-      e.preventDefault();
-      for (const touch of e.changedTouches) {
-        if (touch.identifier === leftId) {
-          const dx = touch.clientX - leftOrigin.x, dy = touch.clientY - leftOrigin.y;
-          const dist = Math.hypot(dx, dy), angle = Math.atan2(dy, dx), clamped = Math.min(dist, maxRadius);
-          leftKnob.style.transform = `translate(${Math.cos(angle) * clamped}px, ${Math.sin(angle) * clamped}px)`;
-          if (dist > 6) {
-            this.rawMove.x = (dx / dist) * (clamped / maxRadius);
-            this.rawMove.z = (dy / dist) * (clamped / maxRadius);
-          } else {
-            this.rawMove.x = 0;
-            this.rawMove.z = 0;
-          }
-        }
-      }
-    }, { passive: false });
-
-    const endLeft = (e) => {
-      for (const touch of e.changedTouches) {
-        if (touch.identifier === leftId) {
-          leftId = null;
-          this.rawMove.x = 0;
-          this.rawMove.z = 0;
-          leftBase.style.display = 'none';
-        }
-      }
-    };
-    leftZone.addEventListener('touchend', endLeft);
-    leftZone.addEventListener('touchcancel', endLeft);
-
-    let rightId = null, rightOrigin = { x: 0, y: 0 }, rightLast = { x: 0, y: 0 }, castStartTime = 0, castMaxMove = 0;
-
-    rightZone.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      this.usingTouch = true;
-      const h = window.innerHeight || 1;
-      for (const touch of e.changedTouches) {
-        if (this.chase && touch.clientY < h * 0.5) {
-          if (touch.clientY > h * 0.18) this.look.startTouch(touch);
-          continue;
-        }
-        if (rightId === null) {
-          rightId = touch.identifier;
-          rightOrigin = { x: touch.clientX, y: touch.clientY };
-          rightLast = { x: touch.clientX, y: touch.clientY };
-          castStartTime = performance.now();
-          castMaxMove = 0;
-          rightBase.style.display = 'block';
-          rightBase.style.left = `${rightOrigin.x}px`;
-          rightBase.style.top = `${rightOrigin.y}px`;
-          rightKnob.style.transform = `translate(0px, 0px)`;
-          this.isAiming = true;
-        }
-      }
-    }, { passive: false });
-
-    rightZone.addEventListener('touchmove', (e) => {
-      e.preventDefault();
-      for (const touch of e.changedTouches) {
-        if (touch.identifier === rightId) {
-          const dx = touch.clientX - rightOrigin.x, dy = touch.clientY - rightOrigin.y;
-          const dist = Math.hypot(dx, dy), angle = Math.atan2(dy, dx), clamped = Math.min(dist, maxRadius);
-          if (dist > castMaxMove) castMaxMove = dist;
-          if (this.chase) {
-            // Third person: dragging while firing also turns the camera
-            this.look.addDelta(touch.clientX - rightLast.x, touch.clientY - rightLast.y);
-            rightLast = { x: touch.clientX, y: touch.clientY };
-          }
-          rightKnob.style.transform = `translate(${Math.cos(angle) * clamped}px, ${Math.sin(angle) * clamped}px)`;
-          if (dist > 10 && !this.chase) {
-            this.rawAim.x = dx / dist;
-            this.rawAim.z = dy / dist;
-            this.rawAimActive = true;
-            this.dragRatio = clamped / maxRadius;
-          }
-        } else if (this.chase) {
-          this.look.moveTouch(touch);
-        }
-      }
-    }, { passive: false });
-
-    const endRight = (e) => {
-      for (const touch of e.changedTouches) {
-        if (touch.identifier === rightId) {
-          const quickTap = this.chase && (performance.now() - castStartTime < 200) && (castMaxMove < 12);
-          rightId = null;
-          this.isAiming = false;
-          this.rawAimActive = false;
-          if (quickTap) {
-            this.aimDir.x = Math.sin(this.camYaw);
-            this.aimDir.z = -Math.cos(this.camYaw);
-          }
-          this.fireReleased = true;
-          rightBase.style.display = 'none';
-        } else {
-          this.look.endTouch(touch);
-        }
-      }
-    };
-    rightZone.addEventListener('touchend', endRight);
-    rightZone.addEventListener('touchcancel', endRight);
-
-    window.addEventListener('contextmenu', (e) => e.preventDefault());
-
-    let lastTap = 0;
-    window.addEventListener('touchend', (e) => {
-      const now = Date.now();
-      if (now - lastTap < 300) e.preventDefault();
-      lastTap = now;
-    }, { passive: false });
-
-    dashBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); this.dashRequested = true; });
-    dashBtn.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); this.dashRequested = true; }, { passive: false });
   }
 
   update(playerPos, potentialTargets = [], spellRange = 24) {

@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'magica_tutorial_matches';
+const TP_HINT_KEY = 'divyastra_tp_hint';
 
 function getMatchCount() {
   try { return parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10); } catch { return 0; }
@@ -39,6 +40,14 @@ export class TutorialHints {
     this.container.appendChild(this.textEl);
     this.container.appendChild(this.skipBtn);
     (document.getElementById('hud') || document.body).appendChild(this.container);
+
+    this.pcHintTimer = null;
+    this.tpClickPending = false;
+    this.pcHintEl = document.createElement('div');
+    this.pcHintEl.id = 'pc-lock-hint';
+    this.pcHintEl.className = 'dv-panel';
+    this.pcHintEl.style.cssText = 'position:absolute;bottom:74px;left:50%;transform:translateX(-50%);display:none;padding:5px 12px;z-index:34;pointer-events:none;font-family:Rubik,sans-serif;font-size:12px;font-weight:500;color:#f8fafc;opacity:0.88;white-space:nowrap;';
+    (document.getElementById('hud') || document.body).appendChild(this.pcHintEl);
   }
 
   _isBusy() {
@@ -140,10 +149,40 @@ export class TutorialHints {
   reset() {
     if (this.timer) { clearTimeout(this.timer); this.timer = null; }
     if (this.dashHintTimer) { clearTimeout(this.dashHintTimer); this.dashHintTimer = null; }
+    if (this.pcHintTimer) { clearTimeout(this.pcHintTimer); this.pcHintTimer = null; }
     this.currentHint = null;
     this.onDismiss = null;
     this.queue.length = 0;
+    this.tpClickPending = false;
     this.container.style.display = 'none';
+    this.pcHintEl.style.display = 'none';
+  }
+
+  onThirdPersonStart(isTouch) {
+    if (isTouch) return;
+    let seen = false;
+    try { seen = localStorage.getItem(TP_HINT_KEY) === '1'; } catch {}
+    if (!seen) {
+      this.tpClickPending = true;
+      this.pcHintEl.textContent = 'Click to look around';
+      this.pcHintEl.style.display = 'block';
+    }
+  }
+
+  onPointerLockChange(locked, isTouch) {
+    if (this.pcHintTimer) { clearTimeout(this.pcHintTimer); this.pcHintTimer = null; }
+    if (locked && !isTouch) {
+      this.tpClickPending = false;
+      try { localStorage.setItem(TP_HINT_KEY, '1'); } catch {}
+      this.pcHintEl.textContent = 'Esc: free mouse';
+      this.pcHintEl.style.display = 'block';
+      this.pcHintTimer = setTimeout(() => {
+        this.pcHintTimer = null;
+        this.pcHintEl.style.display = 'none';
+      }, 5000);
+    } else if (!this.tpClickPending) {
+      this.pcHintEl.style.display = 'none';
+    }
   }
 
   onMatchEnd() {

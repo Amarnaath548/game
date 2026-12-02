@@ -44,6 +44,7 @@ const spellbookManager = new SpellbookManager();
 const campaignManager = new CampaignManager();
 const endlessManager = new EndlessManager();
 const tutorialHints = new TutorialHints();
+input.onPointerLockChange = (locked) => tutorialHints.onPointerLockChange(locked, input.usingTouch);
 const particleSys = new ParticleSystem(sceneManager.scene, 400);
 sceneManager.particleSys = particleSys;
 sceneManager.applyQuality(sceneManager.qualityTier, particleSys);
@@ -109,7 +110,7 @@ const ui = new UIManager(meta, {
   },
   onPerkSelected: (perk) => { player.applyPerk(perk); sound.playLevelUp(); },
   onStartMatch: () => { sceneManager.onMatchStart(); sound.startMatchDrone(); matchManager.startMatch(); tutorialHints.onMatchStart(); lastTime = performance.now(); },
-  onReturnToLobby: () => { sound.stopMatchDrone(); matchManager.resetToLobby(); tutorialHints.onMatchEnd(); },
+  onReturnToLobby: () => { input.releaseMouse(); sound.stopMatchDrone(); matchManager.resetToLobby(); tutorialHints.onMatchEnd(); },
   onElementPicked: () => { tutorialHints.onElementPicked(); }
 });
 matchManager.ui = ui; combatResolver.ui = ui;
@@ -117,9 +118,11 @@ campaignManager.setDeps({ matchManager, ui, banners });
 endlessManager.setDeps({ matchManager, spawnManager, banners, player, campaignManager });
 
 const origShowLevelUp = ui.showLevelUp.bind(ui);
-ui.showLevelUp = (p, lvl) => { origShowLevelUp(p, lvl); tutorialHints.onLevelUp(lvl); };
+ui.showLevelUp = (p, lvl) => { input.releaseMouse(); origShowLevelUp(p, lvl); tutorialHints.onLevelUp(lvl); };
+const origShowPerkCards = ui.showPerkCards.bind(ui);
+ui.showPerkCards = (...args) => { input.releaseMouse(); origShowPerkCards(...args); };
 const origShowEndGame = ui.showEndGame.bind(ui);
-ui.showEndGame = (...args) => { sound.stopMatchDrone(); tutorialHints.onMatchEnd(); origShowEndGame(...args); };
+ui.showEndGame = (...args) => { input.releaseMouse(); sound.stopMatchDrone(); tutorialHints.onMatchEnd(); origShowEndGame(...args); };
 const settingsView = new SettingsView(sceneManager, sound);
 
 // Dev & Inspect mode integration
@@ -170,6 +173,7 @@ function animate() {
     devInspectView.update(dt); sceneManager.render(); return;
   }
 
+  input.matchActive = matchManager.matchActive;
   if (matchManager.matchActive) {
     sound.updateHeartbeat(dt, player.hp, player.maxHp, true);
 
@@ -184,8 +188,10 @@ function animate() {
 
     sceneManager.checkPerformanceFallback(dt, particleSys);
     const effectiveRange = (player.currentSpell?.range || 24) * (player.perks.includes('SNIPER_VELOCITY') ? 1.35 : 1.0);
+    const wasChase = input.chase;
     input.chase = sceneManager.zoom.isThirdPerson();
-    if (!input.chase && document.pointerLockElement) document.exitPointerLock();
+    if (!wasChase && input.chase) tutorialHints.onThirdPersonStart(input.usingTouch);
+    if ((!input.chase || input.isOverlayVisible()) && document.pointerLockElement) input.releaseMouse();
     if (input.chase) input.look.stepKeys(input.keys, dt);
     else input.look.reset();
     input.camYaw = sceneManager.zoom.stepYaw(input.look.consumeYaw(), input.look.consumePitch(), dt);
@@ -224,6 +230,8 @@ function animate() {
     offscreenIndicators.update(dt, input.chase, player, spawnManager.bots, sceneManager.camera);
     if (frameCount % 3 === 0) updateVisibilityCulling(sceneManager, spawnManager, arenaInteractables, player);
   } else {
+    input.chase = false;
+    if (document.pointerLockElement) input.releaseMouse();
     offscreenIndicators.hideAll();
     if (crosshairEl && crosshairEl.style.display !== 'none') crosshairEl.style.display = 'none';
     const time = totalTime * 0.2;
