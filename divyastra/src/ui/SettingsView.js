@@ -4,9 +4,10 @@ import { getSavedCamDistance, saveCamDistance } from '../core/CameraZoom.js';
 import { iconFullscreen, iconClose } from './icons.js';
 
 export class SettingsView {
-  constructor(sceneManager, sound = null) {
+  constructor(sceneManager, sound = null, onLockMouse = null) {
     this.sceneManager = sceneManager;
     this.sound = sound;
+    this.onLockMouse = onLockMouse;
     this.selectEl = document.getElementById('quality-select');
     this.camSelectEl = document.getElementById('camera-select');
     this.sfxSlider = document.getElementById('sfx-vol-slider');
@@ -19,7 +20,10 @@ export class SettingsView {
     const fsBtn = document.getElementById('fullscreen-btn');
     if (fsBtn) fsBtn.innerHTML = iconFullscreen(18);
     const closeBtn = document.getElementById('settings-close-btn');
-    if (closeBtn) closeBtn.innerHTML = iconClose(16);
+    if (closeBtn) {
+      closeBtn.innerHTML = iconClose(16);
+      closeBtn.addEventListener('click', () => this.onLockMouse?.());
+    }
 
     if (this.selectEl) {
       this.syncValue();

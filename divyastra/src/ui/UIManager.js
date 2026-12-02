@@ -21,7 +21,7 @@ export class UIManager {
     this.meta = metaProgression;
     this.questManager = callbacks.questManager; this.spellbookManager = callbacks.spellbookManager; this.sceneManager = callbacks.sceneManager; this.banners = callbacks.banners; this.campaignManager = callbacks.campaignManager; this.endlessManager = callbacks.endlessManager;
     this.onHeroChange = callbacks.onHeroChange; this.onPerkSelected = callbacks.onPerkSelected; this.onStartMatch = callbacks.onStartMatch; this.onReturnToLobby = callbacks.onReturnToLobby;
-    this.onCastRequested = callbacks.onCastRequested; this.onElementPicked = callbacks.onElementPicked; this.onLockMouse = callbacks.onLockMouse;
+    this.onCastRequested = callbacks.onCastRequested; this.onElementPicked = callbacks.onElementPicked; this.onLockMouse = callbacks.onLockMouse; this.onKeyPick = callbacks.onKeyPick;
 
     const get = (id) => document.getElementById(id);
     this.lobbyScreen = get('lobby-screen'); this.lobbyTrophies = get('lobby-trophies'); this.lobbyGold = get('lobby-gold'); this.lobbyRankTitle = get('lobby-rank-title'); this.lobbyArenaLabel = get('lobby-arena-label');
@@ -123,7 +123,11 @@ export class UIManager {
   initKeyboardShortcuts() {
     window.addEventListener('keydown', (e) => {
       if (this.perkOverlay.style.display === 'flex' && ['Digit1', 'Digit2', 'Digit3'].includes(e.code)) {
-        this.perkOverlay.querySelectorAll('.perk-card')[parseInt(e.code.replace('Digit', ''), 10) - 1]?.click();
+        const card = this.perkOverlay.querySelectorAll('.perk-card')[parseInt(e.code.replace('Digit', ''), 10) - 1];
+        if (card) {
+          card.click();
+          this.onKeyPick?.();
+        }
       }
     });
   }
@@ -239,7 +243,7 @@ export class UIManager {
 
   openNextElementPick(player) { this.pickFlow.openNextElementPick(player); }
   reset() { this.pickFlow?.reset(); }
-  showPerkCards(level, player = null) { renderPerkSelection(this.perkOverlay, this.onPerkSelected, player); }
+  showPerkCards(level, player = null) { renderPerkSelection(this.perkOverlay, this.onPerkSelected, player, this.onLockMouse); }
 
   showEndGame(isVictory, place, player = null, finishedQuests = [], spellbookSummary = null, devCheated = false, campRes = null, endlessRes = null) {
     this.pickFlow.reset();

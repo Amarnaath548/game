@@ -4,8 +4,10 @@ import { elementIcon } from './icons.js';
 import { assetLoader } from '../core/AssetLoader.js';
 
 export class ElementPicker {
-  constructor(overlayContainer) {
+  constructor(overlayContainer, callbacks = {}) {
     this.container = overlayContainer;
+    this.onMousePick = callbacks.onMousePick || null;
+    this.onKeyPick = callbacks.onKeyPick || null;
     this.timer = null;
     this.interval = null;
     this.timeLeft = 5;
@@ -19,9 +21,9 @@ export class ElementPicker {
   initKeyboard() {
     window.addEventListener('keydown', (e) => {
       if (!this.active) return;
-      if (e.code === 'Digit1') this.choose('E');
-      else if (e.code === 'Digit2') this.choose('F');
-      else if (e.code === 'Digit3') this.choose('W');
+      if (e.code === 'Digit1') { this.choose('E'); this.onKeyPick?.(); }
+      else if (e.code === 'Digit2') { this.choose('F'); this.onKeyPick?.(); }
+      else if (e.code === 'Digit3') { this.choose('W'); this.onKeyPick?.(); }
     });
   }
 
@@ -95,6 +97,7 @@ export class ElementPicker {
       card.addEventListener('click', (e) => {
         e.stopPropagation();
         this.choose(elem);
+        this.onMousePick?.();
       });
       cardsRow.appendChild(card);
     });

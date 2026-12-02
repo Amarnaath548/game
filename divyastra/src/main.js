@@ -99,6 +99,12 @@ const matchManager = new MatchManager({
   particleSys, player, spawnManager, combatResolver, projectiles, projPool, gemPool, orbPool, questManager, spellbookManager, arenaInteractables, campaignManager, endlessManager
 });
 
+const lockMouseIfThirdPerson = () => {
+  if (!matchManager.matchActive && !matchManager.isStarting) return;
+  input.chase = sceneManager.zoom.isThirdPerson();
+  input.requestMouseLock();
+};
+
 // UI
 const ui = new UIManager(meta, {
   questManager, spellbookManager, sceneManager, banners, campaignManager, endlessManager,
@@ -110,7 +116,8 @@ const ui = new UIManager(meta, {
   },
   onPerkSelected: (perk) => { player.applyPerk(perk); sound.playLevelUp(); },
   onStartMatch: () => { sceneManager.onMatchStart(); sound.startMatchDrone(); matchManager.startMatch(); tutorialHints.onMatchStart(); lastTime = performance.now(); },
-  onLockMouse: () => { input.chase = sceneManager.zoom.isThirdPerson(); input.requestMouseLock(); },
+  onLockMouse: lockMouseIfThirdPerson,
+  onKeyPick: () => { if (!input.isOverlayVisible()) tutorialHints.showClickToLookHint(input.usingTouch, input.chase, 3000); },
   onReturnToLobby: () => { input.releaseMouse(); sound.stopMatchDrone(); matchManager.resetToLobby(); tutorialHints.onMatchEnd(); },
   onElementPicked: () => { tutorialHints.onElementPicked(); }
 });
@@ -124,7 +131,7 @@ const origShowPerkCards = ui.showPerkCards.bind(ui);
 ui.showPerkCards = (...args) => { input.releaseMouse(); origShowPerkCards(...args); };
 const origShowEndGame = ui.showEndGame.bind(ui);
 ui.showEndGame = (...args) => { input.releaseMouse(); sound.stopMatchDrone(); tutorialHints.onMatchEnd(); origShowEndGame(...args); };
-const settingsView = new SettingsView(sceneManager, sound);
+const settingsView = new SettingsView(sceneManager, sound, lockMouseIfThirdPerson);
 
 // Dev & Inspect mode integration
 const devInspectView = new DevInspectView({ sceneManager, matchManager, spawnManager, arenaInteractables, player });

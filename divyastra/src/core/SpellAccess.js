@@ -53,7 +53,7 @@ export const STACKABLE_PERK_POOL = [
   { id: 'ENDLESS_WISDOM', title: 'Rishi Insight', desc: '+15% XP Gain (Stackable)', stackable: true }
 ];
 
-export function renderPerkSelection(container, onPick, player = null) {
+export function renderPerkSelection(container, onPick, player = null, onMousePick = null) {
   if (!container) return;
   container.innerHTML = '';
   const spell = player?.currentSpell;
@@ -75,9 +75,10 @@ export function renderPerkSelection(container, onPick, player = null) {
     const card = document.createElement('div');
     card.className = 'perk-card dv-panel';
     card.innerHTML = `<div class="perk-title">(${idx + 1}) ${perk.title}</div><div class="perk-desc">${perk.desc}</div>`;
-    card.addEventListener('click', () => {
+    card.addEventListener('click', (e) => {
       container.style.display = 'none';
       if (onPick) onPick(perk);
+      if (e.isTrusted) onMousePick?.();
     });
     container.appendChild(card);
   });

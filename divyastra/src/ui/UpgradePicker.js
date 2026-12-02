@@ -12,8 +12,10 @@ const UPGRADE_DESCRIPTIONS = {
 };
 
 export class UpgradePicker {
-  constructor(overlayContainer) {
+  constructor(overlayContainer, callbacks = {}) {
     this.container = overlayContainer;
+    this.onMousePick = callbacks.onMousePick || null;
+    this.onKeyPick = callbacks.onKeyPick || null;
     this.timer = null;
     this.interval = null;
     this.timeLeft = 5.0;
@@ -30,8 +32,10 @@ export class UpgradePicker {
       if (!this.active) return;
       if (e.code === 'Digit1' && this.currentUpgrades[0]) {
         this.choose(this.currentUpgrades[0].id);
+        this.onKeyPick?.();
       } else if (e.code === 'Digit2' && this.currentUpgrades[1]) {
         this.choose(this.currentUpgrades[1].id);
+        this.onKeyPick?.();
       }
     });
   }
@@ -85,6 +89,7 @@ export class UpgradePicker {
       card.addEventListener('click', (e) => {
         e.stopPropagation();
         this.choose(upg.id);
+        this.onMousePick?.();
       });
       cardsRow.appendChild(card);
     });

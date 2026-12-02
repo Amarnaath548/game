@@ -171,6 +171,19 @@ export class TutorialHints {
     }
   }
 
+  showClickToLookHint(isTouch, isChase, durationMs = 3000) {
+    if (isTouch || !isChase || document.pointerLockElement) return;
+    if (this.pcHintTimer) { clearTimeout(this.pcHintTimer); this.pcHintTimer = null; }
+    this.tpClickPending = true;
+    this.pcHintEl.textContent = 'Click to look';
+    this.pcHintEl.style.display = 'block';
+    this.pcHintTimer = setTimeout(() => {
+      this.pcHintTimer = null;
+      this.tpClickPending = false;
+      this.pcHintEl.style.display = 'none';
+    }, durationMs);
+  }
+
   onPointerLockChange(locked, isTouch) {
     if (this.pcHintTimer) { clearTimeout(this.pcHintTimer); this.pcHintTimer = null; }
     if (locked && !isTouch) {
