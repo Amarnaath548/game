@@ -7,6 +7,7 @@ const FOLLOW_RATE_TOP = 6.3;
 const FOLLOW_RATE_THIRD = 10;
 const THIRD_MAX_LAG = 3.0;
 const FOV_LERP_RATE = 7.5;
+const PITCH_MIN = -0.3, PITCH_MAX = 0.8, PIVOT_Y = 1.5;
 const COMBAT_LERP_RATE = 8;
 const COLLISION_IN_RATE = 25;
 const COLLISION_OUT_RATE = 4;
@@ -110,7 +111,7 @@ export class CameraZoom {
     return this.currentZoom;
   }
 
-  // Yaw & pitch only change from explicit look input; pitch eases back to 0 after 2s idle
+  // Yaw & pitch only change from explicit look input; pitch stays where the player leaves it
   stepYaw(lookDeltaYaw = 0, lookDeltaPitch = 0, dt = 0.016) {
     if (!this.isThirdPerson()) {
       this.yaw = 0;
@@ -121,15 +122,9 @@ export class CameraZoom {
     const safeDt = Math.min(Math.max(dt, 0), 0.1);
     if (lookDeltaYaw !== 0 || lookDeltaPitch !== 0) {
       this.yaw += lookDeltaYaw;
-      this.pitchOffset = Math.max(-0.15, Math.min(0.30, this.pitchOffset + lookDeltaPitch));
+      // finger/mouse up = look up (camera drops low); down = look down (camera rises)
+      this.pitchOffset = Math.max(PITCH_MIN, Math.min(PITCH_MAX, this.pitchOffset - lookDeltaPitch));
       this.noLookTimer = 0;
-    } else {
-      this.noLookTimer += safeDt;
-      if (this.noLookTimer >= 2.0) {
-        const ease = 1 - Math.exp(-1.5 * safeDt);
-        this.pitchOffset += (0 - this.pitchOffset) * ease;
-        if (Math.abs(this.pitchOffset) < 0.0005) this.pitchOffset = 0;
-      }
     }
     return this.yaw;
   }
@@ -165,10 +160,16 @@ export class CameraZoom {
       const fx = sy, fz = -cy, rx = cy, rz = sy;
       const dist = camCfg.DISTANCE * zoomMult + this.combatDistOffset;
       const sh = camCfg.SHOULDER;
+      // Orbit the camera on a sphere around the hero's chest: pitch tilts it up/down
+      const rise = camCfg.HEIGHT * zoomMult - PIVOT_Y;
+      const orbitR = Math.hypot(dist, rise);
+      const baseAng = Math.atan2(rise, dist);
+      const ang = baseAng + this.pitchOffset;
+      const hd = orbitR * Math.cos(ang);
       desiredPos.set(
-        playerPos.x - fx * dist + rx * sh + shakeX,
-        Math.max(1.8, camCfg.HEIGHT * zoomMult + this.pitchOffset * 6),
-        playerPos.z - fz * dist + rz * sh + shakeZ
+        playerPos.x - fx * hd + rx * sh + shakeX,
+        Math.max(1.8, PIVOT_Y + orbitR * Math.sin(ang)),
+        playerPos.z - fz * hd + rz * sh + shakeZ
       );
 
       const targetFrac = resolveCameraDistance(this.map, playerPos, desiredPos);
@@ -186,7 +187,7 @@ export class CameraZoom {
 
       lookPos.set(
         playerPos.x + fx * camCfg.LOOK_AHEAD + rx * sh,
-        camCfg.LOOK_Y + this.pitchOffset * -3,
+        camCfg.LOOK_Y - this.pitchOffset * camCfg.LOOK_AHEAD * 0.8,
         playerPos.z + fz * camCfg.LOOK_AHEAD + rz * sh
       );
       target.lerp(lookPos, follow);

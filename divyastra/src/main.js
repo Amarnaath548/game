@@ -185,6 +185,7 @@ function animate() {
     sceneManager.checkPerformanceFallback(dt, particleSys);
     const effectiveRange = (player.currentSpell?.range || 24) * (player.perks.includes('SNIPER_VELOCITY') ? 1.35 : 1.0);
     input.chase = sceneManager.zoom.isThirdPerson();
+    if (!input.chase && document.pointerLockElement) document.exitPointerLock();
     if (input.chase) input.look.stepKeys(input.keys, dt);
     else input.look.reset();
     input.camYaw = sceneManager.zoom.stepYaw(input.look.consumeYaw(), input.look.consumePitch(), dt);

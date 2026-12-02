@@ -43,6 +43,10 @@ export class InputManager {
 
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
+      if (this.chase && document.pointerLockElement) {
+        this.look.addDelta(e.movementX || 0, e.movementY || 0);
+        return;
+      }
       if (this.chase && this.look.moveMouseDrag(e)) return;
       this.mouseNormalized.x = (e.clientX / window.innerWidth) * 2 - 1;
       this.mouseNormalized.y = -(e.clientY / window.innerHeight) * 2 + 1;
@@ -53,6 +57,10 @@ export class InputManager {
       if (this.chase && e.button === 2) {
         this.look.startMouseDrag(e);
         return;
+      }
+      if (this.chase && e.button === 0 && !document.pointerLockElement && (e.target.tagName === 'CANVAS' || e.target.classList?.contains('touch-zone'))) {
+        // PC third person: first click captures the mouse; move it to look, Esc releases
+        try { document.body.requestPointerLock?.(); } catch (_) { /* ignore */ }
       }
       if (!this.chase || e.button === 0) this.isAiming = true;
     });

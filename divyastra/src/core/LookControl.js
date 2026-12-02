@@ -1,5 +1,5 @@
 const LOOK_YAW_SENS = 0.0042;
-const LOOK_PITCH_SENS = 0.003;
+const LOOK_PITCH_SENS = 0.005;
 const KEY_TURN_RATE = 1.8;
 
 export class LookControl {
