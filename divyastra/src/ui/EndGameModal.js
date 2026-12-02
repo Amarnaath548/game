@@ -7,7 +7,7 @@ const HERO_IMG = { tapasvi: 'hero_tapasvi.webp', jala: 'hero_jala.webp', prithvi
 export function showEndGameModal(ctx) {
   const {
     meta, endModal, endTitle, endSubtitle, rewardTrophy, rewardGold,
-    modalPlayAgainBtn, modalLobbyBtn, campaignManager,
+    modalPlayAgainBtn, modalLobbyBtn, campaignManager, onLockMouse,
     isVictory, place, player, finishedQuests = [], spellbookSummary = null,
     devCheated = false, campRes = null, endlessRes = null
   } = ctx;
@@ -128,6 +128,7 @@ export function showEndGameModal(ctx) {
     nextBtn.onclick = () => {
       endModal.style.display = 'none';
       campaignManager.startLevel(campRes.nextLevelId);
+      onLockMouse?.();
     };
   } else {
     nextBtn.style.display = 'none';

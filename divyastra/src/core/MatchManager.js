@@ -32,6 +32,7 @@ export class MatchManager {
     this.zoneSys = new ZoneSystem(this.sceneManager.scene);
     this.mode = 'campaign';
     this.matchActive = false;
+    this.isStarting = false;
     this.isGameOver = false;
     this.isPaused = false;
     this.matchTime = 0;
@@ -101,6 +102,7 @@ export class MatchManager {
   }
 
   async startMatch(forcedBiome = null, botCount = null, mode = 'campaign') {
+    this.isStarting = true;
     this.mode = mode;
     this.spawnManager.cleanup();
     this.projectiles.forEach((p) => p.despawn());
@@ -126,6 +128,7 @@ export class MatchManager {
     if (this.questManager) this.questManager.onMatchStart();
     if (this.spellbookManager) this.spellbookManager.onMatchStart();
     this.isGameOver = false;
+    this.isStarting = false;
     this.matchActive = true;
     if (this.banners && !this.campaignManager?.currentLevelId && this.mode !== 'endless') {
       this.banners.showMatchStartBanner('Arena Match', getDifficulty()?.name || 'Normal');
@@ -133,6 +136,7 @@ export class MatchManager {
   }
 
   resetToLobby() {
+    this.isStarting = false;
     this.matchActive = false;
     if (this.ui?.elementPicker) this.ui.elementPicker.hide();
     this.spawnManager.cleanup();

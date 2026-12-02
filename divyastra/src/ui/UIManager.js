@@ -21,7 +21,7 @@ export class UIManager {
     this.meta = metaProgression;
     this.questManager = callbacks.questManager; this.spellbookManager = callbacks.spellbookManager; this.sceneManager = callbacks.sceneManager; this.banners = callbacks.banners; this.campaignManager = callbacks.campaignManager; this.endlessManager = callbacks.endlessManager;
     this.onHeroChange = callbacks.onHeroChange; this.onPerkSelected = callbacks.onPerkSelected; this.onStartMatch = callbacks.onStartMatch; this.onReturnToLobby = callbacks.onReturnToLobby;
-    this.onCastRequested = callbacks.onCastRequested; this.onElementPicked = callbacks.onElementPicked;
+    this.onCastRequested = callbacks.onCastRequested; this.onElementPicked = callbacks.onElementPicked; this.onLockMouse = callbacks.onLockMouse;
 
     const get = (id) => document.getElementById(id);
     this.lobbyScreen = get('lobby-screen'); this.lobbyTrophies = get('lobby-trophies'); this.lobbyGold = get('lobby-gold'); this.lobbyRankTitle = get('lobby-rank-title'); this.lobbyArenaLabel = get('lobby-arena-label');
@@ -48,7 +48,8 @@ export class UIManager {
     if (this.campaignManager) this.levelSelectView = new LevelSelectView(this.campaignManager, {
       onLevelSelected: () => {
         document.body.classList.add('in-match'); this.lobbyScreen.style.display = 'none'; this.hud.style.display = 'block';
-      }
+      },
+      onLockMouse: () => this.onLockMouse?.()
     });
 
     const logoEl = document.querySelector('.game-logo');
@@ -77,10 +78,12 @@ export class UIManager {
       if (this.lobbyShell?.selectedMode === 'endless' && this.endlessManager) {
         document.body.classList.add('in-match'); this.lobbyScreen.style.display = 'none'; this.hud.style.display = 'block';
         this.endlessManager.startRun();
+        this.onLockMouse?.();
       } else if (this.levelSelectView) {
         this.levelSelectView.show();
       } else {
         startMatchUI();
+        this.onLockMouse?.();
       }
     });
     this.modalPlayAgainBtn.addEventListener('click', () => {
@@ -88,6 +91,7 @@ export class UIManager {
       if (this.lastEndWasEndless && this.endlessManager) this.endlessManager.startRun();
       else if (this.campaignManager?.currentLevelId) this.campaignManager.startLevel(this.campaignManager.currentLevelId);
       else startMatchUI();
+      this.onLockMouse?.();
     });
     this.modalLobbyBtn.addEventListener('click', () => {
       this.pickFlow.reset(); this.leaderboard?.reset(); this.topRightHUD?.reset(); this.spellIndicator?.reset();
@@ -250,6 +254,7 @@ export class UIManager {
       modalPlayAgainBtn: this.modalPlayAgainBtn,
       modalLobbyBtn: this.modalLobbyBtn,
       campaignManager: this.campaignManager,
+      onLockMouse: this.onLockMouse,
       isVictory, place, player, finishedQuests, spellbookSummary, devCheated, campRes, endlessRes
     });
   }

@@ -63,7 +63,7 @@ export class TutorialHints {
   }
 
   onMatchStart() {
-    this.reset();
+    this.reset(Boolean(document.pointerLockElement));
     if (getMatchCount() >= 2) return;
     incMatchCount();
     this.active = true;
@@ -146,20 +146,22 @@ export class TutorialHints {
     try { localStorage.setItem(STORAGE_KEY, '2'); } catch {}
   }
 
-  reset() {
+  reset(keepLockHint = false) {
     if (this.timer) { clearTimeout(this.timer); this.timer = null; }
     if (this.dashHintTimer) { clearTimeout(this.dashHintTimer); this.dashHintTimer = null; }
-    if (this.pcHintTimer) { clearTimeout(this.pcHintTimer); this.pcHintTimer = null; }
     this.currentHint = null;
     this.onDismiss = null;
     this.queue.length = 0;
-    this.tpClickPending = false;
     this.container.style.display = 'none';
-    this.pcHintEl.style.display = 'none';
+    if (!keepLockHint) {
+      if (this.pcHintTimer) { clearTimeout(this.pcHintTimer); this.pcHintTimer = null; }
+      this.tpClickPending = false;
+      this.pcHintEl.style.display = 'none';
+    }
   }
 
   onThirdPersonStart(isTouch) {
-    if (isTouch) return;
+    if (isTouch || document.pointerLockElement) return;
     let seen = false;
     try { seen = localStorage.getItem(TP_HINT_KEY) === '1'; } catch {}
     if (!seen) {

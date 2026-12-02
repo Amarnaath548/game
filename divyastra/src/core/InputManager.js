@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { AIM_ASSIST } from '../config/constants.js';
 import { LookControl, applyAimAssist } from './LookControl.js';
 import { bindTouchControls } from './TouchControls.js';
+import { isTouchDevice } from './CameraZoom.js';
 
 export class InputManager {
   constructor(camera) {
@@ -32,6 +33,14 @@ export class InputManager {
 
     this.initKeyboardAndMouse();
     bindTouchControls(this);
+  }
+
+  requestMouseLock() {
+    if (this.usingTouch || isTouchDevice()) return;
+    if (!this.chase) return;
+    if (document.pointerLockElement) return;
+    if (this.isOverlayVisible()) return;
+    try { document.body.requestPointerLock?.(); } catch (_) { /* ignore */ }
   }
 
   releaseMouse() {
@@ -94,7 +103,7 @@ export class InputManager {
         (e.target.tagName === 'CANVAS' || e.target.classList?.contains('touch-zone'))
       ) {
         // PC third person: first click captures the mouse; move it to look, Esc releases
-        try { document.body.requestPointerLock?.(); } catch (_) { /* ignore */ }
+        this.requestMouseLock();
       }
       if (!this.chase || e.button === 0) this.isAiming = true;
     });

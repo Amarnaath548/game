@@ -127,6 +127,7 @@ export class LevelSelectView {
           this.hide();
           this.campaignManager.startLevel(level.id);
           this.callbacks.onLevelSelected?.(level);
+          this.callbacks.onLockMouse?.();
         };
       }
 

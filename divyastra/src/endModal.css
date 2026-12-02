@@ -18,12 +18,12 @@
 .end-modal-card {
   width: min(460px, 94vw);
   max-width: 460px;
-  max-height: calc(100vh - 30px);
-  padding: 30px 22px 26px;
+  max-height: calc(100vh - 24px);
+  padding: 24px 20px 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 #end-title {
@@ -40,18 +40,27 @@
 }
 
 .title-loss {
-  color: #C8431E;
-  text-shadow: 0 0 14px rgba(200, 67, 30, 0.5), 0 2px 4px rgba(0, 0, 0, 0.85);
+  color: #FF6B3D;
+  -webkit-text-stroke: 1px #15172B;
+  paint-order: stroke fill;
+  text-shadow: 0 0 14px rgba(255, 107, 61, 0.45), 0 2px 4px rgba(0, 0, 0, 0.9);
 }
 
 #end-subtitle {
   font-family: 'Rubik', sans-serif;
   font-size: 13px;
+  line-height: 1.28;
   color: #EFE6D2;
   font-weight: 500;
   text-align: center;
-  opacity: 0.92;
-  margin-top: -2px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.7);
+  opacity: 0.95;
+  margin-top: 22px;
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .end-body-row {
@@ -65,10 +74,10 @@
 
 .end-portrait-wrap {
   flex: 0 0 auto;
-  width: 112px;
-  height: 140px;
-  margin-left: -34px;
-  margin-top: -10px;
+  width: 100px;
+  height: 116px;
+  margin-left: -24px;
+  margin-top: -4px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -78,9 +87,9 @@
 }
 
 .end-hero-portrait {
-  height: 140px;
+  height: 116px;
   width: auto;
-  max-width: 112px;
+  max-width: 100px;
   object-fit: contain;
   object-position: bottom center;
   transform: scale(1.12);
@@ -202,4 +211,38 @@
 .modal-btn {
   padding: 0 18px;
   font-size: 13px;
+}
+
+@media (max-height: 450px) {
+  #end-modal {
+    padding: 8px;
+  }
+  .end-modal-card {
+    max-height: calc(100vh - 16px);
+    padding: 20px 18px 14px;
+    gap: 4px;
+  }
+  #end-subtitle {
+    margin-top: 22px;
+  }
+  .end-portrait-wrap {
+    width: 88px;
+    height: 92px;
+    margin-left: -16px;
+    margin-top: 0;
+  }
+  .end-hero-portrait {
+    height: 92px;
+    max-width: 88px;
+  }
+  .end-right-col {
+    gap: 4px;
+  }
+  .match-rewards-box {
+    padding: 5px 10px;
+  }
+  .reward-pill {
+    padding: 4px 10px;
+    font-size: 12px;
+  }
 }

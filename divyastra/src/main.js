@@ -110,6 +110,7 @@ const ui = new UIManager(meta, {
   },
   onPerkSelected: (perk) => { player.applyPerk(perk); sound.playLevelUp(); },
   onStartMatch: () => { sceneManager.onMatchStart(); sound.startMatchDrone(); matchManager.startMatch(); tutorialHints.onMatchStart(); lastTime = performance.now(); },
+  onLockMouse: () => { input.chase = sceneManager.zoom.isThirdPerson(); input.requestMouseLock(); },
   onReturnToLobby: () => { input.releaseMouse(); sound.stopMatchDrone(); matchManager.resetToLobby(); tutorialHints.onMatchEnd(); },
   onElementPicked: () => { tutorialHints.onElementPicked(); }
 });
@@ -229,7 +230,7 @@ function animate() {
     sceneManager.updateCamera(player.group.position, input.aimDir, dt);
     offscreenIndicators.update(dt, input.chase, player, spawnManager.bots, sceneManager.camera);
     if (frameCount % 3 === 0) updateVisibilityCulling(sceneManager, spawnManager, arenaInteractables, player);
-  } else {
+  } else if (!matchManager.isStarting) {
     input.chase = false;
     if (document.pointerLockElement) input.releaseMouse();
     offscreenIndicators.hideAll();
