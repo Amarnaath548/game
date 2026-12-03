@@ -43,8 +43,8 @@ export class LobbyShell {
   preloadImages() {
     const images = [
       './lobby/bg_lobby.webp', './lobby/pedestal.png', './lobby/icon_trophy.png',
-      './lobby/icon_gold.png', './lobby/icon_gem.png', './lobby/icon_quests.png',
-      './lobby/icon_granth.png', './lobby/icon_settings.png', './lobby/icon_heroes.png',
+      './lobby/icon_gold.png', './lobby/icon_gem.png', '/ui/lobby/icon_quests.png',
+      '/ui/lobby/icon_granth.png', '/ui/lobby/icon_settings.png', './lobby/icon_heroes.png',
       './lobby/icon_staves.png', './lobby/icon_upgrades.png', './lobby/map_grass.png', './lobby/map_snow.png', './lobby/map_desert.png', './lobby/map_autumn.png'
     ];
     let bgLoaded = false, heroesPreloaded = false, assetsLoaded = assetLoader.loaded;
@@ -67,15 +67,17 @@ export class LobbyShell {
     if (gearBtn && this.settingsPopover) {
       gearBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        this.ui?.sound?.playUiClick?.();
         const isHidden = this.settingsPopover.style.display === 'none';
         this.settingsPopover.style.display = isHidden ? 'flex' : 'none';
       });
       document.getElementById('settings-close-btn')?.addEventListener('click', (e) => {
         e.stopPropagation();
+        this.ui?.sound?.playUiClick?.();
         this.settingsPopover.style.display = 'none';
       });
       document.addEventListener('click', (e) => {
-        if (!this.settingsPopover.contains(e.target) && !gearBtn.contains(e.target)) this.settingsPopover.style.display = 'none';
+        if (!this.settingsPopover.contains(e.target) && e.target !== gearBtn) this.settingsPopover.style.display = 'none';
       });
     }
     document.querySelectorAll('[data-panel]').forEach((btn) => {
@@ -88,9 +90,17 @@ export class LobbyShell {
     document.getElementById('hero-cycle-prev')?.addEventListener('click', () => this.cycleHero(-1));
     document.getElementById('hero-cycle-next')?.addEventListener('click', () => this.cycleHero(1));
     if (this.heroLockBadge) {
-      this.heroLockBadge.addEventListener('click', (e) => { e.stopPropagation(); this.unlockCurrentHero(); });
+      this.heroLockBadge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.ui?.sound?.playUiClick?.();
+        this.unlockCurrentHero();
+      });
     }
-    document.querySelectorAll('.bottom-tab-btn:not(.is-soon)').forEach((tab) => {
+    document.getElementById('lobby-staff-chip')?.addEventListener('click', () => {
+      this.ui?.sound?.playUiClick?.();
+    });
+    document.querySelectorAll('.bottom-tab-btn').forEach((tab) => {
+      if (tab.disabled || tab.classList.contains('is-soon')) return;
       tab.addEventListener('click', () => this.showToast('Coming soon'));
     });
     document.querySelectorAll('.mode-toggle-btn').forEach((btn) => {
