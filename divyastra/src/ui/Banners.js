@@ -29,6 +29,7 @@ export class BannerManager {
 
       const sub = isPlayer ? 'You are on a streak!' : `${killerName} is dominating!`;
       this.showKillBanner(title, sub, isPlayer);
+      if (isPlayer) window.__sound?.playMultiKill?.();
     }
   }
 

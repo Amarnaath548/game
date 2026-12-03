@@ -1,7 +1,7 @@
 {
   "name": "divyastra",
-  "description": "Divyastra - Fast-paced 2.5D mythological battle royale",
-  "version": "0.0.5",
+  "description": "Divyastra - Fast-paced mythological battle royale",
+  "version": "0.0.6",
   "private": true,
   "type": "module",
   "scripts": {

@@ -8,6 +8,7 @@ export class ElementPicker {
     this.container = overlayContainer;
     this.onMousePick = callbacks.onMousePick || null;
     this.onKeyPick = callbacks.onKeyPick || null;
+    this.onPickSound = callbacks.onPickSound || null;
     this.timer = null;
     this.interval = null;
     this.timeLeft = 5;
@@ -131,6 +132,7 @@ export class ElementPicker {
     this.container.innerHTML = '';
     const cb = this.onPickCallback;
     this.onPickCallback = null;
+    this.onPickSound?.();
     if (cb) cb(element);
   }
 

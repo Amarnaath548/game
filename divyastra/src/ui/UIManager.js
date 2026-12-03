@@ -19,7 +19,7 @@ import { assetLoader } from '../core/AssetLoader.js';
 export class UIManager {
   constructor(metaProgression, callbacks = {}) {
     this.meta = metaProgression;
-    this.questManager = callbacks.questManager; this.spellbookManager = callbacks.spellbookManager; this.sceneManager = callbacks.sceneManager; this.banners = callbacks.banners; this.campaignManager = callbacks.campaignManager; this.endlessManager = callbacks.endlessManager;
+    this.questManager = callbacks.questManager; this.spellbookManager = callbacks.spellbookManager; this.sceneManager = callbacks.sceneManager; this.banners = callbacks.banners; this.campaignManager = callbacks.campaignManager; this.endlessManager = callbacks.endlessManager; this.sound = callbacks.sound;
     this.onHeroChange = callbacks.onHeroChange; this.onPerkSelected = callbacks.onPerkSelected; this.onStartMatch = callbacks.onStartMatch; this.onReturnToLobby = callbacks.onReturnToLobby;
     this.onCastRequested = callbacks.onCastRequested; this.onElementPicked = callbacks.onElementPicked; this.onLockMouse = callbacks.onLockMouse; this.onKeyPick = callbacks.onKeyPick;
 
@@ -41,14 +41,21 @@ export class UIManager {
       this.lobbyShell?.updateHeroDisplay();
       this.onHeroChange?.(h);
     });
-    this.stavesView = new StavesView(this.stavesContainer, this.meta, () => this.renderLobby());
-    this.upgradesView = new UpgradesView(this.upgradesContainer, this.meta, (boughtId) => this.renderLobby(boughtId));
+    this.stavesView = new StavesView(this.stavesContainer, this.meta, (bought) => {
+      if (bought) this.sound?.playBuySuccess?.();
+      this.renderLobby();
+    });
+    this.upgradesView = new UpgradesView(this.upgradesContainer, this.meta, (boughtId) => {
+      this.sound?.playBuySuccess?.();
+      this.renderLobby(boughtId);
+    });
     if (this.questManager) this.questView = new QuestView(this.questsContainer, this.questsBadgeEl, this.questManager, this.meta, () => { this.lobbyGold.textContent = this.meta.data.gold; });
     if (this.spellbookContainer && this.spellbookManager) this.spellbookView = new SpellbookView(this.spellbookContainer, this.spellbookManager);
     if (this.campaignManager) this.levelSelectView = new LevelSelectView(this.campaignManager, {
       onLevelSelected: () => {
         document.body.classList.add('in-match'); this.lobbyScreen.style.display = 'none'; this.hud.style.display = 'block';
       },
+      onBack: () => this.sound?.playUiBack?.(),
       onLockMouse: () => this.onLockMouse?.()
     });
 
@@ -80,6 +87,7 @@ export class UIManager {
         this.endlessManager.startRun();
         this.onLockMouse?.();
       } else if (this.levelSelectView) {
+        this.sound?.playUiOpen?.();
         this.levelSelectView.show();
       } else {
         startMatchUI();
@@ -246,6 +254,8 @@ export class UIManager {
   showPerkCards(level, player = null) { renderPerkSelection(this.perkOverlay, this.onPerkSelected, player, this.onLockMouse); }
 
   showEndGame(isVictory, place, player = null, finishedQuests = [], spellbookSummary = null, devCheated = false, campRes = null, endlessRes = null) {
+    if (isVictory) this.sound?.playVictory?.();
+    else this.sound?.playDefeat?.();
     this.pickFlow.reset();
     this.lastEndWasEndless = Boolean(endlessRes);
     showEndGameModal({

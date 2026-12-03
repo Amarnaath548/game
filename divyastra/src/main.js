@@ -107,14 +107,14 @@ const lockMouseIfThirdPerson = () => {
 
 // UI
 const ui = new UIManager(meta, {
-  questManager, spellbookManager, sceneManager, banners, campaignManager, endlessManager,
+  questManager, spellbookManager, sceneManager, banners, campaignManager, endlessManager, sound,
   onSpellChange: (spellKey) => player.setSpell(spellKey),
   onCastRequested: () => { input.fireReleased = true; },
   onHeroChange: (hero) => {
     if (player.rebuildHeroVisual) player.rebuildHeroVisual(hero);
     else { player.hero = hero; if (player.bodyMat) player.bodyMat.color.setHex(hero.bodyColor); if (player.accentMat) player.accentMat.color.setHex(hero.accentColor); }
   },
-  onPerkSelected: (perk) => { player.applyPerk(perk); sound.playLevelUp(); },
+  onPerkSelected: (perk) => { player.applyPerk(perk); sound.playPickCard?.(); sound.playLevelUp(); },
   onStartMatch: () => { sceneManager.onMatchStart(); sound.startMatchDrone(); matchManager.startMatch(); tutorialHints.onMatchStart(); lastTime = performance.now(); },
   onLockMouse: lockMouseIfThirdPerson,
   onKeyPick: () => { if (!input.isOverlayVisible()) tutorialHints.showClickToLookHint(input.usingTouch, input.chase, 3000); },
@@ -132,6 +132,9 @@ ui.showPerkCards = (...args) => { input.releaseMouse(); origShowPerkCards(...arg
 const origShowEndGame = ui.showEndGame.bind(ui);
 ui.showEndGame = (...args) => { input.releaseMouse(); sound.stopMatchDrone(); tutorialHints.onMatchEnd(); origShowEndGame(...args); };
 const settingsView = new SettingsView(sceneManager, sound, lockMouseIfThirdPerson);
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.gm-btn, #lobby-screen button')) sound.playUiClick?.();
+});
 
 // Dev & Inspect mode integration
 const devInspectView = new DevInspectView({ sceneManager, matchManager, spawnManager, arenaInteractables, player });

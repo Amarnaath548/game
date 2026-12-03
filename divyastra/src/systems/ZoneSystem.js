@@ -66,7 +66,10 @@ export class ZoneSystem {
             const safeFloor = Math.round(actor.maxHp * 0.4);
             dmg = Math.min(dmg, Math.max(0, actor.hp - safeFloor));
           }
-          if (dmg > 0) actor.takeDamage(dmg);
+          if (dmg > 0) {
+            actor.takeDamage(dmg);
+            if (actor.isPlayer) window.__sound?.playStormTick?.();
+          }
         }
       });
     }
@@ -76,6 +79,7 @@ export class ZoneSystem {
       if (this.currentPhaseIndex < STORM_PHASES.length - 1) {
         this.currentPhaseIndex++;
         this.phaseTime = 0;
+        window.__sound?.playZoneWarning?.();
       } else {
         this.isMatchOver = true;
       }

@@ -101,6 +101,7 @@ export class Chest {
   destroy() {
     this.isDead = true;
     this.scene.remove(this.group);
+    window.__sound?.playChestOpen?.();
   }
 }
 
@@ -170,6 +171,7 @@ export class ArcaneCrystal {
   destroy() {
     this.isDead = true;
     this.scene.remove(this.group);
+    window.__sound?.playCrystalBreak?.();
   }
 }
 

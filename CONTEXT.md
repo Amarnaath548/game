@@ -22,6 +22,7 @@
 - `divyastra/src/core/InputManager.js`: WASD/mouse/pointer-lock input, camera-relative move/aim, aim assist, and look/touch delegation.
 - `divyastra/src/core/TouchControls.js`: Dual-zone touch joystick, cast/look split-zone, and dash button bindings split out from `InputManager.js`.
 - `divyastra/src/core/SoundManager.js`: Audio manager supporting loaded Web Audio buffers with seamless procedural fallback.
+- `divyastra/src/core/SoundExtras.js` & `divyastra/tools/generate-sfx.mjs`: Extra UI/combat/match SFX methods on `SoundManager` and ElevenLabs SFX generator CLI (`npm run sfx`).
 - `divyastra/src/core/MetaProgression.js`: LocalStorage trophies, ranks, 8 staff loadouts, meta upgrades.
 - `divyastra/src/core/QuestManager.js`: Daily quest state in localStorage, seeded deterministic quest generator (3 daily quests), progression, and claim handler.
 - `divyastra/src/ui/QuestView.js`: Lobby quests tab list renderer, quest progress bars, claim buttons, and uncollected quest badge indicator.

@@ -244,6 +244,7 @@ export class LobbyShell {
   }
 
   openPanel(panelKey) {
+    this.ui?.sound?.playUiOpen?.();
     const titleMap = { heroes: 'HEROES', staves: 'STAVES', upgrades: 'UPGRADES', quests: 'DAILY QUESTS', spellbook: 'THE GRANTH' };
     if (this.sheetTitle) this.sheetTitle.textContent = titleMap[panelKey] || 'MENU';
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
@@ -253,6 +254,7 @@ export class LobbyShell {
   }
 
   closePanel() {
+    this.ui?.sound?.playUiBack?.();
     if (this.sheetOverlay) this.sheetOverlay.style.display = 'none';
     this.render();
   }

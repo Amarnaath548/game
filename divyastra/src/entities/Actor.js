@@ -95,10 +95,12 @@ export class Actor {
     if (this.damageTakenTimer > 0) amount *= this.damageTakenMult;
 
     if (this.shieldActive && this.shieldHp > 0) {
+      window.__sound?.playShieldBlock?.();
       if (this.shieldHp >= amount) { this.shieldHp -= amount; return 0; }
       const rem = amount - this.shieldHp; this.shieldHp = 0; this.shieldActive = false;
       this._hideShield(); amount = rem;
     } else if (this.shieldActive) {
+      window.__sound?.playShieldBlock?.();
       this.shieldActive = false; this._hideShield(); return 0;
     }
 

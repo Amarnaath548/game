@@ -127,8 +127,9 @@ export class CombatResolver {
       this.player.visualMesh.rotation.y = this.player.faceYaw;
       this.player.postCastTimer = 0.4;
       if (this.questManager && lockedSpell?.id !== 'fist') this.questManager.record('cast', 1);
-      this.sound.playCast(lockedSpell?.id || lockedSpell);
       const freshPayloads = this.player.spellSlot.buildCastPayloads(this.player.x, this.player.z, lockedAimDir, lockedDragRatio, lockedMultiplier, lockedSpell);
+      if (freshPayloads[0]?.tier === 3) this.sound.playAstraCast?.();
+      else if (lockedSpell?.id !== 'fist') this.sound.playCast(lockedSpell?.id || lockedSpell);
       if (this.astraVisuals && freshPayloads[0]?.tier === 3) this.astraVisuals.spawnAstraRing(this.player.x, this.player.z);
       prepareTipPayloads(this.player, freshPayloads, lockedAimDir, this.castWindup, this.particleSys);
       freshPayloads.forEach((payload) => this.executeCastPayload(payload, this.player));

@@ -2,6 +2,7 @@ import { SoundSynth } from './SoundSynth.js';
 import { SoundDrone } from './SoundDrone.js';
 import { assetLoader } from './AssetLoader.js';
 import { iconSpeaker } from '../ui/icons.js';
+import { attachSoundExtras } from './SoundExtras.js';
 
 const MUTE_KEY = 'magica_sound_muted';
 const SFX_VOL_KEY = 'divyastra_sfx_vol';
@@ -28,6 +29,7 @@ export class SoundManager {
 
     this.initAudioContext();
     this.initMuteUI();
+    if (typeof window !== 'undefined') window.__sound = this;
   }
 
   initAudioContext() {
@@ -187,51 +189,31 @@ export class SoundManager {
   }
 
   playExplosion() {
-    if (this.muted) return;
-    if (this.playAudioBuffer('explosion')) return;
-    if (!this.synth) return;
+    if (this.muted || this.playAudioBuffer('explosion') || !this.synth) return;
     this.synth.playImpact('F');
   }
-
   playPlayerDamage() {
-    if (this.muted) return;
-    if (this.playAudioBuffer('player_damage')) return;
-    if (!this.synth) return;
+    if (this.muted || this.playAudioBuffer('player_damage') || !this.synth) return;
     this.synth.playImpact('E');
   }
-
   playDash() {
-    if (this.muted) return;
-    if (this.playAudioBuffer('dash')) return;
-    if (!this.synth) return;
+    if (this.muted || this.playAudioBuffer('dash') || !this.synth) return;
     this.synth.playDashWhoosh();
   }
-
   playPickup() {
-    if (this.muted) return;
-    if (this.playAudioBuffer('pickup')) return;
-    if (!this.synth) return;
+    if (this.muted || this.playAudioBuffer('pickup') || !this.synth) return;
     this.synth.playPickupChime();
   }
-
   playLevelUp() {
-    if (this.muted) return;
-    if (this.playAudioBuffer('level_up')) return;
-    if (!this.synth) return;
+    if (this.muted || this.playAudioBuffer('level_up') || !this.synth) return;
     this.synth.playLevelUpArpeggio();
   }
-
   playKillSting() {
-    if (this.muted) return;
-    if (this.playAudioBuffer('kill')) return;
-    if (!this.synth) return;
+    if (this.muted || this.playAudioBuffer('kill') || !this.synth) return;
     this.synth.playKillSting();
   }
-
   playTapasReady() {
-    if (this.muted) return;
-    if (this.playAudioBuffer('tapas_ready')) return;
-    if (!this.synth) return;
+    if (this.muted || this.playAudioBuffer('tapas_ready') || !this.synth) return;
     this.synth.playPickupChime();
   }
 
@@ -241,12 +223,12 @@ export class SoundManager {
       this.heartbeatTimer -= dt;
       if (this.heartbeatTimer <= 0) {
         this.heartbeatTimer = 0.85;
-        if (!this.playAudioBuffer('heartbeat') && this.synth) {
-          this.synth.playHeartbeat();
-        }
+        if (!this.playAudioBuffer('heartbeat') && this.synth) this.synth.playHeartbeat();
       }
     } else {
       this.heartbeatTimer = 0;
     }
   }
 }
+
+attachSoundExtras(SoundManager);

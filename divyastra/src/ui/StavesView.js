@@ -81,7 +81,7 @@ export class StavesView {
           this.meta.selectStaff(staff.id);
           this.onUpdate?.();
         } else if (this.meta.unlockStaff(staff.id)) {
-          this.onUpdate?.();
+          this.onUpdate?.(true);
         }
       });
 

@@ -11,7 +11,11 @@ export class PickFlow {
     this.onElementPicked = uiOrDeps.onElementPicked;
     this.updateSpellPanel = uiOrDeps.updateSpellPanel || ((p) => uiOrDeps.updateSpellPanel?.(p));
 
-    const pickerCallbacks = { onMousePick: uiOrDeps.onLockMouse, onKeyPick: uiOrDeps.onKeyPick };
+    const pickerCallbacks = {
+      onMousePick: uiOrDeps.onLockMouse,
+      onKeyPick: uiOrDeps.onKeyPick,
+      onPickSound: () => uiOrDeps.sound?.playPickCard?.()
+    };
     this.elementPicker = new ElementPicker(this.perkOverlay, pickerCallbacks);
     this.upgradePicker = new UpgradePicker(this.perkOverlay, pickerCallbacks);
     this.pendingPicks = 0;

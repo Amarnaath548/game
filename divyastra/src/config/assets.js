@@ -59,22 +59,38 @@ export const ASSET_PATHS = {
     health_orb: 'public/models/props/health_orb.glb'
   },
 
-  // Sound effects per sound key (.ogg in public/audio/)
+  // Sound effects per sound key (.mp3 in public/audio/)
   sfx: {
-    cast_fire: 'public/audio/cast_fire.ogg',
-    cast_water: 'public/audio/cast_water.ogg',
-    cast_earth: 'public/audio/cast_earth.ogg',
-    hit_fire: 'public/audio/hit_fire.ogg',
-    hit_water: 'public/audio/hit_water.ogg',
-    hit_earth: 'public/audio/hit_earth.ogg',
-    explosion: 'public/audio/explosion.ogg',
-    player_damage: 'public/audio/player_damage.ogg',
-    dash: 'public/audio/dash.ogg',
-    pickup: 'public/audio/pickup.ogg',
-    level_up: 'public/audio/level_up.ogg',
-    kill: 'public/audio/kill.ogg',
-    tapas_ready: 'public/audio/tapas_ready.ogg',
-    heartbeat: 'public/audio/heartbeat.ogg'
+    cast_fire: 'public/audio/cast_fire.mp3',
+    cast_water: 'public/audio/cast_water.mp3',
+    cast_earth: 'public/audio/cast_earth.mp3',
+    hit_fire: 'public/audio/hit_fire.mp3',
+    hit_water: 'public/audio/hit_water.mp3',
+    hit_earth: 'public/audio/hit_earth.mp3',
+    explosion: 'public/audio/explosion.mp3',
+    player_damage: 'public/audio/player_damage.mp3',
+    dash: 'public/audio/dash.mp3',
+    pickup: 'public/audio/pickup.mp3',
+    level_up: 'public/audio/level_up.mp3',
+    kill: 'public/audio/kill.mp3',
+    tapas_ready: 'public/audio/tapas_ready.mp3',
+    heartbeat: 'public/audio/heartbeat.mp3',
+    ui_click: 'public/audio/ui_click.mp3',
+    ui_back: 'public/audio/ui_back.mp3',
+    ui_open: 'public/audio/ui_open.mp3',
+    buy_success: 'public/audio/buy_success.mp3',
+    pick_card: 'public/audio/pick_card.mp3',
+    chest_open: 'public/audio/chest_open.mp3',
+    crystal_break: 'public/audio/crystal_break.mp3',
+    shield_block: 'public/audio/shield_block.mp3',
+    mushti_swing: 'public/audio/mushti_swing.mp3',
+    mushti_hit: 'public/audio/mushti_hit.mp3',
+    astra_cast: 'public/audio/astra_cast.mp3',
+    multi_kill: 'public/audio/multi_kill.mp3',
+    zone_warning: 'public/audio/zone_warning.mp3',
+    victory: 'public/audio/victory.mp3',
+    defeat: 'public/audio/defeat.mp3',
+    storm_tick: 'public/audio/storm_tick.mp3'
   },
 
   // Looping background music (.ogg in public/audio/)
