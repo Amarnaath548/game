@@ -63,6 +63,7 @@
 - `divyastra/src/indicators.css`: Styling for off-screen enemy chevrons and directional damage arc overlay.
 - `divyastra/src/endModal.css`: End-game modal layout, ribbon header, rewards grid, and action button styling.
 - `divyastra/src/gameui-layout.css`: Painted `.gm-*` nine-slice UI kit, `.sb-*` Granth spell cards, upgrades, and level-select card layout.
+- `divyastra/src/lobby-chrome.css`: Painted mobile-game lobby chrome restyle (floating top bar, medallions, `gm-frame` side cards, `gm-btn` bottom tabs, segmented mode toggle).
 - `divyastra/src/config/spellRegistry.js`: Elemental enum (E/F/W), trajectory enum, T1 & T2 spell definitions, and sorted combo lookup `getSpell()`.
 - `divyastra/src/config/spellRegistryT3.js`: Tier 3 Astra spell definitions (10 mythological spells including Samudra Manthan `E_F_W`).
 - `divyastra/src/entities/SpellSlotController.js`: Player spell controller with 3-element sorted multiset key lookup, cooldown tracking, and cast payload generation.

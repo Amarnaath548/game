@@ -75,7 +75,7 @@ export class LobbyShell {
         this.settingsPopover.style.display = 'none';
       });
       document.addEventListener('click', (e) => {
-        if (!this.settingsPopover.contains(e.target) && e.target !== gearBtn) this.settingsPopover.style.display = 'none';
+        if (!this.settingsPopover.contains(e.target) && !gearBtn.contains(e.target)) this.settingsPopover.style.display = 'none';
       });
     }
     document.querySelectorAll('[data-panel]').forEach((btn) => {
@@ -90,7 +90,7 @@ export class LobbyShell {
     if (this.heroLockBadge) {
       this.heroLockBadge.addEventListener('click', (e) => { e.stopPropagation(); this.unlockCurrentHero(); });
     }
-    document.querySelectorAll('.bottom-tab-btn').forEach((tab) => {
+    document.querySelectorAll('.bottom-tab-btn:not(.is-soon)').forEach((tab) => {
       tab.addEventListener('click', () => this.showToast('Coming soon'));
     });
     document.querySelectorAll('.mode-toggle-btn').forEach((btn) => {

@@ -1,0 +1,192 @@
+/* MOBILE-GAME LOBBY CHROME RESTYLE (painted kit) */
+
+/* 1. TOP BAR */
+.lobby-top-bar {
+  height: 70px;
+  background: linear-gradient(180deg, rgba(10, 8, 20, 0.55) 0%, rgba(10, 8, 20, 0) 100%);
+  border-bottom: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+.lobby-top-bar > * { pointer-events: auto; }
+
+/* 2. LOGO */
+.lobby-logo {
+  left: 20px; top: 6px; width: auto; height: 56px;
+  font-family: 'Yatra One', cursive, sans-serif; font-size: 36px; line-height: 1; letter-spacing: 2px;
+  background: linear-gradient(180deg, #FFE08A 0%, #E3A22E 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 3px #2b1304; paint-order: stroke fill; text-shadow: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 10px rgba(255, 200, 85, 0.32));
+}
+
+/* 3. CURRENCY PLATES */
+.lobby-pill {
+  top: 17px; height: 32px; padding: 0 18px 0 32px; gap: 4px; overflow: visible;
+  border-style: solid; border-width: 6px 10px; border-radius: 0;
+  border-image-source: url('/ui/card_frame.png'); border-image-slice: 62 fill;
+  border-image-width: 12px; border-image-repeat: stretch;
+  background: rgba(10, 9, 22, 0.88); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
+}
+.lobby-gold-pill { left: 454px; width: 122px; }
+.lobby-gems-pill { left: 616px; width: 112px; }
+.currency-medallion.gm-medallion {
+  position: absolute; left: -16px; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px; z-index: 2;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+}
+.currency-medallion > .bar-icon { width: 28px; height: 28px; pointer-events: none; }
+.currency-val {
+  margin-left: auto; margin-right: 2px;
+  font-family: 'Rubik', sans-serif; font-weight: 700; font-size: 14px; color: #FFE08A;
+  -webkit-text-stroke: 2.5px #15172B; paint-order: stroke fill;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.85);
+}
+.lobby-pill .currency-plus-btn.gm-btn {
+  position: absolute; right: -10px; top: 50%; transform: translateY(-50%);
+  width: 24px; height: 24px; min-width: 24px; min-height: 24px; padding: 0;
+  border-width: 8px !important; border-image-width: 10px !important;
+  border-radius: 50% !important; clip-path: circle(12px at center);
+  font-size: 15px; font-weight: 900; line-height: 1; z-index: 2;
+}
+
+/* 4. TROPHY / RANK */
+.lobby-trophy-badge {
+  left: 238px; top: 10px; width: auto; min-width: 170px; max-width: 192px; height: 50px;
+  padding: 0; gap: 0; background: transparent; border: none; border-radius: 0; box-shadow: none; overflow: visible;
+}
+.trophy-medallion.gm-medallion {
+  position: relative; z-index: 2; width: 46px; height: 46px; min-width: 46px; min-height: 46px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+}
+.trophy-medallion > .bar-icon { width: 26px; height: 26px; pointer-events: none; }
+.trophy-info { margin-left: -14px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.trophy-ribbon.gm-ribbon--sm {
+  min-height: 28px; border-width: 0 24px; border-image-width: 0 24px;
+  padding: 0 4px 6px; margin: 0; font-size: 12px; letter-spacing: 0.4px;
+  -webkit-text-stroke: 2px #15172B;
+}
+.trophy-count-row {
+  display: inline-flex; align-items: center; gap: 3px; margin: -4px 0 0 20px;
+  font-family: 'Rubik', sans-serif; font-size: 11px; font-weight: 700; color: #FFE08A;
+  -webkit-text-stroke: 2px #15172B; paint-order: stroke fill;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.trophy-mini-icon { width: 11px; height: 11px; object-fit: contain; pointer-events: none; }
+
+/* 5. QUESTS & GRANTH MEDALLION BUTTONS */
+.lobby-action-btn.gm-medallion {
+  position: absolute; top: 6px; width: 54px; height: 54px; min-width: 54px; min-height: 54px;
+  padding: 0; overflow: visible; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.7));
+}
+.quests-btn { left: 774px; }
+.granth-btn { left: 866px; }
+.lobby-action-btn .btn-icon { width: 32px; height: 32px; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+.action-ribbon.gm-ribbon--sm {
+  position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%);
+  min-height: 22px; border-width: 0 20px; border-image-width: 0 20px;
+  padding: 0 2px 4px; margin: 0; font-size: 11px; line-height: 1;
+  -webkit-text-stroke: 2px #15172B; z-index: 3;
+}
+.lobby-gem-dot {
+  position: absolute; top: -2px; right: -2px; width: 15px; height: 15px; z-index: 4;
+  border: none; border-radius: 0;
+  clip-path: polygon(50% 0%, 92% 30%, 92% 70%, 50% 100%, 8% 70%, 8% 30%);
+  background: radial-gradient(circle at 35% 28%, #ffe4e6 0%, #fb7185 24%, #e11d48 60%, #7f1d1d 100%);
+  filter: drop-shadow(0 0 1px #15172B) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+  color: #fff; font-size: 9px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; pointer-events: none;
+}
+
+/* 6. SETTINGS MEDALLION */
+.settings-wrap { left: 958px; top: 10px; width: 46px; height: 46px; }
+.settings-gear-btn.gm-medallion {
+  width: 46px; height: 46px; min-width: 46px; min-height: 46px; padding: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+}
+.gear-img { width: 26px; height: 26px; pointer-events: none; }
+
+/* 7. LEFT MENU CARDS */
+.lobby-plaque-btn.gm-frame {
+  position: absolute; left: 0; width: 172px; height: 114px;
+  border-width: 10px; border-image-width: 18px;
+  padding: 6px 10px 16px; animation: none; overflow: visible !important;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.75));
+}
+.lobby-plaque-btn.gm-frame:hover { filter: brightness(1.07) drop-shadow(0 4px 10px rgba(255, 209, 102, 0.35)); }
+.lobby-plaque-btn .plaque-art { padding: 0; width: 100%; height: 100%; }
+.lobby-plaque-btn .plaque-art img {
+  width: 80px; height: 80px; max-width: 120px; max-height: 82px;
+  object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.75));
+}
+.lobby-plaque-btn .plaque-label.gm-ribbon--sm {
+  position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%);
+  width: calc(100% + 10px); min-height: 30px; border-width: 0 30px; border-image-width: 0 30px;
+  padding: 0 4px 6px; margin: 0; background: transparent; border-top: none;
+  font-size: 14px; letter-spacing: 0.8px; -webkit-text-stroke: 2px #15172B; z-index: 3;
+}
+.lobby-plaque-btn .plaque-dot {
+  top: -4px; right: -4px; width: 16px; height: 16px; border: none; border-radius: 0; z-index: 4;
+  clip-path: polygon(50% 0%, 92% 30%, 92% 70%, 50% 100%, 8% 70%, 8% 30%);
+  filter: drop-shadow(0 0 1.5px #15172B) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.85));
+}
+.lobby-plaque-btn .dot-green { background: radial-gradient(circle at 35% 28%, #dcfce7 0%, #4ade80 26%, #16a34a 62%, #14532d 100%); }
+.lobby-plaque-btn .dot-red { background: radial-gradient(circle at 35% 28%, #ffe4e6 0%, #fb7185 26%, #e11d48 62%, #7f1d1d 100%); }
+
+/* 8. BOTTOM TABS */
+.lobby-bottom-tabs { left: 24px; top: auto; bottom: 12px; width: 666px; height: 44px; gap: 8px; overflow: visible; }
+.bottom-tab-btn.gm-btn {
+  flex: 1; height: 44px; min-height: 44px; border-width: 10px 12px !important; border-image-width: 14px !important;
+  padding: 0 4px; gap: 5px; font-size: 11px; letter-spacing: 0.5px; overflow: visible;
+}
+.bottom-tab-btn.gm-btn--gold::after { inset: -10px -12px; }
+.bottom-tab-btn.is-soon { pointer-events: none; cursor: default; }
+.bottom-tab-icon {
+  width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+.tab-soon-ribbon.gm-ribbon--sm {
+  position: absolute; top: -10px; right: 4px; left: auto; transform: none;
+  min-height: 18px; border-width: 0 14px; border-image-width: 0 14px;
+  padding: 0 2px 3px; margin: 0; font-size: 9px; letter-spacing: 0.6px;
+  -webkit-text-stroke: 1.5px #15172B; z-index: 4;
+}
+
+/* 9. MODE SEGMENTED CONTROL & PLAY BREATHING GLOW */
+.mode-toggle-bar {
+  width: 230px; height: 30px; padding: 2px; gap: 2px; margin-bottom: 6px;
+  border-style: solid; border-width: 4px 6px; border-radius: 0;
+  border-image-source: url('/ui/card_frame.png'); border-image-slice: 62 fill;
+  border-image-width: 10px; border-image-repeat: stretch;
+  background: rgba(10, 9, 22, 0.9);
+}
+.mode-toggle-btn {
+  display: flex; align-items: center; justify-content: center; line-height: 1; padding: 0;
+  height: 100%; border: none; border-radius: 0; background: transparent;
+  color: #b9ae98; font-family: 'Rubik', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.7px;
+}
+.mode-toggle-btn.active {
+  border-style: solid; border-width: 6px 10px;
+  border-image-source: url('/ui/btn_gold.png'); border-image-slice: 46 fill;
+  border-image-width: 10px; border-image-repeat: stretch;
+  background: transparent; color: #EFE6D2;
+  -webkit-text-stroke: 1.5px #15172B; paint-order: stroke fill;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); box-shadow: none;
+}
+@keyframes playBreatheGlow {
+  0%, 100% { box-shadow: 0 4px 0 #3a1501, 0 0 12px rgba(255, 209, 102, 0.35); }
+  50% { box-shadow: 0 4px 0 #3a1501, 0 0 28px rgba(255, 209, 102, 0.85), 0 0 42px rgba(245, 158, 11, 0.4); }
+}
+.play-btn-large { animation: playBreatheGlow 3.6s ease-in-out infinite; }
+.next-level-row { margin-top: 8px; }
+
+/* 10. LOBBY BUTTON PRESS ANIMATION (80ms, scale 0.94) */
+#lobby-screen button:not(:disabled):not(.is-soon),
+#lobby-screen .lobby-staff-chip { transition: transform 80ms ease, filter 120ms ease; }
+#lobby-screen button:not(:disabled):not(.is-soon):active,
+#lobby-screen .lobby-staff-chip:active { transform: scale(0.94); }
+#lobby-screen .currency-plus-btn:active { transform: translateY(-50%) scale(0.94); }
+#lobby-screen .hero-lock-badge:active { transform: translateX(-50%) scale(0.94); }
+@media (prefers-reduced-motion: reduce) {
+  .play-btn-large { animation: none !important; }
+}

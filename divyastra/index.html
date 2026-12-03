@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="./src/gameui.css" />
   <link rel="stylesheet" href="./src/gameui-buttons.css" />
   <link rel="stylesheet" href="./src/gameui-layout.css" />
+  <link rel="stylesheet" href="./src/lobby-chrome.css" />
   <link rel="stylesheet" href="./src/indicators.css" />
 </head>
 <body>
@@ -44,34 +45,35 @@
       <header class="lobby-top-bar">
         <div class="lobby-logo">DIVYASTRA</div>
         <div class="lobby-trophy-badge">
-          <img src="./lobby/icon_trophy.png" class="bar-icon" alt="Trophies" />
+          <span class="gm-medallion trophy-medallion"><img src="./lobby/icon_trophy.png" class="bar-icon" alt="Trophies" /></span>
           <div class="trophy-info">
-            <span class="bar-label">LEADERS/TROPHIES</span>
-            <span class="bar-value"><span id="lobby-rank-title">Novice Seeker</span> (<span id="lobby-trophies">0</span>)</span>
+            <span id="lobby-rank-title" class="gm-ribbon gm-ribbon--sm trophy-ribbon">Novice Seeker</span>
+            <span class="trophy-count-row"><img src="./lobby/icon_trophy.png" class="trophy-mini-icon" alt="" /><span id="lobby-trophies">0</span></span>
           </div>
         </div>
         <div class="lobby-pill lobby-gold-pill">
-          <img src="./lobby/icon_gold.png" class="bar-icon" alt="Gold" />
-          <span id="lobby-gold" class="gold-val">100</span>
+          <span class="gm-medallion currency-medallion"><img src="./lobby/icon_gold.png" class="bar-icon" alt="Gold" /></span>
+          <span id="lobby-gold" class="gold-val currency-val">100</span>
+          <button type="button" class="gm-btn gm-btn--green currency-plus-btn" data-panel="upgrades" aria-label="Upgrades">+</button>
         </div>
         <div class="lobby-pill lobby-gems-pill">
-          <img src="./lobby/icon_gem.png" class="bar-icon" alt="Gems" />
-          <span id="lobby-gems" class="gems-val">0</span>
+          <span class="gm-medallion currency-medallion"><img src="./lobby/icon_gem.png" class="bar-icon" alt="Gems" /></span>
+          <span id="lobby-gems" class="gems-val currency-val">0</span>
+          <button type="button" class="gm-btn gm-btn--green currency-plus-btn" data-panel="upgrades" aria-label="Upgrades">+</button>
         </div>
-        <button id="btn-open-quests" class="lobby-action-btn quests-btn" data-panel="quests">
+        <button id="btn-open-quests" class="lobby-action-btn quests-btn gm-medallion" data-panel="quests">
           <img src="./lobby/icon_quests.png" class="btn-icon" alt="Quests" />
-          <span>QUESTS</span>
-          <span id="quests-badge" class="badge-red-excl">!</span>
+          <span class="gm-ribbon gm-ribbon--sm action-ribbon">QUESTS</span>
+          <span id="quests-badge" class="badge-red-excl lobby-gem-dot">!</span>
         </button>
-        <button id="btn-open-granth" class="lobby-action-btn granth-btn" data-panel="spellbook">
+        <button id="btn-open-granth" class="lobby-action-btn granth-btn gm-medallion" data-panel="spellbook">
           <img src="./lobby/icon_granth.png" class="btn-icon" alt="Granth" />
-          <span>GRANTH</span>
-          <span id="granth-badge" class="badge-red-dot" style="display:none;"></span>
+          <span class="gm-ribbon gm-ribbon--sm action-ribbon">GRANTH</span>
+          <span id="granth-badge" class="badge-red-dot lobby-gem-dot" style="display:none;"></span>
         </button>
         <div class="settings-wrap">
-          <button id="settings-gear-btn" class="settings-gear-btn" aria-label="Settings">
+          <button id="settings-gear-btn" class="settings-gear-btn gm-medallion" aria-label="Settings">
             <img src="./lobby/icon_settings.png" class="gear-img" alt="Settings" />
-            <span class="gear-sub">SETTINGS</span>
           </button>
           <div id="settings-popover" class="settings-popover gm-frame" style="display:none;">
             <div class="settings-title-row">
@@ -90,20 +92,20 @@
       </header>
 
       <aside class="lobby-left-col">
-        <button class="lobby-plaque-btn plaque-heroes" data-panel="heroes">
+        <button class="lobby-plaque-btn gm-frame plaque-heroes" data-panel="heroes">
           <span class="plaque-dot dot-green"></span>
           <div class="plaque-art"><img src="./lobby/icon_heroes.png" alt="Heroes" /></div>
-          <div class="plaque-label">HEROES</div>
+          <div class="plaque-label gm-ribbon gm-ribbon--sm">HEROES</div>
         </button>
-        <button class="lobby-plaque-btn plaque-staves" data-panel="staves">
+        <button class="lobby-plaque-btn gm-frame plaque-staves" data-panel="staves">
           <span class="plaque-dot dot-green"></span>
           <div class="plaque-art"><img src="./lobby/icon_staves.png" alt="Staves" /></div>
-          <div class="plaque-label">STAVES</div>
+          <div class="plaque-label gm-ribbon gm-ribbon--sm">STAVES</div>
         </button>
-        <button class="lobby-plaque-btn plaque-upgrades" data-panel="upgrades">
+        <button class="lobby-plaque-btn gm-frame plaque-upgrades" data-panel="upgrades">
           <span class="plaque-dot dot-red"></span>
           <div class="plaque-art"><img src="./lobby/icon_upgrades.png" alt="Upgrades" /></div>
-          <div class="plaque-label">UPGRADES</div>
+          <div class="plaque-label gm-ribbon gm-ribbon--sm">UPGRADES</div>
         </button>
       </aside>
 
@@ -144,10 +146,22 @@
       </aside>
 
       <nav class="lobby-bottom-tabs">
-        <button class="bottom-tab-btn active" data-tab="shop">SHOP</button>
-        <button class="bottom-tab-btn" data-tab="clan">CLAN</button>
-        <button class="bottom-tab-btn" data-tab="arsenal">ARSENAL</button>
-        <button class="bottom-tab-btn" data-tab="battlepass">BATTLE PASS</button>
+        <button type="button" class="bottom-tab-btn gm-btn gm-btn--gold is-soon" data-tab="shop" aria-disabled="true" tabindex="-1">
+          <img src="./lobby/icon_gold.png" class="bottom-tab-icon" alt="" /><span>SHOP</span>
+          <span class="gm-ribbon gm-ribbon--sm tab-soon-ribbon">SOON</span>
+        </button>
+        <button type="button" class="bottom-tab-btn gm-btn gm-btn--stone is-soon" data-tab="clan" aria-disabled="true" tabindex="-1">
+          <svg class="bottom-tab-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2L4 5v6c0 5.2 3.4 9.8 8 11 4.6-1.2 8-5.8 8-11V5l-8-3z" fill="#E3B04B" stroke="#15172B" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v12M8 10h8" stroke="#15172B" stroke-width="2" stroke-linecap="round"/></svg><span>CLAN</span>
+          <span class="gm-ribbon gm-ribbon--sm tab-soon-ribbon">SOON</span>
+        </button>
+        <button type="button" class="bottom-tab-btn gm-btn gm-btn--stone is-soon" data-tab="arsenal" aria-disabled="true" tabindex="-1">
+          <svg class="bottom-tab-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l5-5m-3 1l2 2M14 4l6 6-9 9-6-6 9-9z" fill="#EFE6D2" stroke="#15172B" stroke-width="2" stroke-linejoin="round"/><path d="M10 4L4 10l9 9 6-6-9-9z" fill="#E3B04B" opacity=".85" stroke="#15172B" stroke-width="1.5" stroke-linejoin="round"/></svg><span>ARSENAL</span>
+          <span class="gm-ribbon gm-ribbon--sm tab-soon-ribbon">SOON</span>
+        </button>
+        <button type="button" class="bottom-tab-btn gm-btn gm-btn--stone is-soon" data-tab="battlepass" aria-disabled="true" tabindex="-1">
+          <svg class="bottom-tab-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 18h18l-2-10-4.5 4L12 5l-2.5 7L5 8l-2 10z" fill="#FFE08A" stroke="#15172B" stroke-width="2" stroke-linejoin="round"/></svg><span>BATTLE PASS</span>
+          <span class="gm-ribbon gm-ribbon--sm tab-soon-ribbon">SOON</span>
+        </button>
       </nav>
     </div>
 
