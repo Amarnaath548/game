@@ -9,13 +9,14 @@ export const RANKS = [
 ];
 
 import { PALETTE } from '../config/palette.js';
+import { STAFF_COST, UPGRADE_COST } from '../config/economy.js';
 
 export const STAVES = [
   {
     id: 'PYRO_STAFF',
     name: 'Agni Danda',
     elementBonus: 'F',
-    cost: 0,
+    cost: STAFF_COST.PYRO_STAFF,
     perkDesc: '+12% Damage for Agni spells',
     colorHex: PALETTE.elements.AGNI,
     robeColor: PALETTE.sindoor
@@ -24,7 +25,7 @@ export const STAVES = [
     id: 'CRYO_STAFF',
     name: 'Jala Danda',
     elementBonus: 'W',
-    cost: 150,
+    cost: STAFF_COST.CRYO_STAFF,
     perkDesc: '+12% Damage for Jala spells',
     colorHex: PALETTE.elements.JALA,
     robeColor: PALETTE.elements.JALA
@@ -33,7 +34,7 @@ export const STAVES = [
     id: 'ELECTRO_STAFF',
     name: 'Prithvi Danda',
     elementBonus: 'E',
-    cost: 300,
+    cost: STAFF_COST.ELECTRO_STAFF,
     perkDesc: '+12% Damage for Prithvi spells',
     colorHex: PALETTE.elements.PRITHVI,
     robeColor: PALETTE.gold
@@ -42,7 +43,7 @@ export const STAVES = [
     id: 'VENOM_STAFF',
     name: 'Naga Danda',
     cooldownReduction: 0.15,
-    cost: 500,
+    cost: STAFF_COST.VENOM_STAFF,
     perkDesc: '-15% Spell Cooldown',
     colorHex: PALETTE.elements.PRITHVI,
     robeColor: PALETTE.elements.PRITHVI
@@ -51,7 +52,7 @@ export const STAVES = [
     id: 'PIERCE_STAFF',
     name: 'Vayu Danda',
     speedBonus: 0.10,
-    cost: 400,
+    cost: STAFF_COST.PIERCE_STAFF,
     perkDesc: '+10% Movement Speed',
     colorHex: PALETTE.bone,
     robeColor: PALETTE.saffron
@@ -60,7 +61,7 @@ export const STAVES = [
     id: 'BLAST_STAFF',
     name: 'Surya Danda',
     hpBonus: 60,
-    cost: 550,
+    cost: STAFF_COST.BLAST_STAFF,
     perkDesc: '+60 Max HP',
     colorHex: PALETTE.gold,
     robeColor: PALETTE.saffron
@@ -69,7 +70,7 @@ export const STAVES = [
     id: 'HOMING_STAFF',
     name: 'Akasha Danda',
     pickupRadiusBonus: 3.0,
-    cost: 700,
+    cost: STAFF_COST.HOMING_STAFF,
     perkDesc: '+3.0m Pickup Magnet Radius',
     colorHex: PALETTE.elements.JALA,
     robeColor: PALETTE.indigo
@@ -79,7 +80,7 @@ export const STAVES = [
     name: 'Kavacha Danda',
     hpBonus: 40,
     cooldownReduction: 0.10,
-    cost: 850,
+    cost: STAFF_COST.SHIELD_STAFF,
     perkDesc: '+40 Max HP & -10% Spell Cooldown',
     colorHex: PALETTE.stone,
     robeColor: PALETTE.ink
@@ -87,15 +88,15 @@ export const STAVES = [
 ];
 
 export const UPGRADES = [
-  { id: 'VITALITY', name: 'Soul Vitality', desc: '+25 Max Base HP per level', maxLevel: 5, baseCost: 80, costMult: 1.5 },
-  { id: 'SWIFTNESS', name: 'Arcane Swiftness', desc: '+4% Base Movement Speed per level', maxLevel: 5, baseCost: 100, costMult: 1.6 },
-  { id: 'MAGNETISM', name: 'Mana Magnet', desc: '+1.0 unit Loot Pickup Radius per level', maxLevel: 5, baseCost: 75, costMult: 1.4 },
-  { id: 'POWER', name: 'Spell Power', desc: '+3% spell damage per level', maxLevel: 5, baseCost: 120, costMult: 1.6 },
-  { id: 'HASTE', name: 'Swift Casting', desc: '-2% spell cooldown per level', maxLevel: 5, baseCost: 140, costMult: 1.7 },
-  { id: 'WARD', name: 'Iron Skin', desc: '-2% damage taken per level', maxLevel: 5, baseCost: 150, costMult: 1.7 },
-  { id: 'DASHMASTERY', name: 'Dash Mastery', desc: '-4% dash cooldown per level', maxLevel: 5, baseCost: 110, costMult: 1.5 },
-  { id: 'FORTUNE', name: "Fortune's Favour", desc: '+5% gold earned per match per level', maxLevel: 5, baseCost: 90, costMult: 1.5 },
-  { id: 'WISDOM', name: "Scholar's Insight", desc: '+4% XP gained per level', maxLevel: 5, baseCost: 100, costMult: 1.5 }
+  { id: 'VITALITY', name: 'Soul Vitality', desc: '+25 Max Base HP per level', maxLevel: 5 },
+  { id: 'SWIFTNESS', name: 'Arcane Swiftness', desc: '+4% Base Movement Speed per level', maxLevel: 5 },
+  { id: 'MAGNETISM', name: 'Mana Magnet', desc: '+1.0 unit Loot Pickup Radius per level', maxLevel: 5 },
+  { id: 'POWER', name: 'Spell Power', desc: '+3% spell damage per level', maxLevel: 5 },
+  { id: 'HASTE', name: 'Swift Casting', desc: '-2% spell cooldown per level', maxLevel: 5 },
+  { id: 'WARD', name: 'Iron Skin', desc: '-2% damage taken per level', maxLevel: 5 },
+  { id: 'DASHMASTERY', name: 'Dash Mastery', desc: '-4% dash cooldown per level', maxLevel: 5 },
+  { id: 'FORTUNE', name: "Fortune's Favour", desc: '+5% gold earned per match per level', maxLevel: 5 },
+  { id: 'WISDOM', name: "Scholar's Insight", desc: '+4% XP gained per level', maxLevel: 5 }
 ];
 
 export class MetaProgression {
@@ -195,10 +196,12 @@ export class MetaProgression {
 
   getUpgradeCost(upgradeId) {
     const upg = UPGRADES.find((u) => u.id === upgradeId);
-    if (!upg) return Infinity;
+    const spec = UPGRADE_COST[upgradeId];
+    if (!upg || !spec) return Infinity;
     const lvl = this.data.upgradeLevels[upgradeId] || 0;
     if (lvl >= upg.maxLevel) return Infinity;
-    return Math.round(upg.baseCost * Math.pow(upg.costMult, lvl));
+    const [base, mult] = spec;
+    return Math.round((base * Math.pow(mult, lvl)) / 10) * 10;
   }
 
   buyUpgrade(upgradeId) {

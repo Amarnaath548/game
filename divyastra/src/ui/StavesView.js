@@ -1,4 +1,5 @@
 import { STAVES } from '../core/MetaProgression.js';
+import { STAFF_COST } from '../config/economy.js';
 
 const STAFF_ICON_ID_MAP = {
   PYRO_STAFF: 'agni',
@@ -40,10 +41,15 @@ export class StavesView {
     if (!this.container) return;
     this.container.innerHTML = '';
 
-    STAVES.forEach((staff) => {
+    const sortedStaves = [...STAVES].sort(
+      (a, b) => (STAFF_COST[a.id] ?? a.cost) - (STAFF_COST[b.id] ?? b.cost)
+    );
+
+    sortedStaves.forEach((staff) => {
+      const cost = STAFF_COST[staff.id] ?? staff.cost;
       const isUnlocked = this.meta.data.unlockedStaves.includes(staff.id);
       const isSelected = this.meta.data.selectedStaffId === staff.id;
-      const canAfford = this.meta.data.gold >= staff.cost;
+      const canAfford = this.meta.data.gold >= cost;
       const accentHex = '#' + staff.colorHex.toString(16).padStart(6, '0');
       const iconSrc = getStaffIconSrc(staff.id);
 
@@ -56,9 +62,9 @@ export class StavesView {
       } else if (isUnlocked) {
         btnHtml = `<button class="staff-action-btn gm-btn gm-btn--green btn-equip btn-select">EQUIP</button>`;
       } else if (canAfford) {
-        btnHtml = `<button class="staff-action-btn gm-btn gm-btn--gold btn-unlock">UNLOCK <img src="./lobby/icon_gold.png" class="btn-coin" alt="Gold" /> ${staff.cost}</button>`;
+        btnHtml = `<button class="staff-action-btn gm-btn gm-btn--gold btn-unlock">UNLOCK <img src="./lobby/icon_gold.png" class="btn-coin" alt="Gold" /> ${cost}</button>`;
       } else {
-        btnHtml = `<button class="staff-action-btn gm-btn gm-btn--stone btn-unlock btn-unaffordable" disabled>UNLOCK <img src="./lobby/icon_gold.png" class="btn-coin" alt="Gold" /> <span class="price-unaffordable">${staff.cost}</span></button>`;
+        btnHtml = `<button class="staff-action-btn gm-btn gm-btn--stone btn-unlock btn-unaffordable" disabled>UNLOCK <img src="./lobby/icon_gold.png" class="btn-coin" alt="Gold" /> <span class="price-unaffordable">${cost}</span></button>`;
       }
 
       card.innerHTML = `

@@ -1,4 +1,5 @@
 import { UPGRADES } from '../core/MetaProgression.js';
+import { UPGRADE_COST } from '../config/economy.js';
 import { iconGold } from './icons.js';
 import { paintIcon } from './gameIcons.js';
 
@@ -49,7 +50,7 @@ export class UpgradesView {
 
     UPGRADES.forEach((upg) => {
       const lvl = (this.meta.data.upgradeLevels && this.meta.data.upgradeLevels[upg.id]) || 0;
-      const cost = this.meta.getUpgradeCost(upg.id);
+      const cost = UPGRADE_COST[upg.id] ? this.meta.getUpgradeCost(upg.id) : Infinity;
       const isMax = lvl >= upg.maxLevel;
       const canAfford = !isMax && this.meta.data.gold >= cost;
       const iconName = UPGRADE_ICONS[upg.id] || 'flame';

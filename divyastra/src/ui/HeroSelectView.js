@@ -1,4 +1,5 @@
 import { HEROES, VALID_HERO_IDS, DEFAULT_UNLOCKED_HEROES, PLAYER_BASE } from '../config/constants.js';
+import { HERO_UNLOCK_COST } from '../config/economy.js';
 import { iconGold, iconLock, iconCheck } from './icons.js';
 import { loadAndTrimHero, getHeroSrc } from './HeroImageTrim.js';
 
@@ -8,8 +9,6 @@ const HERO_PORTRAITS = {
   jala: { file: 'hero_jala.webp', hex: '#2FB5C9', rgb: '47, 181, 201' },
   prithvi: { file: 'hero_prithvi.webp', hex: '#7FA650', rgb: '127, 166, 80' }
 };
-
-const HERO_UNLOCK_COST = 150;
 
 function formatPerk(extra) {
   return (extra || '')
@@ -39,7 +38,8 @@ export class HeroSelectView {
     HEROES.forEach((hero) => {
       const isSelected = hero.id === safeSelected;
       const isUnlocked = unlockedHeroes.includes(hero.id);
-      const canAfford = this.meta.data.gold >= HERO_UNLOCK_COST;
+      const unlockCost = HERO_UNLOCK_COST[hero.id] ?? 0;
+      const canAfford = this.meta.data.gold >= unlockCost;
       const styleInfo = HERO_PORTRAITS[hero.id] || HERO_PORTRAITS.tapasvi;
       const imgSrc = styleInfo.trim
         ? getHeroSrc(hero.id, styleInfo.file)
@@ -54,14 +54,14 @@ export class HeroSelectView {
         ? `<button type="button" class="hero-btn gm-btn gm-btn--gold hero-btn-selected" disabled>${iconCheck(14)}<span>SELECTED</span></button>`
         : isUnlocked
           ? `<button type="button" class="hero-btn gm-btn gm-btn--green hero-btn-select">SELECT</button>`
-          : `<button type="button" class="hero-btn gm-btn gm-btn--stone hero-btn-unlock ${canAfford ? '' : 'unaffordable'}" ${canAfford ? '' : 'disabled'}>${iconLock(13)}<span>${HERO_UNLOCK_COST}</span>${iconGold(13)}</button>`;
+          : `<button type="button" class="hero-btn gm-btn gm-btn--stone hero-btn-unlock ${canAfford ? '' : 'unaffordable'}" ${canAfford ? '' : 'disabled'}>${iconLock(13)}<span>${unlockCost}</span>${iconGold(13)}</button>`;
 
       card.innerHTML = `
         <div class="hero-portrait-bg">
           <div class="hero-portrait-glow"></div>
           <img class="hero-portrait-img" src="${imgSrc}" alt="${hero.name}" draggable="false" />
         </div>
-        ${!isUnlocked ? `<div class="hero-lock-pill">${iconLock(13)}<span>${HERO_UNLOCK_COST}</span>${iconGold(12)}</div>` : ''}
+        ${!isUnlocked ? `<div class="hero-lock-pill">${iconLock(13)}<span>${unlockCost}</span>${iconGold(12)}</div>` : ''}
         <div class="hero-card-fade">
           <div class="hero-name">${hero.name}</div>
           <div class="hero-perk-row">
@@ -73,7 +73,7 @@ export class HeroSelectView {
             <span>SPD ${PLAYER_BASE.MOVE_SPEED}</span>
             <span>DASH ${PLAYER_BASE.DASH_COOLDOWN}s</span>
           </div>
-          ${!isUnlocked ? `<div class="hero-unlock-note">Unlock: ${HERO_UNLOCK_COST} Gold</div>` : ''}
+          ${!isUnlocked ? `<div class="hero-unlock-note">Unlock: ${unlockCost} Gold</div>` : ''}
           ${actionHtml}
         </div>
       `;
@@ -92,8 +92,8 @@ export class HeroSelectView {
           localStorage.setItem('magica_selected_hero', hero.id);
           this.render(hero.id);
           if (this.onHeroChange) this.onHeroChange(hero);
-        } else if (this.meta.data.gold >= HERO_UNLOCK_COST) {
-          this.meta.data.gold -= HERO_UNLOCK_COST;
+        } else if (this.meta.data.gold >= unlockCost) {
+          this.meta.data.gold -= unlockCost;
           this.meta.save();
           unlockedHeroes.push(hero.id);
           localStorage.setItem('magica_unlocked_heroes', JSON.stringify(unlockedHeroes));
