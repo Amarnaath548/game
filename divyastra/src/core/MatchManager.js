@@ -1,5 +1,5 @@
 import { ZoneSystem } from '../systems/ZoneSystem.js';
-import { PLAYER_BASE, HEROES, HERO_VISUAL_SCALE, VALID_HERO_IDS } from '../config/constants.js';
+import { HEROES, HERO_VISUAL_SCALE, VALID_HERO_IDS, getHeroStats } from '../config/constants.js';
 import { getDevTools } from './DevTools.js';
 import { getDifficulty } from '../config/difficulty.js';
 import { ENDLESS_CONFIG } from '../config/endless.js';
@@ -67,16 +67,18 @@ export class MatchManager {
       this.player.staffAccentMat.color.setHex(staff.colorHex);
     }
 
-    this.player.maxHp = PLAYER_BASE.MAX_HP + bonuses.bonusHp;
+    const heroStats = getHeroStats(hero.id);
+    this.player.maxHp = heroStats.maxHp + bonuses.bonusHp;
     this.player.hp = this.player.maxHp;
-    this.player.baseSpeed = PLAYER_BASE.MOVE_SPEED * bonuses.speedMultiplier;
+    this.player.baseSpeed = heroStats.speed * bonuses.speedMultiplier;
     this.player.speed = this.player.baseSpeed;
+    this.player.baseDashCooldown = heroStats.dashCd;
     this.player.staffElement = bonuses.staffElementBonus;
-    this.player.spellDamageMult = bonuses.damageMultiplier ?? 1.0;
-    this.player.cooldownMult = bonuses.cooldownMultiplier;
-    this.player.metaDamageTakenMult = bonuses.damageTakenMultiplier ?? 1.0;
+    this.player.spellDamageMult = Math.min(1.5, (bonuses.damageMultiplier ?? 1.0) * heroStats.damageMult);
+    this.player.cooldownMult = Math.max(0.55, bonuses.cooldownMultiplier * heroStats.cooldownMult);
+    this.player.metaDamageTakenMult = Math.max(0.7, (bonuses.damageTakenMultiplier ?? 1.0) * heroStats.damageTakenMult);
     this.player.dashCooldownMult = bonuses.dashCooldownMultiplier ?? 1.0;
-    this.player.xpMult = bonuses.xpMultiplier ?? 1.0;
+    this.player.xpMult = Math.min(1.5, (bonuses.xpMultiplier ?? 1.0) * heroStats.xpMult);
     this.player.pickupRadiusBonus = bonuses.pickupRadiusBonus;
     this.player.level = 1;
     this.player.xp = 0;

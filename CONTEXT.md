@@ -8,7 +8,7 @@
 - `divyastra/src/core/SpawnManager.js`: Chest, crystal, bush, and bot spawning/cleanup, bot ring coordinates, loot drops.
 - `divyastra/src/core/CombatResolver.js`: Spell casting, projectile updates, hit resolution, status effects, Electro chain, explosions, kill feed & banners.
 - `divyastra/src/core/MatchManager.js`: Match lifecycle (start/reset), loadout application, gem/orb collection, storm zone updates, win/loss triggers, HUD sync.
-- `divyastra/src/config/constants.js`: Spells (8 elements), levels, storm phases (110s fast pacing), arena radius (120u), colors, `HERO_VISUAL_SCALE`.
+- `divyastra/src/config/constants.js`: Spells (8 elements), levels, storm phases (110s fast pacing), arena radius (120u), colors, `HERO_VISUAL_SCALE`, per-hero base stats & passives (`getHeroStats`).
 - `divyastra/src/config/economy.js`: Centralized gold costs for staves (`STAFF_COST`), hero unlocks (`HERO_UNLOCK_COST`), and scaling meta-upgrade levels (`UPGRADE_COST`).
 - `divyastra/src/core/SceneManager.js`: Three.js scene, camera with trauma shake decay, lights, obelisks, biome support, `WorldLandmarks` wiring.
 - `divyastra/src/core/CameraCollision.js`: Third-person camera segment-circle collision against trees and props to prevent clipping.

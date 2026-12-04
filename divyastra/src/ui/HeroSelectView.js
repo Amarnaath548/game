@@ -1,4 +1,4 @@
-import { HEROES, VALID_HERO_IDS, DEFAULT_UNLOCKED_HEROES, PLAYER_BASE } from '../config/constants.js';
+import { HEROES, VALID_HERO_IDS, DEFAULT_UNLOCKED_HEROES, getHeroStats } from '../config/constants.js';
 import { HERO_UNLOCK_COST } from '../config/economy.js';
 import { iconGold, iconLock, iconCheck } from './icons.js';
 import { loadAndTrimHero, getHeroSrc } from './HeroImageTrim.js';
@@ -9,13 +9,6 @@ const HERO_PORTRAITS = {
   jala: { file: 'hero_jala.webp', hex: '#2FB5C9', rgb: '47, 181, 201' },
   prithvi: { file: 'hero_prithvi.webp', hex: '#7FA650', rgb: '127, 166, 80' }
 };
-
-function formatPerk(extra) {
-  return (extra || '')
-    .toLowerCase()
-    .replace(/_/g, ' ')
-    .replace(/\b\w/g, (c) => c.toUpperCase());
-}
 
 export class HeroSelectView {
   constructor(container, meta, onHeroChange) {
@@ -38,6 +31,7 @@ export class HeroSelectView {
     HEROES.forEach((hero) => {
       const isSelected = hero.id === safeSelected;
       const isUnlocked = unlockedHeroes.includes(hero.id);
+      const stats = getHeroStats(hero.id);
       const unlockCost = HERO_UNLOCK_COST[hero.id] ?? 0;
       const canAfford = this.meta.data.gold >= unlockCost;
       const styleInfo = HERO_PORTRAITS[hero.id] || HERO_PORTRAITS.tapasvi;
@@ -66,12 +60,12 @@ export class HeroSelectView {
           <div class="hero-name">${hero.name}</div>
           <div class="hero-perk-row">
             <span class="hero-elem-dot"></span>
-            <span class="hero-perk-text">${formatPerk(hero.extra)}</span>
+            <span class="hero-perk-text">${stats.passive}</span>
           </div>
           <div class="hero-stats-row">
-            <span>HP ${PLAYER_BASE.MAX_HP}</span>
-            <span>SPD ${PLAYER_BASE.MOVE_SPEED}</span>
-            <span>DASH ${PLAYER_BASE.DASH_COOLDOWN}s</span>
+            <span>HP ${stats.maxHp}</span>
+            <span>SPD ${stats.speed}</span>
+            <span>DASH ${stats.dashCd}s</span>
           </div>
           ${!isUnlocked ? `<div class="hero-unlock-note">Unlock: ${unlockCost} Gold</div>` : ''}
           ${actionHtml}

@@ -110,15 +110,30 @@ export const BIOMES = {
 };
 
 export const HEROES = [
-  { id: 'tapasvi', name: 'Tapasvi', archetype: 'TAPASVI', bodyColor: PALETTE.saffron, accentColor: PALETTE.gold, hatType: 'JATA', extra: 'UTTARIYA' },
-  { id: 'agni', name: 'Agni Sadhaka', archetype: 'AGNI', bodyColor: PALETTE.sindoor, accentColor: PALETTE.sindoor, hatType: 'FLAME_CREST', extra: 'MANTLE' },
-  { id: 'jala', name: 'Jala Sadhaka', archetype: 'JALA', bodyColor: PALETTE.elements.JALA, accentColor: PALETTE.elements.JALA, hatType: 'TURBAN', extra: 'WAVE_PADS' },
-  { id: 'prithvi', name: 'Prithvi Sadhaka', archetype: 'PRITHVI', bodyColor: PALETTE.elements.PRITHVI, accentColor: PALETTE.elements.PRITHVI, hatType: 'CIRCLET', extra: 'ROCK_SHOULDERS' }
+  { id: 'tapasvi', name: 'Tapasvi', archetype: 'TAPASVI', bodyColor: PALETTE.saffron, accentColor: PALETTE.gold, hatType: 'JATA', extra: 'UTTARIYA', maxHp: 300, speed: 14.0, dashCd: 4.0, xpMult: 1.10, passive: '+10% XP gained' },
+  { id: 'agni', name: 'Agni Sadhaka', archetype: 'AGNI', bodyColor: PALETTE.sindoor, accentColor: PALETTE.sindoor, hatType: 'FLAME_CREST', extra: 'MANTLE', maxHp: 260, speed: 14.5, dashCd: 4.2, damageMult: 1.10, passive: '+10% spell damage' },
+  { id: 'jala', name: 'Jala Sadhaka', archetype: 'JALA', bodyColor: PALETTE.elements.JALA, accentColor: PALETTE.elements.JALA, hatType: 'TURBAN', extra: 'WAVE_PADS', maxHp: 280, speed: 15.4, dashCd: 3.4, cooldownMult: 0.95, passive: 'Swift: shorter dash and spell cooldowns' },
+  { id: 'prithvi', name: 'Prithvi Sadhaka', archetype: 'PRITHVI', bodyColor: PALETTE.elements.PRITHVI, accentColor: PALETTE.elements.PRITHVI, hatType: 'CIRCLET', extra: 'ROCK_SHOULDERS', maxHp: 380, speed: 12.6, dashCd: 4.6, damageTakenMult: 0.92, passive: 'Stoneskin: -8% damage taken' }
 ];
 
 /** Safe hero lookup — falls back to HEROES[0] if id is not found (e.g. old saved id). */
 export function getHeroById(id) {
   return HEROES.find((h) => h.id === id) || HEROES[0];
+}
+
+/** Normalized per-hero base stats and passive description. */
+export function getHeroStats(heroId) {
+  const h = getHeroById(heroId);
+  return {
+    maxHp: h.maxHp ?? PLAYER_BASE.MAX_HP,
+    speed: h.speed ?? PLAYER_BASE.MOVE_SPEED,
+    dashCd: h.dashCd ?? PLAYER_BASE.DASH_COOLDOWN,
+    damageMult: h.damageMult ?? 1.0,
+    cooldownMult: h.cooldownMult ?? 1.0,
+    damageTakenMult: h.damageTakenMult ?? 1.0,
+    xpMult: h.xpMult ?? 1.0,
+    passive: h.passive ?? ''
+  };
 }
 
 /** Valid hero ids and default unlocked set. */
