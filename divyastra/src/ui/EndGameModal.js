@@ -12,16 +12,16 @@ export function showEndGameModal(ctx) {
     devCheated = false, campRes = null, endlessRes = null
   } = ctx;
 
-  const isEndless = Boolean(endlessRes);
-  const results = (devCheated || isEndless)
-    ? { trophyChange: 0, newTrophies: meta.data.trophies, goldEarned: 0, newGold: meta.data.gold }
-    : meta.applyMatchResults(place);
-
-  endModal.style.display = 'flex';
   const heroId = player?.hero?.id || 'tapasvi';
   const heroName = player?.hero?.name || 'Archmage';
   const heroFile = HERO_IMG[heroId] || HERO_IMG.tapasvi;
   const kills = player?.kills || 0;
+  const isEndless = Boolean(endlessRes);
+  const results = (devCheated || isEndless)
+    ? { trophyChange: 0, newTrophies: meta.data.trophies, goldEarned: 0, newGold: meta.data.gold, heroXp: null }
+    : meta.applyMatchResults(place, kills, heroId);
+
+  endModal.style.display = 'flex';
   const isDefeat = isEndless ? !endlessRes.isNewBest : campRes ? !campRes.completed : !isVictory;
 
   if (isEndless) {
@@ -108,6 +108,29 @@ export function showEndGameModal(ctx) {
     const tSign = results.trophyChange >= 0 ? `+${results.trophyChange}` : `${results.trophyChange}`;
     rewardTrophy.innerHTML = `<img src="./lobby/icon_trophy.png" class="counter-currency-img" alt="Trophies" /> ${tSign} (${results.newTrophies})`;
     rewardGold.innerHTML = `<img src="./lobby/icon_gold.png" class="counter-currency-img" alt="Gold" /> +${results.goldEarned} (${results.newGold})`;
+  }
+
+  let xpRow = document.getElementById('end-hero-xp-row');
+  if (!xpRow && cardEl && rewardsBox) {
+    xpRow = document.createElement('div');
+    xpRow.id = 'end-hero-xp-row';
+    xpRow.className = 'end-hero-xp-row';
+    rewardsBox.insertAdjacentElement('afterend', xpRow);
+  }
+  if (xpRow) {
+    const hx = results.heroXp;
+    if (hx && hx.gained > 0 && meta.getHeroProgress) {
+      const prog = meta.getHeroProgress(heroId);
+      const pct = prog.isMax ? 100 : Math.min(100, Math.round((prog.xpIntoLevel / Math.max(1, prog.xpForNext)) * 100));
+      const lvlUpHtml = hx.newLevel > hx.oldLevel
+        ? `<span class="end-lvlup-ribbon gm-ribbon gm-ribbon--sm">LEVEL UP! Lv ${hx.newLevel}</span>`
+        : '';
+      xpRow.style.display = 'flex';
+      xpRow.innerHTML = `<span class="end-xp-label">${heroName} +${hx.gained} XP</span><div class="gm-bar end-xp-bar"><div class="gm-bar-track"><div class="gm-bar-fill" style="width:${pct}%"></div></div><span class="gm-bar-text">${prog.isMax ? 'MAX' : `Lv ${prog.level}`}</span></div>${lvlUpHtml}`;
+    } else {
+      xpRow.style.display = 'none';
+      xpRow.innerHTML = '';
+    }
   }
 
   modalPlayAgainBtn.textContent = 'Retry';

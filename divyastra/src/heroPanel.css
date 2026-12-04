@@ -167,13 +167,39 @@
 
 .hero-stats-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 3px 7px;
   font-size: 10px;
   font-weight: 700;
   color: #a8b0c4;
   margin-top: 2px;
+}
+
+.hero-lvl-ribbon.gm-ribbon--sm {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 4;
+  min-height: 22px;
+  border-width: 0 22px;
+  border-image-width: 0 22px 0 22px;
+  font-size: 11px;
+  padding: 0 4px 4px;
+  margin: 0;
+}
+
+.gm-bar.hero-xp-bar {
+  width: 100%;
+  height: 16px;
+  min-height: 16px;
+  border-width: 0 16px !important;
+  border-image-width: 0 16px !important;
+}
+
+.hero-xp-bar .gm-bar-text {
+  font-size: 9px;
 }
 
 .hero-unlock-note {

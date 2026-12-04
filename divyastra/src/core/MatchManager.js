@@ -4,6 +4,7 @@ import { getDevTools } from './DevTools.js';
 import { getDifficulty } from '../config/difficulty.js';
 import { ENDLESS_CONFIG } from '../config/endless.js';
 import { assetLoader } from './AssetLoader.js';
+import { getHeroLevelBonuses } from './HeroLevels.js';
 
 export class MatchManager {
   constructor(deps) {
@@ -68,13 +69,15 @@ export class MatchManager {
     }
 
     const heroStats = getHeroStats(hero.id);
-    this.player.maxHp = heroStats.maxHp + bonuses.bonusHp;
+    const heroLevel = this.meta.getHeroLevel ? this.meta.getHeroLevel(hero.id) : 1;
+    const lvlBonuses = getHeroLevelBonuses(heroLevel);
+    this.player.maxHp = Math.round(heroStats.maxHp * lvlBonuses.hpMult) + bonuses.bonusHp;
     this.player.hp = this.player.maxHp;
     this.player.baseSpeed = heroStats.speed * bonuses.speedMultiplier;
     this.player.speed = this.player.baseSpeed;
     this.player.baseDashCooldown = heroStats.dashCd;
     this.player.staffElement = bonuses.staffElementBonus;
-    this.player.spellDamageMult = Math.min(1.5, (bonuses.damageMultiplier ?? 1.0) * heroStats.damageMult);
+    this.player.spellDamageMult = Math.min(1.7, (bonuses.damageMultiplier ?? 1.0) * heroStats.damageMult * lvlBonuses.dmgMult);
     this.player.cooldownMult = Math.max(0.55, bonuses.cooldownMultiplier * heroStats.cooldownMult);
     this.player.metaDamageTakenMult = Math.max(0.7, (bonuses.damageTakenMultiplier ?? 1.0) * heroStats.damageTakenMult);
     this.player.dashCooldownMult = bonuses.dashCooldownMultiplier ?? 1.0;

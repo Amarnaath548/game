@@ -28,3 +28,17 @@ export const UPGRADE_COST = {
   FORTUNE: [180, 2.1],
   WISDOM: [200, 2.0]
 };
+
+export const HERO_MAX_LEVEL = 10;
+export const HERO_XP_BASE = 80;
+export const HERO_XP_STEP = 40;
+export const HERO_LEVEL_HP_BONUS = 0.03;
+export const HERO_LEVEL_DMG_BONUS = 0.015;
+export const HERO_MATCH_XP = {
+  BASE: 12,
+  PER_KILL: 6,
+  WIN: 50,
+  TOP_3: 30,
+  TOP_6: 15,
+  OTHER: 0
+};

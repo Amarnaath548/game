@@ -10,6 +10,9 @@ export const RANKS = [
 
 import { PALETTE } from '../config/palette.js';
 import { STAFF_COST, UPGRADE_COST } from '../config/economy.js';
+import { heroLevelFromXp, getHeroProgressFromXp, calcMatchHeroXp } from './HeroLevels.js';
+
+export { heroLevelFromXp };
 
 export const STAVES = [
   {
@@ -123,6 +126,12 @@ export class MetaProgression {
         DASHMASTERY: 0,
         FORTUNE: 0,
         WISDOM: 0
+      },
+      heroXp: {
+        tapasvi: 0,
+        agni: 0,
+        jala: 0,
+        prithvi: 0
       }
     };
   }
@@ -139,7 +148,8 @@ export class MetaProgression {
         return {
           ...defaults,
           ...parsed,
-          upgradeLevels: { ...defaults.upgradeLevels, ...(parsed.upgradeLevels || {}) }
+          upgradeLevels: { ...defaults.upgradeLevels, ...(parsed.upgradeLevels || {}) },
+          heroXp: { ...defaults.heroXp, ...(parsed.heroXp || {}) }
         };
       }
     } catch (e) {
@@ -215,7 +225,31 @@ export class MetaProgression {
     return false;
   }
 
-  applyMatchResults(placement) {
+  getHeroLevel(heroId) {
+    return heroLevelFromXp(this.data.heroXp?.[heroId] || 0);
+  }
+
+  getHeroProgress(heroId) {
+    return getHeroProgressFromXp(this.data.heroXp?.[heroId] || 0);
+  }
+
+  addHeroXp(heroId, amount) {
+    if (!this.data.heroXp) this.data.heroXp = { tapasvi: 0, agni: 0, jala: 0, prithvi: 0 };
+    if (!(heroId in this.data.heroXp)) {
+      return { gained: 0, oldLevel: 1, newLevel: 1 };
+    }
+    const prev = this.data.heroXp[heroId] || 0;
+    const oldLevel = heroLevelFromXp(prev);
+    const gained = Math.max(0, Math.round(amount || 0));
+    if (gained > 0) {
+      this.data.heroXp[heroId] = prev + gained;
+      this.save();
+    }
+    const newLevel = heroLevelFromXp(this.data.heroXp[heroId]);
+    return { gained, oldLevel, newLevel };
+  }
+
+  applyMatchResults(placement, kills = 0, heroId = null) {
     this.data.matchesPlayed++;
     let trophyChange = -10, goldEarned = 20;
 
@@ -228,6 +262,8 @@ export class MetaProgression {
 
     this.data.trophies = Math.max(0, this.data.trophies + trophyChange);
     this.data.gold += goldEarned;
+    const resolvedHeroId = heroId || localStorage.getItem('magica_selected_hero') || 'tapasvi';
+    const heroXp = this.addHeroXp(resolvedHeroId, calcMatchHeroXp(placement, kills));
     this.save();
 
     return {
@@ -236,7 +272,8 @@ export class MetaProgression {
       goldEarned,
       newTrophies: this.data.trophies,
       newGold: this.data.gold,
-      rank: this.getRank()
+      rank: this.getRank(),
+      heroXp
     };
   }
 
@@ -268,7 +305,7 @@ export class MetaProgression {
       bonusHp: hpLevel * 25 + staffHp,
       speedMultiplier: Math.min(1.6, (1.0 + speedLevel * 0.04) * (1.0 + staffSpeed)),
       pickupRadiusBonus: magLevel * 1.0 + staffPickup,
-      damageMultiplier: Math.min(1.5, 1.0 + powerLevel * 0.03),
+      damageMultiplier: Math.min(1.7, 1.0 + powerLevel * 0.03),
       cooldownMultiplier: Math.max(0.55, (1.0 - staffCd) * (1.0 - hasteLevel * 0.02)),
       damageTakenMultiplier: Math.max(0.7, 1.0 - wardLevel * 0.02),
       dashCooldownMultiplier: Math.max(0.6, 1.0 - dashLevel * 0.04),

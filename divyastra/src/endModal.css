@@ -206,6 +206,55 @@
   gap: 6px;
 }
 
+.end-hero-xp-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 12px;
+  box-sizing: border-box;
+  background: rgba(27, 31, 59, 0.72);
+  border-radius: 8px;
+}
+
+.end-xp-label {
+  font-family: 'Rubik', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #EFE6D2;
+  white-space: nowrap;
+}
+
+.gm-bar.end-xp-bar {
+  flex: 1 1 110px;
+  max-width: 160px;
+  height: 18px;
+  min-height: 18px;
+  border-width: 0 18px !important;
+  border-image-width: 0 18px !important;
+}
+
+.end-xp-bar .gm-bar-text {
+  font-size: 10px;
+}
+
+.end-lvlup-ribbon.gm-ribbon--sm {
+  min-height: 22px;
+  border-width: 0 20px;
+  border-image-width: 0 20px 0 20px;
+  font-size: 11px;
+  padding: 0 4px 4px;
+  margin: 0;
+  color: #FFE08A;
+  animation: endLvlUpFlash 0.9s ease-out 2;
+}
+
+@keyframes endLvlUpFlash {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 224, 138, 0.45)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 14px rgba(255, 224, 138, 0.95)) brightness(1.25); transform: scale(1.08); }
+}
+
 .modal-actions { display: flex; gap: 10px; margin-top: 2px; width: 100%; justify-content: center; }
 
 .modal-btn {
@@ -215,34 +264,48 @@
 
 @media (max-height: 450px) {
   #end-modal {
-    padding: 8px;
+    padding: 6px;
   }
   .end-modal-card {
-    max-height: calc(100vh - 16px);
-    padding: 20px 18px 14px;
-    gap: 4px;
+    max-height: calc(100vh - 12px);
+    padding: 18px 16px 12px;
+    gap: 3px;
   }
   #end-subtitle {
-    margin-top: 22px;
+    margin-top: 16px;
   }
   .end-portrait-wrap {
-    width: 88px;
-    height: 92px;
-    margin-left: -16px;
+    width: 80px;
+    height: 84px;
+    margin-left: -14px;
     margin-top: 0;
   }
   .end-hero-portrait {
-    height: 92px;
-    max-width: 88px;
+    height: 84px;
+    max-width: 80px;
   }
   .end-right-col {
     gap: 4px;
   }
   .match-rewards-box {
-    padding: 5px 10px;
+    padding: 4px 10px;
   }
   .reward-pill {
-    padding: 4px 10px;
+    padding: 3px 9px;
     font-size: 12px;
+  }
+  .end-hero-xp-row {
+    padding: 3px 10px;
+  }
+  .end-xp-label {
+    font-size: 11px;
+  }
+  .gm-bar.end-xp-bar {
+    height: 16px;
+    min-height: 16px;
+  }
+  .modal-btn {
+    min-height: 34px;
+    height: 34px;
   }
 }

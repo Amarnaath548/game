@@ -9,7 +9,7 @@
 - `divyastra/src/core/CombatResolver.js`: Spell casting, projectile updates, hit resolution, status effects, Electro chain, explosions, kill feed & banners.
 - `divyastra/src/core/MatchManager.js`: Match lifecycle (start/reset), loadout application, gem/orb collection, storm zone updates, win/loss triggers, HUD sync.
 - `divyastra/src/config/constants.js`: Spells (8 elements), levels, storm phases (110s fast pacing), arena radius (120u), colors, `HERO_VISUAL_SCALE`, per-hero base stats & passives (`getHeroStats`).
-- `divyastra/src/config/economy.js`: Centralized gold costs for staves (`STAFF_COST`), hero unlocks (`HERO_UNLOCK_COST`), and scaling meta-upgrade levels (`UPGRADE_COST`).
+- `divyastra/src/config/economy.js`: Centralized gold costs for staves (`STAFF_COST`), hero unlocks (`HERO_UNLOCK_COST`), scaling meta-upgrade levels (`UPGRADE_COST`), and hero level XP/bonus constants (`HERO_MAX_LEVEL`, `HERO_MATCH_XP`).
 - `divyastra/src/core/SceneManager.js`: Three.js scene, camera with trauma shake decay, lights, obelisks, biome support, `WorldLandmarks` wiring.
 - `divyastra/src/core/CameraCollision.js`: Third-person camera segment-circle collision against trees and props to prevent clipping.
 - `divyastra/src/core/CameraZoom.js`: Camera mode controller (`TOP_DOWN`/`THIRD_PERSON`), chase camera, pitch orbit, dt-independent smoothing, and combat FOV/distance offsets.
@@ -24,7 +24,8 @@
 - `divyastra/src/core/TouchControls.js`: Dual-zone touch joystick, cast/look split-zone, and dash button bindings split out from `InputManager.js`.
 - `divyastra/src/core/SoundManager.js`: Audio manager supporting loaded Web Audio buffers with seamless procedural fallback.
 - `divyastra/src/core/SoundExtras.js` & `divyastra/tools/generate-sfx.mjs`: Extra UI/combat/match SFX methods on `SoundManager` and ElevenLabs SFX generator CLI (`npm run sfx`).
-- `divyastra/src/core/MetaProgression.js`: LocalStorage trophies, ranks, 8 staff loadouts, meta upgrades.
+- `divyastra/src/core/MetaProgression.js`: LocalStorage trophies, ranks, 8 staff loadouts, meta upgrades, and hero XP/level progression.
+- `divyastra/src/core/HeroLevels.js`: Hero level (1-10) XP curve (`80 + 40*L`), progress calculation, per-level HP/damage bonuses (+3% HP, +1.5% spell dmg), and match XP formula.
 - `divyastra/src/core/QuestManager.js`: Daily quest state in localStorage, seeded deterministic quest generator (3 daily quests), progression, and claim handler.
 - `divyastra/src/ui/QuestView.js`: Lobby quests tab list renderer, quest progress bars, claim buttons, and uncollected quest badge indicator.
 - `divyastra/src/core/SpellAccess.js`: Spell ownership validation, lock shake animation helper, perk selection modal renderer.

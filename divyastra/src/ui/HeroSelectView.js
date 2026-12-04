@@ -2,6 +2,7 @@ import { HEROES, VALID_HERO_IDS, DEFAULT_UNLOCKED_HEROES, getHeroStats } from '.
 import { HERO_UNLOCK_COST } from '../config/economy.js';
 import { iconGold, iconLock, iconCheck } from './icons.js';
 import { loadAndTrimHero, getHeroSrc } from './HeroImageTrim.js';
+import { getHeroLevelBonuses } from '../core/HeroLevels.js';
 
 const HERO_PORTRAITS = {
   tapasvi: { file: 'hero_tapasvi.webp', hex: '#E3B04B', rgb: '227, 176, 75' },
@@ -32,6 +33,21 @@ export class HeroSelectView {
       const isSelected = hero.id === safeSelected;
       const isUnlocked = unlockedHeroes.includes(hero.id);
       const stats = getHeroStats(hero.id);
+      const progress = isUnlocked && this.meta.getHeroProgress
+        ? this.meta.getHeroProgress(hero.id)
+        : null;
+      const lvlBonuses = progress ? getHeroLevelBonuses(progress.level) : null;
+      const displayHp = lvlBonuses ? Math.round(stats.maxHp * lvlBonuses.hpMult) : stats.maxHp;
+      const dmgBonusPct = lvlBonuses ? Math.round((stats.damageMult * lvlBonuses.dmgMult - 1) * 100) : 0;
+      const xpPct = progress
+        ? (progress.isMax ? 100 : Math.min(100, Math.round((progress.xpIntoLevel / Math.max(1, progress.xpForNext)) * 100)))
+        : 0;
+      const lvlRibbonHtml = progress
+        ? `<div class="hero-lvl-ribbon gm-ribbon gm-ribbon--sm">${progress.isMax ? 'MAX' : `Lv ${progress.level}`}</div>`
+        : '';
+      const xpBarHtml = progress
+        ? `<div class="gm-bar hero-xp-bar"><div class="gm-bar-track"><div class="gm-bar-fill" style="width:${xpPct}%"></div></div><span class="gm-bar-text">${progress.isMax ? 'MAX' : `${progress.xpIntoLevel}/${progress.xpForNext}`}</span></div>`
+        : '';
       const unlockCost = HERO_UNLOCK_COST[hero.id] ?? 0;
       const canAfford = this.meta.data.gold >= unlockCost;
       const styleInfo = HERO_PORTRAITS[hero.id] || HERO_PORTRAITS.tapasvi;
@@ -55,17 +71,20 @@ export class HeroSelectView {
           <div class="hero-portrait-glow"></div>
           <img class="hero-portrait-img" src="${imgSrc}" alt="${hero.name}" draggable="false" />
         </div>
+        ${lvlRibbonHtml}
         ${!isUnlocked ? `<div class="hero-lock-pill">${iconLock(13)}<span>${unlockCost}</span>${iconGold(12)}</div>` : ''}
         <div class="hero-card-fade">
           <div class="hero-name">${hero.name}</div>
+          ${xpBarHtml}
           <div class="hero-perk-row">
             <span class="hero-elem-dot"></span>
             <span class="hero-perk-text">${stats.passive}</span>
           </div>
           <div class="hero-stats-row">
-            <span>HP ${stats.maxHp}</span>
+            <span>HP ${displayHp}</span>
             <span>SPD ${stats.speed}</span>
             <span>DASH ${stats.dashCd}s</span>
+            ${dmgBonusPct > 0 ? `<span>DMG +${dmgBonusPct}%</span>` : ''}
           </div>
           ${!isUnlocked ? `<div class="hero-unlock-note">Unlock: ${unlockCost} Gold</div>` : ''}
           ${actionHtml}
