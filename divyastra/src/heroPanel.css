@@ -154,15 +154,15 @@
   filter: grayscale(0.92) brightness(0.55) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.75));
 }
 
-/* RIGHT PANEL (~42%): Name, passive, level/XP, level-up, 5 stat bars, action */
+/* RIGHT PANEL (~42%): Name, passive, level/XP, level-up, 6 stat bars, action */
 .heroes-right-col.gm-card {
   flex: 0 0 42%;
   min-width: 0;
-  padding: 10px 12px !important;
+  padding: 8px 12px !important;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 5px;
+  gap: 4px;
   box-sizing: border-box;
 }
 
@@ -238,20 +238,29 @@
   gap: 5px;
 }
 
-.hd-lvlup-btn.unaffordable {
+.hd-lvlup-btn.unaffordable,
+.hd-action-btn.unaffordable {
   opacity: 0.72;
+}
+
+.hd-action-btn.gm-btn--gold:disabled {
+  border-image-source: url('/ui/btn_gold.png');
+  opacity: 0.82;
+  cursor: default;
 }
 
 .hd-stats-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .hd-stat-row {
   display: flex;
   align-items: center;
   gap: 6px;
+  height: 14px;
+  line-height: 14px;
 }
 
 .hd-stat-label {
@@ -294,6 +303,10 @@
   white-space: nowrap;
 }
 
+.hd-stat-val--dim {
+  opacity: 0.6;
+}
+
 .hd-bottom-row {
   margin-top: 1px;
 }
@@ -317,8 +330,8 @@
     max-height: 235px;
   }
   .heroes-right-col.gm-card {
-    padding: 8px 10px !important;
-    gap: 3px;
+    padding: 6px 10px !important;
+    gap: 2px;
   }
   .hd-name {
     font-size: 17px;
@@ -333,12 +346,12 @@
   }
   .hd-lvlup-btn.gm-btn,
   .hd-action-btn.gm-btn {
-    min-height: 28px;
-    height: 28px;
+    min-height: 27px;
+    height: 27px;
     font-size: 11px;
   }
   .hd-stats-list {
-    gap: 3px;
+    gap: 2px;
   }
   .hd-stat-track {
     height: 7px;

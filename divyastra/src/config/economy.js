@@ -40,6 +40,7 @@ export const HERO_BAR_MAX = {
   speed: 18,
   dashMin: 2.5,
   dashMax: 6.0,
+  cooldown: 0.25,
   damage: 1.6,
   armor: 0.30
 };

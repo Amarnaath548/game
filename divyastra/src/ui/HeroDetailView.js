@@ -16,6 +16,7 @@ function buildStatRow(label, baseRatio, bonusRatio, valueText) {
   const bonusHtml = bonusPct > 0
     ? `<div class="hd-stat-bonus" style="width:${bonusPct.toFixed(1)}%"></div>`
     : '';
+  const valClass = valueText === '—' ? 'hd-stat-val hd-stat-val--dim' : 'hd-stat-val';
   return `
     <div class="hd-stat-row">
       <span class="hd-stat-label">${label}</span>
@@ -23,7 +24,7 @@ function buildStatRow(label, baseRatio, bonusRatio, valueText) {
         <div class="hd-stat-base" style="width:${basePct.toFixed(1)}%"></div>
         ${bonusHtml}
       </div>
-      <span class="hd-stat-val">${valueText}</span>
+      <span class="${valClass}">${valueText}</span>
     </div>
   `;
 }
@@ -56,26 +57,33 @@ export function renderHeroDetail(container, { hero, isSelected, isUnlocked, meta
   const hpText = bonusHp > 0 ? `${baseHp} +${bonusHp}` : `${baseHp}`;
 
   const dashRatio = (HERO_BAR_MAX.dashMax - stats.dashCd) / (HERO_BAR_MAX.dashMax - HERO_BAR_MAX.dashMin);
+  const cdReduction = Math.max(0, 1 - stats.cooldownMult);
+  const cdPct = Math.round(cdReduction * 100);
+  const cdText = cdPct > 0 ? `-${cdPct}%` : '—';
   const totalDmgMult = stats.damageMult * lvlBonuses.dmgMult;
-  const dmgText = `+${Math.round((totalDmgMult - 1) * 100)}%`;
+  const dmgPct = Math.round((totalDmgMult - 1) * 100);
+  const dmgText = dmgPct > 0 ? `+${dmgPct}%` : '—';
   const armorVal = Math.max(0, 1 - stats.damageTakenMult);
-  const armorText = `${Math.round(armorVal * 100)}%`;
+  const armorPct = Math.round(armorVal * 100);
+  const armorText = armorPct > 0 ? `${armorPct}%` : '—';
 
   const statsHtml = [
     buildStatRow('HP', baseHp / HERO_BAR_MAX.hp, bonusHp / HERO_BAR_MAX.hp, hpText),
     buildStatRow('SPEED', stats.speed / HERO_BAR_MAX.speed, 0, stats.speed.toFixed(1)),
     buildStatRow('DASH', dashRatio, 0, `${stats.dashCd.toFixed(1)}s`),
+    buildStatRow('COOLDOWN', cdReduction / HERO_BAR_MAX.cooldown, 0, cdText),
     buildStatRow('DAMAGE', stats.damageMult / HERO_BAR_MAX.damage, (totalDmgMult - stats.damageMult) / HERO_BAR_MAX.damage, dmgText),
     buildStatRow('ARMOR', armorVal / HERO_BAR_MAX.armor, 0, armorText)
   ].join('');
 
   const unlockCost = HERO_UNLOCK_COST[hero.id] ?? 0;
   const canAffordUnlock = (meta.data.gold || 0) >= unlockCost;
+  const unlockBtnClass = canAffordUnlock ? 'gm-btn--green' : 'gm-btn--stone unaffordable';
   const bottomBtnHtml = isSelected
     ? `<button type="button" class="gm-btn gm-btn--gold hd-action-btn" disabled>${iconCheck(14)}<span>SELECTED</span></button>`
     : isUnlocked
       ? `<button type="button" class="gm-btn gm-btn--green hd-action-btn" data-action="select">SELECT</button>`
-      : `<button type="button" class="gm-btn gm-btn--stone hd-action-btn ${canAffordUnlock ? '' : 'unaffordable'}" data-action="unlock" ${canAffordUnlock ? '' : 'disabled'}>${iconLock(13)}<span>UNLOCK ${unlockCost}</span>${iconGold(13)}</button>`;
+      : `<button type="button" class="gm-btn ${unlockBtnClass} hd-action-btn" data-action="unlock" ${canAffordUnlock ? '' : 'disabled'}>${iconLock(13)}<span>UNLOCK ${unlockCost}</span>${iconGold(13)}</button>`;
 
   container.innerHTML = `
     <div class="hd-header">

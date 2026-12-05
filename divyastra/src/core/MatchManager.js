@@ -62,6 +62,9 @@ export class MatchManager {
 
   revealAfterFirstFrame() {
     this._setCanvasHidden(false);
+    if (this.ui?.aliveCountEl) {
+      this.ui.aliveCountEl.textContent = this.getAllAliveActors().length;
+    }
     if (this.ui?.hud) this.ui.hud.style.display = 'block';
     if (this._pendingBanner && this.banners) {
       this.banners.showMatchStartBanner(this._pendingBanner.title, this._pendingBanner.subtitle);
@@ -163,6 +166,9 @@ export class MatchManager {
     if (this.arenaInteractables) this.arenaInteractables.spawn();
 
     this.sceneManager.snapToTarget(this.player.group.position, this.player.input?.aimDir || { x: 0, z: 1 });
+    if (this.ui?.aliveCountEl) {
+      this.ui.aliveCountEl.textContent = this.getAllAliveActors().length;
+    }
     this._needsPostTickSnap = true;
     this._pendingBanner = bannerInfo || ((!this.campaignManager?.currentLevelId && this.mode !== 'endless')
       ? { title: 'Arena Match', subtitle: getDifficulty()?.name || 'Normal' }

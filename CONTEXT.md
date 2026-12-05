@@ -55,7 +55,7 @@
 - `divyastra/src/ui/UIManager.js`: Lobby tabs, HUD, pointer-lock coordination, and spell bar wiring.
 - `divyastra/src/ui/PickFlow.js`: Sequential element and upgrade level-up pick flow coordinator.
 - `divyastra/src/ui/Banners.js`: Animated multi-kill banners (Double, Triple, Rampage) and zone transition toasts.
-- `divyastra/src/ui/HeroSelectView.js` & `divyastra/src/ui/HeroDetailView.js`: Redesigned 3-column Heroes modal with medallion roster, focused portrait, XP/gold level-up button, and 5 stat bars.
+- `divyastra/src/ui/HeroSelectView.js` & `divyastra/src/ui/HeroDetailView.js`: Redesigned 3-column Heroes modal with medallion roster, focused portrait, XP/gold level-up button, and 6 stat bars (including Cooldown).
 - `divyastra/src/ui/FloatingBarSystem.js`: 2D overhead projected health bars and Lv N tags for bots.
 - `divyastra/src/ui/DamageNumbers.js`: Pooled 2D floating combat damage numbers over targets.
 - `divyastra/src/ui/KillFeed.js`: Top-right animated match elimination feed.
