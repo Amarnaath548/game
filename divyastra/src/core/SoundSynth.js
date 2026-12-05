@@ -26,7 +26,7 @@ export class SoundSynth {
   }
 
   // Agni: crackling noise burst with a low whoosh
-  playAgniCast() {
+  playAgniCast(dest = this.sfxGain) {
     const slot = this.getVoiceSlot();
     if (!slot) return;
     const now = this.ctx.currentTime;
@@ -41,7 +41,7 @@ export class SoundSynth {
     oscGain.gain.setValueAtTime(0.14, now);
     oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
     osc.connect(oscGain);
-    oscGain.connect(this.sfxGain);
+    oscGain.connect(dest);
     osc.start(now);
     osc.stop(now + 0.22);
 
@@ -58,7 +58,7 @@ export class SoundSynth {
       nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
       src.connect(filter);
       filter.connect(nGain);
-      nGain.connect(this.sfxGain);
+      nGain.connect(dest);
       src.start(now);
       src.stop(now + 0.16);
     }
@@ -66,7 +66,7 @@ export class SoundSynth {
   }
 
   // Jala: a filtered bubbling sweep
-  playJalaCast() {
+  playJalaCast(dest = this.sfxGain) {
     const slot = this.getVoiceSlot();
     if (!slot) return;
     const now = this.ctx.currentTime;
@@ -90,7 +90,7 @@ export class SoundSynth {
 
     osc.connect(filter);
     filter.connect(gain);
-    gain.connect(this.sfxGain);
+    gain.connect(dest);
 
     osc.start(now);
     osc.stop(now + 0.24);
@@ -98,7 +98,7 @@ export class SoundSynth {
   }
 
   // Prithvi: low thud with rumble
-  playPrithviCast() {
+  playPrithviCast(dest = this.sfxGain) {
     const slot = this.getVoiceSlot();
     if (!slot) return;
     const now = this.ctx.currentTime;
@@ -114,13 +114,13 @@ export class SoundSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
 
     osc.connect(gain);
-    gain.connect(this.sfxGain);
+    gain.connect(dest);
     osc.start(now);
     osc.stop(now + 0.22);
     slot.release(0.22);
   }
 
-  playImpact(element = 'E') {
+  playImpact(element = 'E', dest = this.sfxGain) {
     const slot = this.getVoiceSlot();
     if (!slot) return;
     const now = this.ctx.currentTime;
@@ -139,7 +139,7 @@ export class SoundSynth {
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
         src.connect(flt);
         flt.connect(g);
-        g.connect(this.sfxGain);
+        g.connect(dest);
         src.start(now);
         src.stop(now + 0.14);
       }
@@ -153,7 +153,7 @@ export class SoundSynth {
       g.gain.setValueAtTime(0.16, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
       osc.connect(g);
-      g.connect(this.sfxGain);
+      g.connect(dest);
       osc.start(now);
       osc.stop(now + 0.15);
     } else {
@@ -166,14 +166,14 @@ export class SoundSynth {
       g.gain.setValueAtTime(0.22, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
       osc.connect(g);
-      g.connect(this.sfxGain);
+      g.connect(dest);
       osc.start(now);
       osc.stop(now + 0.22);
     }
     slot.release(0.22);
   }
 
-  playDashWhoosh() {
+  playDashWhoosh(dest = this.sfxGain) {
     const slot = this.getVoiceSlot();
     if (!slot) return;
     const now = this.ctx.currentTime;
@@ -188,7 +188,7 @@ export class SoundSynth {
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
 
     osc.connect(gain);
-    gain.connect(this.sfxGain);
+    gain.connect(dest);
     osc.start(now);
     osc.stop(now + 0.18);
     slot.release(0.18);

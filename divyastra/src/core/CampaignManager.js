@@ -65,9 +65,8 @@ export class CampaignManager {
     const diff = setDifficulty(level.difficulty);
 
     if (this.deps.matchManager) {
-      this.deps.matchManager.startMatch(level.biome, level.botCount);
-    }
-    if (this.deps.banners) {
+      this.deps.matchManager.startMatch(level.biome, level.botCount, 'campaign', { title: level.name, subtitle: diff.name });
+    } else if (this.deps.banners) {
       this.deps.banners.showMatchStartBanner(level.name, diff.name);
     }
     if (this.deps.ui?.onLevelStarted) {

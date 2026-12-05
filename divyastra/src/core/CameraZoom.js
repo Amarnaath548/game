@@ -129,9 +129,80 @@ export class CameraZoom {
     return this.yaw;
   }
 
+  _computeThirdPersonPos(camCfg, zoomMult, playerPos, desiredPos, lookPos, shakeX, shakeZ) {
+    const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
+    const fx = sy, fz = -cy, rx = cy, rz = sy;
+    const dist = camCfg.DISTANCE * zoomMult + this.combatDistOffset;
+    const sh = camCfg.SHOULDER;
+    const rise = camCfg.HEIGHT * zoomMult - PIVOT_Y;
+    const orbitR = Math.hypot(dist, rise);
+    const ang = Math.atan2(rise, dist) + this.pitchOffset;
+    const hd = orbitR * Math.cos(ang);
+    desiredPos.set(
+      playerPos.x - fx * hd + rx * sh + shakeX,
+      Math.max(1.8, PIVOT_Y + orbitR * Math.sin(ang)),
+      playerPos.z - fz * hd + rz * sh + shakeZ
+    );
+    lookPos.set(
+      playerPos.x + fx * camCfg.LOOK_AHEAD + rx * sh,
+      camCfg.LOOK_Y - this.pitchOffset * camCfg.LOOK_AHEAD * 0.8,
+      playerPos.z + fz * camCfg.LOOK_AHEAD + rz * sh
+    );
+  }
+
+  _computeTopDownPos(camCfg, zoomMult, playerPos, aimDir, isTouch, desiredPos, lookPos, shakeX, shakeZ) {
+    const aimLookahead = isTouch ? (CAMERA_PHONE.AIM_LOOKAHEAD ?? 1.5) : CAMERA_CONFIG.AIM_LOOKAHEAD;
+    const lookAheadX = aimDir.x * aimLookahead;
+    const lookAheadZ = aimDir.z * aimLookahead;
+    const pitchBias = CAMERA_CONFIG.PITCH_BIAS || 1.0;
+    desiredPos.set(
+      playerPos.x + lookAheadX + shakeX,
+      camCfg.OFFSET_Y * pitchBias * zoomMult,
+      playerPos.z + (camCfg.OFFSET_Z * pitchBias * zoomMult) + lookAheadZ + shakeZ
+    );
+    const forwardLead = camCfg.LOOK_FORWARD ?? (isTouch ? -0.4 : -1.3);
+    lookPos.set(playerPos.x + lookAheadX * 0.5, 0, playerPos.z - forwardLead + lookAheadZ * 0.5);
+  }
+
+  snapToTarget(camera, desiredPos, lookPos, target, playerPos, aimDir = { x: 0, z: 1 }) {
+    const isTouch = isTouchDevice();
+    const thirdPerson = this.isThirdPerson();
+    const camCfg = thirdPerson
+      ? (isTouch ? CAMERA_THIRD_PERSON_PHONE : CAMERA_THIRD_PERSON)
+      : (isTouch ? CAMERA_PHONE : CAMERA_CONFIG);
+
+    this.targetZoom = getCamZoom(this.currentDistance, isTouch);
+    this.currentZoom = this.targetZoom;
+    this.pitchOffset = 0;
+    this.noLookTimer = 0;
+    this.dashing = false;
+    this.aiming = false;
+    this.combatDistOffset = 0;
+    this.combatFovOffset = 0;
+    this.collisionFrac = 1.0;
+
+    if (thirdPerson) {
+      this._computeThirdPersonPos(camCfg, this.currentZoom, playerPos, desiredPos, lookPos, 0, 0);
+      this.collisionFrac = resolveCameraDistance(this.map, playerPos, desiredPos);
+      if (this.collisionFrac < 0.999) {
+        desiredPos.x = playerPos.x + (desiredPos.x - playerPos.x) * this.collisionFrac;
+        desiredPos.z = playerPos.z + (desiredPos.z - playerPos.z) * this.collisionFrac;
+        desiredPos.y += (1 - this.collisionFrac) * 0.8;
+      }
+      desiredPos.y = Math.max(1.8, desiredPos.y);
+    } else {
+      this._computeTopDownPos(camCfg, this.currentZoom, playerPos, aimDir, isTouch, desiredPos, lookPos, 0, 0);
+    }
+
+    camera.position.copy(desiredPos);
+    target.copy(lookPos);
+    camera.fov = thirdPerson ? (camCfg.FOV || 62) : (CAMERA_CONFIG.FOV || 58);
+    camera.updateProjectionMatrix();
+    camera.lookAt(target);
+  }
+
   applyToCamera(camera, desiredPos, lookPos, target, playerPos, aimDir, shakeX = 0, shakeZ = 0, dt = 0.016) {
     const safeDt = Math.min(Math.max(dt, 0.001), 0.1);
-    // Frame-rate independent smoothing (same feel as the old 0.1/frame lerp at 60fps)
     const rate = this.isThirdPerson() ? FOLLOW_RATE_THIRD : FOLLOW_RATE_TOP;
     const follow = 1 - Math.exp(-rate * safeDt);
     const isTouch = isTouchDevice();
@@ -139,14 +210,7 @@ export class CameraZoom {
     const camCfg = thirdPerson
       ? (isTouch ? CAMERA_THIRD_PERSON_PHONE : CAMERA_THIRD_PERSON)
       : (isTouch ? CAMERA_PHONE : CAMERA_CONFIG);
-    const aimLookahead = thirdPerson
-      ? camCfg.AIM_LOOKAHEAD
-      : (isTouch ? (CAMERA_PHONE.AIM_LOOKAHEAD ?? 1.5) : CAMERA_CONFIG.AIM_LOOKAHEAD);
-
-    const lookAheadX = aimDir.x * aimLookahead;
-    const lookAheadZ = aimDir.z * aimLookahead;
     const zoomMult = this.update();
-    const pitchBias = thirdPerson ? 1.0 : (CAMERA_CONFIG.PITCH_BIAS || 1.0);
 
     if (thirdPerson) {
       const combatLerp = 1 - Math.exp(-COMBAT_LERP_RATE * safeDt);
@@ -155,27 +219,11 @@ export class CameraZoom {
       this.combatDistOffset += (targetCombatDist - this.combatDistOffset) * combatLerp;
       this.combatFovOffset += (targetCombatFov - this.combatFovOffset) * combatLerp;
 
-      // Chase camera: F = where the camera looks on the ground, R = its right side
-      const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
-      const fx = sy, fz = -cy, rx = cy, rz = sy;
-      const dist = camCfg.DISTANCE * zoomMult + this.combatDistOffset;
-      const sh = camCfg.SHOULDER;
-      // Orbit the camera on a sphere around the hero's chest: pitch tilts it up/down
-      const rise = camCfg.HEIGHT * zoomMult - PIVOT_Y;
-      const orbitR = Math.hypot(dist, rise);
-      const baseAng = Math.atan2(rise, dist);
-      const ang = baseAng + this.pitchOffset;
-      const hd = orbitR * Math.cos(ang);
-      desiredPos.set(
-        playerPos.x - fx * hd + rx * sh + shakeX,
-        Math.max(1.8, PIVOT_Y + orbitR * Math.sin(ang)),
-        playerPos.z - fz * hd + rz * sh + shakeZ
-      );
+      this._computeThirdPersonPos(camCfg, zoomMult, playerPos, desiredPos, lookPos, shakeX, shakeZ);
 
       const targetFrac = resolveCameraDistance(this.map, playerPos, desiredPos);
       const colRate = targetFrac < this.collisionFrac ? COLLISION_IN_RATE : COLLISION_OUT_RATE;
-      const colLerp = 1 - Math.exp(-colRate * safeDt);
-      this.collisionFrac += (targetFrac - this.collisionFrac) * colLerp;
+      this.collisionFrac += (targetFrac - this.collisionFrac) * (1 - Math.exp(-colRate * safeDt));
       if (this.collisionFrac < 0.999) {
         desiredPos.x = playerPos.x + (desiredPos.x - playerPos.x) * this.collisionFrac;
         desiredPos.z = playerPos.z + (desiredPos.z - playerPos.z) * this.collisionFrac;
@@ -184,15 +232,8 @@ export class CameraZoom {
       desiredPos.y = Math.max(1.8, desiredPos.y);
 
       camera.position.lerp(desiredPos, follow);
-
-      lookPos.set(
-        playerPos.x + fx * camCfg.LOOK_AHEAD + rx * sh,
-        camCfg.LOOK_Y - this.pitchOffset * camCfg.LOOK_AHEAD * 0.8,
-        playerPos.z + fz * camCfg.LOOK_AHEAD + rz * sh
-      );
       target.lerp(lookPos, follow);
 
-      // Never let the camera lag so far behind that the hero leaves the frame
       camera.position.x = desiredPos.x + Math.max(-THIRD_MAX_LAG, Math.min(THIRD_MAX_LAG, camera.position.x - desiredPos.x));
       camera.position.z = desiredPos.z + Math.max(-THIRD_MAX_LAG, Math.min(THIRD_MAX_LAG, camera.position.z - desiredPos.z));
       target.x = lookPos.x + Math.max(-THIRD_MAX_LAG, Math.min(THIRD_MAX_LAG, target.x - lookPos.x));
@@ -201,27 +242,17 @@ export class CameraZoom {
       this.collisionFrac = 1.0;
       this.combatDistOffset = 0;
       this.combatFovOffset = 0;
-      desiredPos.set(
-        playerPos.x + lookAheadX + shakeX,
-        camCfg.OFFSET_Y * pitchBias * zoomMult,
-        playerPos.z + (camCfg.OFFSET_Z * pitchBias * zoomMult) + lookAheadZ + shakeZ
-      );
+      this._computeTopDownPos(camCfg, zoomMult, playerPos, aimDir, isTouch, desiredPos, lookPos, shakeX, shakeZ);
       camera.position.lerp(desiredPos, follow);
-
-      const forwardLead = camCfg.LOOK_FORWARD ?? (isTouch ? -0.4 : -1.3);
-      lookPos.set(playerPos.x + lookAheadX * 0.5, 0, playerPos.z - forwardLead + lookAheadZ * 0.5);
       target.lerp(lookPos, follow);
 
       const maxLead = isTouch ? 2.5 : 4.0;
-      if (playerPos.z - target.z > maxLead) {
-        target.z = playerPos.z - maxLead;
-      }
+      if (playerPos.z - target.z > maxLead) target.z = playerPos.z - maxLead;
     }
 
     const targetFov = thirdPerson ? ((camCfg.FOV || 62) + this.combatFovOffset) : (CAMERA_CONFIG.FOV || 58);
     if (Math.abs(camera.fov - targetFov) > 0.05) {
-      const fovLerp = 1 - Math.exp(-FOV_LERP_RATE * safeDt);
-      camera.fov += (targetFov - camera.fov) * fovLerp;
+      camera.fov += (targetFov - camera.fov) * (1 - Math.exp(-FOV_LERP_RATE * safeDt));
       camera.updateProjectionMatrix();
     } else if (camera.fov !== targetFov) {
       camera.fov = targetFov;

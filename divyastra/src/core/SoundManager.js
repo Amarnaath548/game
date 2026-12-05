@@ -3,6 +3,7 @@ import { SoundDrone } from './SoundDrone.js';
 import { assetLoader } from './AssetLoader.js';
 import { iconSpeaker } from '../ui/icons.js';
 import { attachSoundExtras } from './SoundExtras.js';
+import { SpatialAudio } from './SpatialAudio.js';
 
 const MUTE_KEY = 'magica_sound_muted';
 const SFX_VOL_KEY = 'divyastra_sfx_vol';
@@ -29,7 +30,24 @@ export class SoundManager {
 
     this.initAudioContext();
     this.initMuteUI();
+    this.spatial = new SpatialAudio(this);
     if (typeof window !== 'undefined') window.__sound = this;
+  }
+
+  setListener(x, z, yaw = 0) { this.spatial.setListener(x, z, yaw); }
+  playAt(key, x, z, opts = {}) { this.spatial.playAt(key, x, z, opts); }
+  flushSpatial(now) { this.spatial.flush(now); }
+  clearSpatial() { this.spatial.clear(); }
+
+  playCastAt(spellOrId, x, z, isAstra = false) {
+    if (this.muted) return;
+    const key = isAstra
+      ? 'astra_cast'
+      : (() => {
+        const elem = this._resolveElement(spellOrId);
+        return elem === 'F' ? 'cast_fire' : (elem === 'W' ? 'cast_water' : 'cast_earth');
+      })();
+    this.playAt(key, x, z, { gain: 0.75 });
   }
 
   initAudioContext() {

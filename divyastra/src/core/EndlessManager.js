@@ -46,9 +46,8 @@ export class EndlessManager {
     if (this.deps.campaignManager) this.deps.campaignManager.currentLevelId = null;
     setDifficulty(getEndlessTierConfig(1));
     if (this.deps.matchManager) {
-      this.deps.matchManager.startMatch(null, ENDLESS_CONFIG.INITIAL_BOTS, 'endless');
-    }
-    if (this.deps.banners) {
+      this.deps.matchManager.startMatch(null, ENDLESS_CONFIG.INITIAL_BOTS, 'endless', { title: 'Endless Arena', subtitle: 'Survive the onslaught' });
+    } else if (this.deps.banners) {
       this.deps.banners.showMatchStartBanner('Endless Arena', 'Survive the onslaught');
     }
   }

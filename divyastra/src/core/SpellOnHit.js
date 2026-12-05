@@ -53,7 +53,11 @@ export function applySpellHit(resolver, target, cfg, owner, hitX, hitZ, dirX = n
   if (isOwnerPlayer && resolver.player?.perks?.includes('VAMPIRIC_SOUL')) lifesteal += 0.20;
   if (lifesteal > 0 && dealt > 0 && owner?.heal) owner.heal(dealt * lifesteal);
 
-  if (resolver.sound) resolver.sound.playHit(cfg.elements?.[0] || cfg.id);
+  if (resolver.sound) {
+    const elem = resolver.sound._resolveElement?.(cfg.elements?.[0] || cfg.id) || 'E';
+    const key = elem === 'F' ? 'hit_fire' : (elem === 'W' ? 'hit_water' : 'hit_earth');
+    resolver.sound.playAt?.(key, hitX ?? target.x, hitZ ?? target.z);
+  }
   const kx = dirX !== null ? dirX : target.x - hitX;
   const kz = dirZ !== null ? dirZ : target.z - hitZ;
   const kb = cfg.knockback !== undefined ? cfg.knockback : 2.5;
@@ -86,7 +90,7 @@ export function detonateAoE(resolver, x, z, cfg, owner, directTarget = null, tar
   if (!cfg) return;
   const aoe = cfg.aoeRadius || 3.5;
   const sc = cfg.tier === 3 ? 1.4 : 1.0;
-  if (resolver.sound) resolver.sound.playExplosion();
+  if (resolver.sound) resolver.sound.playAt?.('explosion', x, z);
   if (resolver.particleSys) {
     resolver.particleSys.spawnImpact(x, z, cfg.color || 0xff5500, (cfg.radius || 0.5) * sc, aoe * sc, cfg.elements);
   }

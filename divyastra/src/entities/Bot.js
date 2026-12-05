@@ -135,6 +135,7 @@ export class Bot extends Actor {
       const len = Math.hypot(dirX, dirZ) || 1;
       this.dashVec.x = dirX / len;
       this.dashVec.z = dirZ / len;
+      if (typeof window !== 'undefined') window.__sound?.playAt?.('dash', this.x, this.z);
     }
   }
 

@@ -66,7 +66,7 @@ export class CombatResolver {
       const spd = cfg.speed || 42, rng = cfg.range || 14;
       owner.isInvulnerable = true; owner.spellDash = true;
       this.spellDashes.push({ owner, dirX: cfg.dirX, dirZ: cfg.dirZ, speed: spd, duration: rng / spd, elapsed: 0, config: cfg, hitTargets: new Set() });
-      if (this.sound) this.sound.playDash();
+      if (this.sound) { if (isP) this.sound.playDash(); else this.sound.playAt?.('dash', owner.x, owner.z); }
       return;
     }
     if (cfg.trajectory === 'RADIAL') {
@@ -145,6 +145,7 @@ export class CombatResolver {
     const payloads = bot.spellSlot.buildCastPayloads(bot.x, bot.z, lockedAimDir, 1.0, 1.0 + tapasBonus, lockedSpell);
     bot.faceYaw = Math.atan2(lockedAimDir.x, lockedAimDir.z); bot.visualMesh.rotation.y = bot.faceYaw; bot.postCastTimer = 0.4;
     bot.triggerCastAnim?.(payloads[0]?.tier === 3);
+    if (this.sound && lockedSpell?.id !== 'fist') this.sound.playCastAt?.(lockedSpell?.id || lockedSpell, bot.x, bot.z, payloads[0]?.tier === 3);
     if (tapasBonus > 0) this.particleSys?.spawnBurst(bot.x, 0.8, bot.z, 0xfacc15, 16, 6, 1.2, 'EMBER');
     if (this.astraVisuals && payloads[0]?.tier === 3 && Math.hypot(bot.x - this.player.x, bot.z - this.player.z) <= 30) this.astraVisuals.spawnAstraRing(bot.x, bot.z);
     prepareTipPayloads(bot, payloads, lockedAimDir, this.castWindup, this.particleSys);
@@ -152,7 +153,7 @@ export class CombatResolver {
   }
 
   triggerCrystalExplosion(crystal, allActors, chests) {
-    this.sound.playExplosion(); this.sceneManager.addTrauma(0.5);
+    this.sound.playAt?.('explosion', crystal.x, crystal.z); this.sceneManager.addTrauma(0.5);
     this.particleSys.spawnImpact(crystal.x, crystal.z, 0xff0055, 3.0, crystal.explosionRadius);
     [...allActors, ...chests.filter((c) => !c.isDead)].forEach((t) => { if (Math.hypot(t.x - crystal.x, t.z - crystal.z) <= crystal.explosionRadius) t.takeDamage(crystal.explosionDamage); });
   }
@@ -167,7 +168,7 @@ export class CombatResolver {
       this.sound.playKillSting();
       this.hitFeedback.triggerHitStop(true);
     } else {
-      this.sound.playExplosion();
+      this.sound.playAt?.('explosion', victim.x, victim.z);
     }
     if (Math.hypot(victim.x - this.player.x, victim.z - this.player.z) <= 30) {
       this.particleSys.spawnBurst(victim.x, 0.8, victim.z, victim.hero?.bodyColor || 0xff0055, 14, 6, 1.2, victim.currentSpell?.elements || null);
@@ -200,8 +201,8 @@ export class CombatResolver {
       }
       for (const c of chests) {
         if (!c.isDead && p.active && CollisionSystem.checkCircle(p.x, p.z, p.radius, c.x, c.z, c.radius)) {
-          this.sound.playHit(); this.particleSys.spawnImpact(p.x, p.z, c.isMythic ? 0xf5b82e : 0x8b5a2b, 1.5);
-          if (c.takeDamage(p.damage)) { this.sound.playExplosion(); this.spawnManager.dropLoot(c.x, c.z, c.isMythic ? 8 : 3, c.isMythic ? 1 : 0.35); }
+          this.sound.playAt?.('hit_earth', p.x, p.z); this.particleSys.spawnImpact(p.x, p.z, c.isMythic ? 0xf5b82e : 0x8b5a2b, 1.5);
+          if (c.takeDamage(p.damage)) { this.sound.playAt?.('explosion', c.x, c.z); this.spawnManager.dropLoot(c.x, c.z, c.isMythic ? 8 : 3, c.isMythic ? 1 : 0.35); }
           if (p.spellConfig?.sideEffect) this.sideEffectZones?.spawnZone(p.x, p.z, p.spellConfig.sideEffect, p.owner, p.spellConfig.id);
           if (p.spellConfig?.aoeRadius || p.spellConfig?.onImpactSpawn || p.spellConfig?.hazardZone) this.detonateAoE(p.x, p.z, p.spellConfig, p.owner, c, tgts);
           p.despawn();
@@ -209,7 +210,7 @@ export class CombatResolver {
       }
       for (const cr of crystals) {
         if (!cr.isDead && p.active && CollisionSystem.checkCircle(p.x, p.z, p.radius, cr.x, cr.z, cr.radius)) {
-          this.sound.playHit(); p.despawn(); if (cr.takeDamage(p.damage)) this.triggerCrystalExplosion(cr, allActors, chests);
+          this.sound.playAt?.('hit_earth', p.x, p.z); p.despawn(); if (cr.takeDamage(p.damage)) this.triggerCrystalExplosion(cr, allActors, chests);
         }
       }
       for (const t of tgts) {

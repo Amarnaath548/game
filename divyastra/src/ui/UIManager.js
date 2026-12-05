@@ -57,7 +57,7 @@ export class UIManager {
     if (this.spellbookContainer && this.spellbookManager) this.spellbookView = new SpellbookView(this.spellbookContainer, this.spellbookManager);
     if (this.campaignManager) this.levelSelectView = new LevelSelectView(this.campaignManager, {
       onLevelSelected: () => {
-        document.body.classList.add('in-match'); this.lobbyScreen.style.display = 'none'; this.hud.style.display = 'block';
+        document.body.classList.add('in-match'); this.lobbyScreen.style.display = 'none'; this.hud.style.display = 'none';
       },
       onBack: () => this.sound?.playUiBack?.(),
       onLockMouse: () => this.onLockMouse?.()
@@ -82,12 +82,12 @@ export class UIManager {
     });
 
     const startMatchUI = () => {
-      document.body.classList.add('in-match'); this.lobbyScreen.style.display = 'none'; this.hud.style.display = 'block';
+      document.body.classList.add('in-match'); this.lobbyScreen.style.display = 'none'; this.hud.style.display = 'none';
       this.onStartMatch?.();
     };
     this.playMatchBtn.addEventListener('click', () => {
       if (this.lobbyShell?.selectedMode === 'endless' && this.endlessManager) {
-        document.body.classList.add('in-match'); this.lobbyScreen.style.display = 'none'; this.hud.style.display = 'block';
+        document.body.classList.add('in-match'); this.lobbyScreen.style.display = 'none'; this.hud.style.display = 'none';
         this.endlessManager.startRun();
         this.onLockMouse?.();
       } else if (this.levelSelectView) {

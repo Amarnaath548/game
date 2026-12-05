@@ -171,6 +171,24 @@ export class SceneManager {
     return biome;
   }
 
+  snapToTarget(playerPos, aimDir = { x: 0, z: 1 }) {
+    this.trauma = 0;
+    this.hitShakeTimer = 0;
+    if (this.shadowFollower) this.shadowFollower.update(playerPos);
+    this.zoom.snapToTarget(
+      this.camera,
+      this.cameraDesiredPos,
+      this.cameraLookPos,
+      this.cameraTarget,
+      playerPos,
+      aimDir
+    );
+    if (this.map?.updateTreeOcclusion) {
+      this.map.chaseCamera = this.zoom.isThirdPerson();
+      this.map.updateTreeOcclusion(playerPos, this.camera.position, 0.016);
+    }
+  }
+
   updateCamera(playerPos, aimDir, dt = 0.016) {
     if (this.shadowFollower) this.shadowFollower.update(playerPos);
 

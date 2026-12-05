@@ -37,6 +37,36 @@ export class MatchManager {
     this.isGameOver = false;
     this.isPaused = false;
     this.matchTime = 0;
+    this._needsPostTickSnap = false;
+    this._pendingBanner = null;
+  }
+
+  _setCanvasHidden(hidden) {
+    const canvas = this.sceneManager?.renderer?.domElement;
+    if (!canvas) return;
+    if (hidden) {
+      canvas.style.transition = 'none';
+      canvas.style.opacity = '0';
+    } else {
+      void canvas.offsetWidth;
+      canvas.style.transition = 'opacity 200ms ease';
+      canvas.style.opacity = '1';
+    }
+  }
+
+  consumePostTickSnap() {
+    if (!this._needsPostTickSnap) return false;
+    this._needsPostTickSnap = false;
+    return true;
+  }
+
+  revealAfterFirstFrame() {
+    this._setCanvasHidden(false);
+    if (this.ui?.hud) this.ui.hud.style.display = 'block';
+    if (this._pendingBanner && this.banners) {
+      this.banners.showMatchStartBanner(this._pendingBanner.title, this._pendingBanner.subtitle);
+      this._pendingBanner = null;
+    }
   }
 
   applyLobbyLoadout() {
@@ -106,8 +136,10 @@ export class MatchManager {
     }
   }
 
-  async startMatch(forcedBiome = null, botCount = null, mode = 'campaign') {
+  async startMatch(forcedBiome = null, botCount = null, mode = 'campaign', bannerInfo = null) {
     this.isStarting = true;
+    this._setCanvasHidden(true);
+    if (this.ui?.hud) this.ui.hud.style.display = 'none';
     this.mode = mode;
     this.spawnManager.cleanup();
     this.projectiles.forEach((p) => p.despawn());
@@ -124,9 +156,17 @@ export class MatchManager {
 
     this.applyLobbyLoadout();
     this.player.allowInfiniteLevels = (this.mode === 'endless');
+    if (this.sceneManager.zoom) this.sceneManager.zoom.yaw = 0;
+    this.player.input?.look?.reset?.();
     await this.sceneManager.startMatchBiome(this.spawnManager.bushes, forcedBiome);
     this.spawnManager.startMatch(botCount);
     if (this.arenaInteractables) this.arenaInteractables.spawn();
+
+    this.sceneManager.snapToTarget(this.player.group.position, this.player.input?.aimDir || { x: 0, z: 1 });
+    this._needsPostTickSnap = true;
+    this._pendingBanner = bannerInfo || ((!this.campaignManager?.currentLevelId && this.mode !== 'endless')
+      ? { title: 'Arena Match', subtitle: getDifficulty()?.name || 'Normal' }
+      : null);
 
     this.matchTime = 0;
     getDevTools().resetMatch();
@@ -135,14 +175,15 @@ export class MatchManager {
     this.isGameOver = false;
     this.isStarting = false;
     this.matchActive = true;
-    if (this.banners && !this.campaignManager?.currentLevelId && this.mode !== 'endless') {
-      this.banners.showMatchStartBanner('Arena Match', getDifficulty()?.name || 'Normal');
-    }
   }
 
   resetToLobby() {
     this.isStarting = false;
     this.matchActive = false;
+    this._needsPostTickSnap = false;
+    this._pendingBanner = null;
+    const canvas = this.sceneManager?.renderer?.domElement;
+    if (canvas) { canvas.style.transition = 'none'; canvas.style.opacity = '1'; }
     if (this.ui?.elementPicker) this.ui.elementPicker.hide();
     this.spawnManager.cleanup();
     this.projectiles.forEach((p) => p.despawn());

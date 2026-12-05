@@ -118,7 +118,7 @@ const ui = new UIManager(meta, {
   onStartMatch: () => { sceneManager.onMatchStart(); sound.startMatchDrone(); matchManager.startMatch(); tutorialHints.onMatchStart(); lastTime = performance.now(); },
   onLockMouse: lockMouseIfThirdPerson,
   onKeyPick: () => { if (!input.isOverlayVisible()) tutorialHints.showClickToLookHint(input.usingTouch, input.chase, 3000); },
-  onReturnToLobby: () => { input.releaseMouse(); sound.stopMatchDrone(); matchManager.resetToLobby(); tutorialHints.onMatchEnd(); },
+  onReturnToLobby: () => { input.releaseMouse(); sound.stopMatchDrone(); sound.clearSpatial?.(); matchManager.resetToLobby(); tutorialHints.onMatchEnd(); },
   onElementPicked: () => { tutorialHints.onElementPicked(); }
 });
 matchManager.ui = ui; combatResolver.ui = ui;
@@ -187,6 +187,7 @@ function animate() {
   input.matchActive = matchManager.matchActive;
   if (matchManager.matchActive) {
     sound.updateHeartbeat(dt, player.hp, player.maxHp, true);
+    sound.setListener(player.x, player.z, input.chase ? sceneManager.zoom.yaw : 0);
 
     // Hit-stop: freeze actor animation & projectiles, keep camera & HUD running
     if (combatResolver.hitFeedback.update(dt)) {
@@ -232,15 +233,24 @@ function animate() {
     combatResolver.resolveObeliskCollisions(player);
     spawnManager.bots.forEach((bot) => combatResolver.resolveObeliskCollisions(bot));
     combatResolver.update(dt, allActors, spawnManager.chests, spawnManager.crystals, spawnManager.bots);
+    sound.flushSpatial?.(now);
     if (astraVisuals) astraVisuals.update(dt);
     spawnManager.updateProps(dt);
     matchManager.update(dt);
     if (devPanel) devPanel.updateCircles(matchManager.getAllAliveActors());
     sceneManager.zoom.setCombatState({ dashing: player.dashTimer > 0, aiming: input.isAiming });
     sceneManager.updateCamera(player.group.position, input.aimDir, dt);
+    if (matchManager.consumePostTickSnap()) {
+      sceneManager.snapToTarget(player.group.position, input.aimDir);
+      sceneManager.render();
+      matchManager.revealAfterFirstFrame();
+      return;
+    }
     offscreenIndicators.update(dt, input.chase, player, spawnManager.bots, sceneManager.camera);
     if (frameCount % 3 === 0) updateVisibilityCulling(sceneManager, spawnManager, arenaInteractables, player);
-  } else if (!matchManager.isStarting) {
+  } else if (matchManager.isStarting) {
+    return;
+  } else {
     input.chase = false;
     if (document.pointerLockElement) input.releaseMouse();
     offscreenIndicators.hideAll();
