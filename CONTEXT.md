@@ -9,7 +9,7 @@
 - `divyastra/src/core/CombatResolver.js`: Spell casting, projectile updates, hit resolution, status effects, Electro chain, explosions, kill feed & banners.
 - `divyastra/src/core/MatchManager.js`: Match lifecycle (start/reset), loadout application, gem/orb collection, storm zone updates, win/loss triggers, HUD sync.
 - `divyastra/src/config/constants.js`: Spells (8 elements), levels, storm phases (110s fast pacing), arena radius (120u), colors, `HERO_VISUAL_SCALE`, per-hero base stats & passives (`getHeroStats`).
-- `divyastra/src/config/economy.js`: Centralized gold costs for staves (`STAFF_COST`), hero unlocks (`HERO_UNLOCK_COST`), scaling meta-upgrade levels (`UPGRADE_COST`), and hero level XP/bonus constants (`HERO_MAX_LEVEL`, `HERO_MATCH_XP`).
+- `divyastra/src/config/economy.js`: Centralized gold costs for staves (`STAFF_COST`), hero unlocks (`HERO_UNLOCK_COST`), hero level-ups (`HERO_LEVEL_GOLD`), scaling meta-upgrade levels (`UPGRADE_COST`), hero level XP/bonus constants (`HERO_MAX_LEVEL`, `HERO_MATCH_XP`), and stat bar maximums (`HERO_BAR_MAX`).
 - `divyastra/src/core/SceneManager.js`: Three.js scene, camera with trauma shake decay, lights, obelisks, biome support, `WorldLandmarks` wiring.
 - `divyastra/src/core/CameraCollision.js`: Third-person camera segment-circle collision against trees and props to prevent clipping.
 - `divyastra/src/core/CameraZoom.js`: Camera mode controller (`TOP_DOWN`/`THIRD_PERSON`), chase camera, pitch orbit, dt-independent smoothing, and combat FOV/distance offsets.
@@ -24,8 +24,8 @@
 - `divyastra/src/core/TouchControls.js`: Dual-zone touch joystick, cast/look split-zone, and dash button bindings split out from `InputManager.js`.
 - `divyastra/src/core/SoundManager.js`: Audio manager supporting loaded Web Audio buffers with seamless procedural fallback.
 - `divyastra/src/core/SoundExtras.js` & `divyastra/tools/generate-sfx.mjs`: Extra UI/combat/match SFX methods on `SoundManager` and ElevenLabs SFX generator CLI (`npm run sfx`).
-- `divyastra/src/core/MetaProgression.js`: LocalStorage trophies, ranks, 8 staff loadouts, meta upgrades, and hero XP/level progression.
-- `divyastra/src/core/HeroLevels.js`: Hero level (1-10) XP curve (`80 + 40*L`), progress calculation, per-level HP/damage bonuses (+3% HP, +1.5% spell dmg), and match XP formula.
+- `divyastra/src/core/MetaProgression.js`: LocalStorage trophies, ranks, 8 staff loadouts, meta upgrades, and gold+XP hero progression (`heroLevels`, `heroXp`, `heroMigrated`, `canLevelUpHero`, `levelUpHero`).
+- `divyastra/src/core/HeroLevels.js`: Hero level (1-10) XP curve (`80 + 40*L`), gold cost curve (`100 * 1.6^(L-1)`), progress calculation, per-level HP/damage bonuses (+3% HP, +1.5% spell dmg), and match XP formula.
 - `divyastra/src/core/QuestManager.js`: Daily quest state in localStorage, seeded deterministic quest generator (3 daily quests), progression, and claim handler.
 - `divyastra/src/ui/QuestView.js`: Lobby quests tab list renderer, quest progress bars, claim buttons, and uncollected quest badge indicator.
 - `divyastra/src/core/SpellAccess.js`: Spell ownership validation, lock shake animation helper, perk selection modal renderer.
@@ -54,7 +54,7 @@
 - `divyastra/src/ui/UIManager.js`: Lobby tabs, HUD, pointer-lock coordination, and spell bar wiring.
 - `divyastra/src/ui/PickFlow.js`: Sequential element and upgrade level-up pick flow coordinator.
 - `divyastra/src/ui/Banners.js`: Animated multi-kill banners (Double, Triple, Rampage) and zone transition toasts.
-- `divyastra/src/ui/HeroSelectView.js`: Lobby hero roster grid view with previews and unlock/select states.
+- `divyastra/src/ui/HeroSelectView.js` & `divyastra/src/ui/HeroDetailView.js`: Redesigned 3-column Heroes modal with medallion roster, focused portrait, XP/gold level-up button, and 5 stat bars.
 - `divyastra/src/ui/FloatingBarSystem.js`: 2D overhead projected health bars and Lv N tags for bots.
 - `divyastra/src/ui/DamageNumbers.js`: Pooled 2D floating combat damage numbers over targets.
 - `divyastra/src/ui/KillFeed.js`: Top-right animated match elimination feed.

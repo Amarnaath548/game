@@ -38,7 +38,11 @@ export class UIManager {
     this.leaderboard = new Leaderboard(get('leaderboard')); this.topRightHUD = new TopRightHUD(get('top-right-hud'));
     this.spellIndicator = new SpellIndicator(get('spell-indicator'));
     this.heroSelectView = new HeroSelectView(this.heroesContainer, this.meta, (h) => {
+      if (this.lobbyGold) this.lobbyGold.textContent = this.meta.data.gold;
+      const sheetGold = document.getElementById('sheet-gold-val');
+      if (sheetGold) sheetGold.textContent = this.meta.data.gold;
       this.lobbyShell?.updateHeroDisplay();
+      this.lobbyShell?.updateHeroesBadge();
       this.onHeroChange?.(h);
     });
     this.stavesView = new StavesView(this.stavesContainer, this.meta, (bought) => {

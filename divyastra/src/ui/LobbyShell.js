@@ -169,7 +169,10 @@ export class LobbyShell {
     if (this.heroMeta) {
       this.heroMeta.classList.add('fading');
       setTimeout(() => {
-        if (this.heroName) this.heroName.textContent = nextHero.name;
+        if (this.heroName) {
+          const lvl = this.meta?.getHeroLevel?.(nextHero.id) || 1;
+          this.heroName.innerHTML = `${nextHero.name} <span class="lobby-hero-lvl">Lv ${lvl}</span>`;
+        }
         if (this.heroSchool) this.heroSchool.textContent = nextHero.archetype || 'SEEKER';
         this.heroMeta.classList.remove('fading');
       }, 120);
@@ -228,7 +231,10 @@ export class LobbyShell {
     }
     if (hiddenLayer) hiddenLayer.className = 'lobby-hero-img';
     if (this.heroLockBadge) this.heroLockBadge.style.display = isUnlocked ? 'none' : 'block';
-    if (this.heroName) this.heroName.textContent = hero.name;
+    if (this.heroName) {
+      const lvl = this.meta?.getHeroLevel?.(hero.id) || 1;
+      this.heroName.innerHTML = `${hero.name} <span class="lobby-hero-lvl">Lv ${lvl}</span>`;
+    }
     if (this.heroSchool) this.heroSchool.textContent = hero.archetype || 'SEEKER';
   }
 
@@ -279,5 +285,15 @@ export class LobbyShell {
 
   stopHeroShowcase() {}
   startHeroShowcase() {}
-  render() { this.updateHeroDisplay(); this.staffChip?.update(); this.updateNextLevelDisplay(); }
+  updateHeroesBadge() {
+    const dot = document.getElementById('heroes-plaque-dot');
+    if (!dot || !this.meta?.canLevelUpHero) return;
+    const anyReady = this.getUnlockedHeroes().some((id) => {
+      const check = this.meta.canLevelUpHero(id);
+      return check.ready && check.afford;
+    });
+    dot.style.display = anyReady ? 'block' : 'none';
+  }
+
+  render() { this.updateHeroDisplay(); this.staffChip?.update(); this.updateNextLevelDisplay(); this.updateHeroesBadge(); }
 }

@@ -1,122 +1,129 @@
-import { HEROES, VALID_HERO_IDS, DEFAULT_UNLOCKED_HEROES, getHeroStats } from '../config/constants.js';
+import { HEROES, VALID_HERO_IDS, DEFAULT_UNLOCKED_HEROES } from '../config/constants.js';
 import { HERO_UNLOCK_COST } from '../config/economy.js';
-import { iconGold, iconLock, iconCheck } from './icons.js';
+import { iconGold, iconLock } from './icons.js';
 import { loadAndTrimHero, getHeroSrc } from './HeroImageTrim.js';
-import { getHeroLevelBonuses } from '../core/HeroLevels.js';
-
-const HERO_PORTRAITS = {
-  tapasvi: { file: 'hero_tapasvi.webp', hex: '#E3B04B', rgb: '227, 176, 75' },
-  agni: { file: 'hero_agni.png', hex: '#E4572E', rgb: '228, 87, 46', trim: true },
-  jala: { file: 'hero_jala.webp', hex: '#2FB5C9', rgb: '47, 181, 201' },
-  prithvi: { file: 'hero_prithvi.webp', hex: '#7FA650', rgb: '127, 166, 80' }
-};
+import { HERO_PORTRAITS, renderHeroDetail } from './HeroDetailView.js';
 
 export class HeroSelectView {
   constructor(container, meta, onHeroChange) {
     this.container = container;
     this.meta = meta;
     this.onHeroChange = onHeroChange;
+    this.focusedHeroId = null;
+  }
+
+  getUnlockedHeroes() {
+    const savedUnlocked = localStorage.getItem('magica_unlocked_heroes');
+    const rawUnlocked = savedUnlocked ? JSON.parse(savedUnlocked) : DEFAULT_UNLOCKED_HEROES;
+    const unlocked = rawUnlocked.filter((id) => VALID_HERO_IDS.includes(id));
+    if (!unlocked.includes('tapasvi')) unlocked.push('tapasvi');
+    return unlocked;
   }
 
   render(selectedHeroId) {
     if (!this.container) return;
-    this.container.innerHTML = '';
-
-    const savedUnlocked = localStorage.getItem('magica_unlocked_heroes');
-    const rawUnlocked = savedUnlocked ? JSON.parse(savedUnlocked) : DEFAULT_UNLOCKED_HEROES;
-    const unlockedHeroes = rawUnlocked.filter((id) => VALID_HERO_IDS.includes(id));
-    if (!unlockedHeroes.includes('tapasvi')) unlockedHeroes.push('tapasvi');
-
+    const unlockedHeroes = this.getUnlockedHeroes();
     const safeSelected = VALID_HERO_IDS.includes(selectedHeroId) ? selectedHeroId : 'tapasvi';
+    if (!this.focusedHeroId || !VALID_HERO_IDS.includes(this.focusedHeroId)) {
+      this.focusedHeroId = safeSelected;
+    }
 
+    const focusedHero = HEROES.find((h) => h.id === this.focusedHeroId) || HEROES[0];
+    const focusedStyle = HERO_PORTRAITS[focusedHero.id] || HERO_PORTRAITS.tapasvi;
+    const focusedUnlocked = unlockedHeroes.includes(focusedHero.id);
+    const focusedSelected = focusedHero.id === safeSelected;
+    const focusedSrc = focusedStyle.trim
+      ? getHeroSrc(focusedHero.id, focusedStyle.file)
+      : `./lobby/${focusedStyle.file}`;
+
+    this.container.className = 'heroes-layout';
+    this.container.innerHTML = `
+      <div class="heroes-left-col" id="heroes-left-col"></div>
+      <div class="heroes-center-col ${focusedUnlocked ? '' : 'locked'}" style="--hero-color:${focusedStyle.hex};--hero-rgb:${focusedStyle.rgb};">
+        <div class="hc-glow"></div>
+        <img class="hc-portrait" src="${focusedSrc}" alt="${focusedHero.name}" draggable="false" />
+      </div>
+      <div class="heroes-right-col gm-card" id="heroes-right-col"></div>
+    `;
+
+    if (focusedStyle.trim) {
+      const centerImg = this.container.querySelector('.hc-portrait');
+      loadAndTrimHero(focusedHero.id, focusedStyle.file).then((url) => {
+        if (centerImg && centerImg.isConnected && url) centerImg.src = url;
+      });
+    }
+
+    const leftCol = this.container.querySelector('#heroes-left-col');
     HEROES.forEach((hero) => {
-      const isSelected = hero.id === safeSelected;
       const isUnlocked = unlockedHeroes.includes(hero.id);
-      const stats = getHeroStats(hero.id);
-      const progress = isUnlocked && this.meta.getHeroProgress
-        ? this.meta.getHeroProgress(hero.id)
-        : null;
-      const lvlBonuses = progress ? getHeroLevelBonuses(progress.level) : null;
-      const displayHp = lvlBonuses ? Math.round(stats.maxHp * lvlBonuses.hpMult) : stats.maxHp;
-      const dmgBonusPct = lvlBonuses ? Math.round((stats.damageMult * lvlBonuses.dmgMult - 1) * 100) : 0;
-      const xpPct = progress
-        ? (progress.isMax ? 100 : Math.min(100, Math.round((progress.xpIntoLevel / Math.max(1, progress.xpForNext)) * 100)))
-        : 0;
-      const lvlRibbonHtml = progress
-        ? `<div class="hero-lvl-ribbon gm-ribbon gm-ribbon--sm">${progress.isMax ? 'MAX' : `Lv ${progress.level}`}</div>`
-        : '';
-      const xpBarHtml = progress
-        ? `<div class="gm-bar hero-xp-bar"><div class="gm-bar-track"><div class="gm-bar-fill" style="width:${xpPct}%"></div></div><span class="gm-bar-text">${progress.isMax ? 'MAX' : `${progress.xpIntoLevel}/${progress.xpForNext}`}</span></div>`
-        : '';
-      const unlockCost = HERO_UNLOCK_COST[hero.id] ?? 0;
-      const canAfford = this.meta.data.gold >= unlockCost;
+      const isFocused = hero.id === focusedHero.id;
+      const isEquipped = hero.id === safeSelected;
       const styleInfo = HERO_PORTRAITS[hero.id] || HERO_PORTRAITS.tapasvi;
       const imgSrc = styleInfo.trim
         ? getHeroSrc(hero.id, styleInfo.file)
         : `./lobby/${styleInfo.file}`;
+      const prog = this.meta.getHeroProgress(hero.id);
+      const unlockCost = HERO_UNLOCK_COST[hero.id] ?? 0;
 
-      const card = document.createElement('div');
-      card.className = `hero-card gm-card ${isSelected ? 'selected' : ''} ${!isUnlocked ? 'locked' : ''}`;
-      card.style.setProperty('--hero-color', styleInfo.hex);
-      card.style.setProperty('--hero-rgb', styleInfo.rgb);
-
-      const actionHtml = isSelected
-        ? `<button type="button" class="hero-btn gm-btn gm-btn--gold hero-btn-selected" disabled>${iconCheck(14)}<span>SELECTED</span></button>`
-        : isUnlocked
-          ? `<button type="button" class="hero-btn gm-btn gm-btn--green hero-btn-select">SELECT</button>`
-          : `<button type="button" class="hero-btn gm-btn gm-btn--stone hero-btn-unlock ${canAfford ? '' : 'unaffordable'}" ${canAfford ? '' : 'disabled'}>${iconLock(13)}<span>${unlockCost}</span>${iconGold(13)}</button>`;
-
-      card.innerHTML = `
-        <div class="hero-portrait-bg">
-          <div class="hero-portrait-glow"></div>
-          <img class="hero-portrait-img" src="${imgSrc}" alt="${hero.name}" draggable="false" />
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `hero-med-btn ${isFocused ? 'focused' : ''} ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked' : ''}`;
+      btn.style.setProperty('--hero-color', styleInfo.hex);
+      btn.style.setProperty('--hero-rgb', styleInfo.rgb);
+      btn.innerHTML = `
+        <div class="hero-med-circle gm-medallion">
+          <img class="hero-med-img" src="${imgSrc}" alt="${hero.name}" draggable="false" />
         </div>
-        ${lvlRibbonHtml}
-        ${!isUnlocked ? `<div class="hero-lock-pill">${iconLock(13)}<span>${unlockCost}</span>${iconGold(12)}</div>` : ''}
-        <div class="hero-card-fade">
-          <div class="hero-name">${hero.name}</div>
-          ${xpBarHtml}
-          <div class="hero-perk-row">
-            <span class="hero-elem-dot"></span>
-            <span class="hero-perk-text">${stats.passive}</span>
-          </div>
-          <div class="hero-stats-row">
-            <span>HP ${displayHp}</span>
-            <span>SPD ${stats.speed}</span>
-            <span>DASH ${stats.dashCd}s</span>
-            ${dmgBonusPct > 0 ? `<span>DMG +${dmgBonusPct}%</span>` : ''}
-          </div>
-          ${!isUnlocked ? `<div class="hero-unlock-note">Unlock: ${unlockCost} Gold</div>` : ''}
-          ${actionHtml}
-        </div>
+        <span class="hero-med-lvl gm-ribbon gm-ribbon--sm">${prog.isMax ? 'MAX' : `Lv ${prog.level}`}</span>
+        ${!isUnlocked ? `<span class="hero-med-lock">${iconLock(10)}<span>${unlockCost}</span>${iconGold(10)}</span>` : ''}
       `;
 
       if (styleInfo.trim) {
-        const imgEl = card.querySelector('.hero-portrait-img');
-        loadAndTrimHero(hero.id, styleInfo.file).then((trimmedUrl) => {
-          if (imgEl && imgEl.isConnected && trimmedUrl) imgEl.src = trimmedUrl;
+        const imgEl = btn.querySelector('.hero-med-img');
+        loadAndTrimHero(hero.id, styleInfo.file).then((url) => {
+          if (imgEl && imgEl.isConnected && url) imgEl.src = url;
         });
       }
 
-      card.addEventListener('click', (e) => {
+      btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (isSelected) return;
-        if (isUnlocked) {
-          localStorage.setItem('magica_selected_hero', hero.id);
-          this.render(hero.id);
-          if (this.onHeroChange) this.onHeroChange(hero);
-        } else if (this.meta.data.gold >= unlockCost) {
-          this.meta.data.gold -= unlockCost;
-          this.meta.save();
-          unlockedHeroes.push(hero.id);
-          localStorage.setItem('magica_unlocked_heroes', JSON.stringify(unlockedHeroes));
-          localStorage.setItem('magica_selected_hero', hero.id);
-          this.render(hero.id);
-          if (this.onHeroChange) this.onHeroChange(hero);
-        }
+        if (this.focusedHeroId === hero.id) return;
+        this.focusedHeroId = hero.id;
+        this.render(safeSelected);
       });
 
-      this.container.appendChild(card);
+      leftCol.appendChild(btn);
+    });
+
+    const rightCol = this.container.querySelector('#heroes-right-col');
+    renderHeroDetail(rightCol, {
+      hero: focusedHero,
+      isSelected: focusedSelected,
+      isUnlocked: focusedUnlocked,
+      meta: this.meta,
+      onLevelUp: () => {
+        if (this.meta.levelUpHero(focusedHero.id)) {
+          this.render(safeSelected);
+          if (this.onHeroChange) this.onHeroChange(focusedHero);
+        }
+      },
+      onSelect: () => {
+        if (!focusedUnlocked) return;
+        localStorage.setItem('magica_selected_hero', focusedHero.id);
+        this.render(focusedHero.id);
+        if (this.onHeroChange) this.onHeroChange(focusedHero);
+      },
+      onUnlock: () => {
+        const cost = HERO_UNLOCK_COST[focusedHero.id] ?? 0;
+        if (focusedUnlocked || (this.meta.data.gold || 0) < cost) return;
+        this.meta.data.gold -= cost;
+        this.meta.save();
+        unlockedHeroes.push(focusedHero.id);
+        localStorage.setItem('magica_unlocked_heroes', JSON.stringify(unlockedHeroes));
+        localStorage.setItem('magica_selected_hero', focusedHero.id);
+        this.render(focusedHero.id);
+        if (this.onHeroChange) this.onHeroChange(focusedHero);
+      }
     });
   }
 }

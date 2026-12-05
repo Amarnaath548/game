@@ -122,8 +122,8 @@ export function showEndGameModal(ctx) {
     if (hx && hx.gained > 0 && meta.getHeroProgress) {
       const prog = meta.getHeroProgress(heroId);
       const pct = prog.isMax ? 100 : Math.min(100, Math.round((prog.xpIntoLevel / Math.max(1, prog.xpForNext)) * 100));
-      const lvlUpHtml = hx.newLevel > hx.oldLevel
-        ? `<span class="end-lvlup-ribbon gm-ribbon gm-ribbon--sm">LEVEL UP! Lv ${hx.newLevel}</span>`
+      const lvlUpHtml = prog.ready
+        ? `<span class="end-lvlup-ribbon gm-ribbon gm-ribbon--sm">READY TO LEVEL UP</span>`
         : '';
       xpRow.style.display = 'flex';
       xpRow.innerHTML = `<span class="end-xp-label">${heroName} +${hx.gained} XP</span><div class="gm-bar end-xp-bar"><div class="gm-bar-track"><div class="gm-bar-fill" style="width:${pct}%"></div></div><span class="gm-bar-text">${prog.isMax ? 'MAX' : `Lv ${prog.level}`}</span></div>${lvlUpHtml}`;

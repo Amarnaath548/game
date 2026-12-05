@@ -2,6 +2,7 @@ import {
   HERO_MAX_LEVEL,
   HERO_XP_BASE,
   HERO_XP_STEP,
+  HERO_LEVEL_GOLD,
   HERO_LEVEL_HP_BONUS,
   HERO_LEVEL_DMG_BONUS,
   HERO_MATCH_XP
@@ -9,6 +10,13 @@ import {
 
 export function heroXpForNextLevel(level) {
   return HERO_XP_BASE + HERO_XP_STEP * level;
+}
+
+export function heroLevelGoldCost(level) {
+  const lvl = Math.max(1, level || 1);
+  if (lvl >= HERO_MAX_LEVEL) return Infinity;
+  const [base, mult] = HERO_LEVEL_GOLD;
+  return Math.round((base * Math.pow(mult, lvl - 1)) / 10) * 10;
 }
 
 export function heroLevelFromXp(xp) {
@@ -38,6 +46,20 @@ export function getHeroProgressFromXp(xp) {
     xpIntoLevel: isMax ? 0 : remaining,
     xpForNext: isMax ? 0 : heroXpForNextLevel(level),
     isMax
+  };
+}
+
+export function getHeroLevelProgress(level, xpIntoLevel) {
+  const lvl = Math.min(HERO_MAX_LEVEL, Math.max(1, level || 1));
+  const isMax = lvl >= HERO_MAX_LEVEL;
+  const xpForNext = isMax ? 0 : heroXpForNextLevel(lvl);
+  const currentXp = isMax ? 0 : Math.max(0, Math.floor(xpIntoLevel || 0));
+  return {
+    level: lvl,
+    xpIntoLevel: currentXp,
+    xpForNext,
+    isMax,
+    ready: !isMax && currentXp >= xpForNext
   };
 }
 

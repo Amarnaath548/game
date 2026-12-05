@@ -32,8 +32,17 @@ export const UPGRADE_COST = {
 export const HERO_MAX_LEVEL = 10;
 export const HERO_XP_BASE = 80;
 export const HERO_XP_STEP = 40;
+export const HERO_LEVEL_GOLD = [100, 1.6];
 export const HERO_LEVEL_HP_BONUS = 0.03;
 export const HERO_LEVEL_DMG_BONUS = 0.015;
+export const HERO_BAR_MAX = {
+  hp: 500,
+  speed: 18,
+  dashMin: 2.5,
+  dashMax: 6.0,
+  damage: 1.6,
+  armor: 0.30
+};
 export const HERO_MATCH_XP = {
   BASE: 12,
   PER_KILL: 6,

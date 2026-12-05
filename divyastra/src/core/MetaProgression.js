@@ -9,8 +9,8 @@ export const RANKS = [
 ];
 
 import { PALETTE } from '../config/palette.js';
-import { STAFF_COST, UPGRADE_COST } from '../config/economy.js';
-import { heroLevelFromXp, getHeroProgressFromXp, calcMatchHeroXp } from './HeroLevels.js';
+import { STAFF_COST, UPGRADE_COST, HERO_MAX_LEVEL } from '../config/economy.js';
+import { heroLevelFromXp, getHeroProgressFromXp, getHeroLevelProgress, heroLevelGoldCost, calcMatchHeroXp } from './HeroLevels.js';
 
 export { heroLevelFromXp };
 
@@ -127,12 +127,19 @@ export class MetaProgression {
         FORTUNE: 0,
         WISDOM: 0
       },
+      heroLevels: {
+        tapasvi: 1,
+        agni: 1,
+        jala: 1,
+        prithvi: 1
+      },
       heroXp: {
         tapasvi: 0,
         agni: 0,
         jala: 0,
         prithvi: 0
-      }
+      },
+      heroMigrated: true
     };
   }
 
@@ -145,12 +152,24 @@ export class MetaProgression {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        return {
+        const data = {
           ...defaults,
           ...parsed,
           upgradeLevels: { ...defaults.upgradeLevels, ...(parsed.upgradeLevels || {}) },
+          heroLevels: { ...defaults.heroLevels, ...(parsed.heroLevels || {}) },
           heroXp: { ...defaults.heroXp, ...(parsed.heroXp || {}) }
         };
+        if (!parsed.heroMigrated) {
+          Object.keys(defaults.heroLevels).forEach((heroId) => {
+            const total = Math.max(0, Math.floor(data.heroXp[heroId] || 0));
+            const prog = getHeroProgressFromXp(total);
+            data.heroLevels[heroId] = prog.level;
+            data.heroXp[heroId] = prog.xpIntoLevel;
+          });
+          data.heroMigrated = true;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+        return data;
       }
     } catch (e) {
       console.warn('Could not load progression:', e);
@@ -226,27 +245,52 @@ export class MetaProgression {
   }
 
   getHeroLevel(heroId) {
-    return heroLevelFromXp(this.data.heroXp?.[heroId] || 0);
+    return this.data.heroLevels?.[heroId] || 1;
   }
 
   getHeroProgress(heroId) {
-    return getHeroProgressFromXp(this.data.heroXp?.[heroId] || 0);
+    return getHeroLevelProgress(this.getHeroLevel(heroId), this.data.heroXp?.[heroId] || 0);
+  }
+
+  canLevelUpHero(heroId) {
+    const prog = this.getHeroProgress(heroId);
+    if (prog.isMax) {
+      return { ready: false, afford: false, cost: 0, isMax: true };
+    }
+    const cost = heroLevelGoldCost(prog.level);
+    const ready = prog.xpIntoLevel >= prog.xpForNext;
+    const afford = (this.data.gold || 0) >= cost;
+    return { ready, afford, cost, isMax: false };
+  }
+
+  levelUpHero(heroId) {
+    const prog = this.getHeroProgress(heroId);
+    const check = this.canLevelUpHero(heroId);
+    if (check.isMax || !check.ready || !check.afford) return false;
+    this.data.gold -= check.cost;
+    if (!this.data.heroLevels) this.data.heroLevels = { tapasvi: 1, agni: 1, jala: 1, prithvi: 1 };
+    const nextLevel = prog.level + 1;
+    this.data.heroLevels[heroId] = nextLevel;
+    const remaining = Math.max(0, (this.data.heroXp?.[heroId] || 0) - prog.xpForNext);
+    this.data.heroXp[heroId] = nextLevel >= HERO_MAX_LEVEL ? 0 : remaining;
+    this.save();
+    return true;
   }
 
   addHeroXp(heroId, amount) {
     if (!this.data.heroXp) this.data.heroXp = { tapasvi: 0, agni: 0, jala: 0, prithvi: 0 };
+    if (!this.data.heroLevels) this.data.heroLevels = { tapasvi: 1, agni: 1, jala: 1, prithvi: 1 };
     if (!(heroId in this.data.heroXp)) {
-      return { gained: 0, oldLevel: 1, newLevel: 1 };
+      return { gained: 0, level: 1, ready: false };
     }
-    const prev = this.data.heroXp[heroId] || 0;
-    const oldLevel = heroLevelFromXp(prev);
-    const gained = Math.max(0, Math.round(amount || 0));
+    const level = this.getHeroLevel(heroId);
+    const gained = level >= HERO_MAX_LEVEL ? 0 : Math.max(0, Math.round(amount || 0));
     if (gained > 0) {
-      this.data.heroXp[heroId] = prev + gained;
+      this.data.heroXp[heroId] = (this.data.heroXp[heroId] || 0) + gained;
       this.save();
     }
-    const newLevel = heroLevelFromXp(this.data.heroXp[heroId]);
-    return { gained, oldLevel, newLevel };
+    const prog = this.getHeroProgress(heroId);
+    return { gained, level: prog.level, ready: prog.ready };
   }
 
   applyMatchResults(placement, kills = 0, heroId = null) {
