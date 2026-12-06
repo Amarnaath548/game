@@ -32,11 +32,8 @@ export class SceneManager {
     this.renderer.toneMappingExposure = 1.02;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    // Bake neutral studio IBL once so metallic gold trim, shields, and crystals reflect light
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.72;
-    pmrem.dispose();
+    this.envTexture = null;
+    this.setEnvironmentEnabled(!!preset.environment);
 
     const hasShadows = preset.shadows !== 'off' && !!preset.shadows;
     this.renderer.shadowMap.enabled = hasShadows;
@@ -64,6 +61,43 @@ export class SceneManager {
     this.mapId = null;
     this.ready = this.applyBiome(this.nextBiomeKey);
     window.addEventListener('resize', () => this.onResize());
+  }
+
+  setEnvironmentEnabled(enabled) {
+    if (enabled) {
+      if (!this.envTexture) {
+        const pmrem = new THREE.PMREMGenerator(this.renderer);
+        this.envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        pmrem.dispose();
+      }
+      this.scene.environment = this.envTexture;
+      this.scene.environmentIntensity = 0.72;
+    } else {
+      this.scene.environment = null;
+      if (this.envTexture) {
+        this.envTexture.dispose();
+        this.envTexture = null;
+      }
+    }
+  }
+
+  setRimLightEnabled(enabled) {
+    if (enabled) {
+      if (!this.rimLight) {
+        this.rimLight = new THREE.DirectionalLight(0x8FB4FF, 0.48);
+        this.rimLight.position.set(-35, 25, -35);
+      }
+      if (!this.rimLight.parent) this.scene.add(this.rimLight);
+      if (this.currentBiome) {
+        const rimColors = { GRASS: 0x8FB4FF, SNOW: 0xBAE6FD, DESERT: 0xFCA5A5, AUTUMN: 0xC4B5FD };
+        this.rimLight.color.setHex(rimColors[this.currentBiome.id] || 0x8FB4FF);
+        this.rimLight.intensity = this.currentBiome.id === 'SNOW' ? 0.35 : 0.48;
+      }
+    } else if (this.rimLight) {
+      this.scene.remove(this.rimLight);
+      this.rimLight.dispose?.();
+      this.rimLight = null;
+    }
   }
 
   onMatchStart() { this.quality.onMatchStart(); }
@@ -115,9 +149,8 @@ export class SceneManager {
     this.shadowFollower = new ShadowFollower(this.dirLight, lightOffset, 25);
 
     // Subtle cool rim fill light opposite the sun for hero/bot silhouette separation
-    this.rimLight = new THREE.DirectionalLight(0x8FB4FF, 0.48);
-    this.rimLight.position.set(-35, 25, -35);
-    this.scene.add(this.rimLight);
+    this.rimLight = null;
+    this.setRimLightEnabled(!!preset.rimLight);
   }
 
   initArena() {

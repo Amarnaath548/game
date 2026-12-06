@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 import { PALETTE } from '../config/palette.js';
+import { QUALITY_PRESETS, getSavedQuality } from '../config/quality.js';
+
+const litPickups = !!QUALITY_PRESETS[getSavedQuality()]?.litPickups;
 
 // Global shared materials (flatShading: true, zero textures) for mobile WebGL
 // Sage-style palette (matches the low-poly ascetic reference art)
@@ -11,23 +14,23 @@ export const CLOTH_SAND = PALETTE.bone;
 
 export const MAT_SKIN = new THREE.MeshLambertMaterial({ color: SKIN_COLOR, flatShading: true });
 export const MAT_WOOD = new THREE.MeshLambertMaterial({ color: 0x5c3a21, flatShading: true });
-export const MAT_GOLD = new THREE.MeshStandardMaterial({
-  color: PALETTE.gold, metalness: 0.85, roughness: 0.28, envMapIntensity: 1.2, flatShading: true
-});
+export const MAT_GOLD = litPickups
+  ? new THREE.MeshStandardMaterial({ color: PALETTE.gold, metalness: 0.85, roughness: 0.28, envMapIntensity: 1.2, flatShading: true })
+  : new THREE.MeshLambertMaterial({ color: PALETTE.gold, flatShading: true });
 export const MAT_ORANGE_FIRE = new THREE.MeshLambertMaterial({ color: PALETTE.elements.AGNI, flatShading: true });
 export const MAT_CRIMSON = new THREE.MeshLambertMaterial({ color: PALETTE.sindoor, flatShading: true });
 export const MAT_SEAFOAM = new THREE.MeshLambertMaterial({ color: PALETTE.elements.JALA, flatShading: true });
 export const MAT_TURBAN_TAIL = new THREE.MeshLambertMaterial({ color: PALETTE.elements.JALA, flatShading: true });
-export const MAT_STONE_GREY = new THREE.MeshStandardMaterial({
-  color: PALETTE.stone, metalness: 0.05, roughness: 0.88, envMapIntensity: 0.5, flatShading: true
-});
+export const MAT_STONE_GREY = litPickups
+  ? new THREE.MeshStandardMaterial({ color: PALETTE.stone, metalness: 0.05, roughness: 0.88, envMapIntensity: 0.5, flatShading: true })
+  : new THREE.MeshLambertMaterial({ color: PALETTE.stone, flatShading: true });
 export const MAT_BEARD = new THREE.MeshLambertMaterial({ color: PALETTE.bone, flatShading: true });
-export const MAT_ROCK = new THREE.MeshStandardMaterial({
-  color: 0x475569, metalness: 0.08, roughness: 0.85, envMapIntensity: 0.5, flatShading: true
-});
-export const MAT_SASH = new THREE.MeshStandardMaterial({
-  color: PALETTE.gold, metalness: 0.75, roughness: 0.32, envMapIntensity: 1.1, flatShading: true
-});
+export const MAT_ROCK = litPickups
+  ? new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.08, roughness: 0.85, envMapIntensity: 0.5, flatShading: true })
+  : new THREE.MeshLambertMaterial({ color: 0x475569, flatShading: true });
+export const MAT_SASH = litPickups
+  ? new THREE.MeshStandardMaterial({ color: PALETTE.gold, metalness: 0.75, roughness: 0.32, envMapIntensity: 1.1, flatShading: true })
+  : new THREE.MeshLambertMaterial({ color: PALETTE.gold, flatShading: true });
 
 export const MAT_SHIELD = new THREE.MeshPhysicalMaterial({
   color: PALETTE.elements.JALA,
@@ -75,14 +78,16 @@ const tipMatCache = new Map();
 export function getEmissiveTipMaterial(hexColor) {
   const key = Number(hexColor);
   if (!tipMatCache.has(key)) {
-    tipMatCache.set(key, new THREE.MeshStandardMaterial({
-      color: key,
-      emissive: key,
-      emissiveIntensity: 1.9,
-      metalness: 0.1,
-      roughness: 0.25,
-      flatShading: true
-    }));
+    tipMatCache.set(key, litPickups
+      ? new THREE.MeshStandardMaterial({
+        color: key,
+        emissive: key,
+        emissiveIntensity: 1.9,
+        metalness: 0.1,
+        roughness: 0.25,
+        flatShading: true
+      })
+      : new THREE.MeshBasicMaterial({ color: key }));
   }
   return tipMatCache.get(key);
 }

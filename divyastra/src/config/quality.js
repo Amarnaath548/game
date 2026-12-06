@@ -8,7 +8,12 @@ export const QUALITY_PRESETS = {
     antialias: false,
     shadows: 'off',
     shadowMapSize: 0,
-    particleScale: 0.5
+    particleScale: 0.5,
+    environment: false,
+    rimLight: false,
+    litPickups: false,
+    hdrBloom: false,
+    msaaSamples: 0
   },
   MEDIUM: {
     id: 'MEDIUM',
@@ -17,7 +22,12 @@ export const QUALITY_PRESETS = {
     antialias: false,
     shadows: 512,
     shadowMapSize: 512,
-    particleScale: 0.75
+    particleScale: 0.75,
+    environment: false,
+    rimLight: true,
+    litPickups: false,
+    hdrBloom: false,
+    msaaSamples: 0
   },
   HIGH: {
     id: 'HIGH',
@@ -29,7 +39,12 @@ export const QUALITY_PRESETS = {
     antialias: true,
     shadows: 1024,
     shadowMapSize: 1024,
-    particleScale: 1
+    particleScale: 1,
+    environment: true,
+    rimLight: true,
+    litPickups: true,
+    hdrBloom: true,
+    msaaSamples: 4
   }
 };
 

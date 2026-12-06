@@ -43,6 +43,8 @@ export class SceneQuality {
     this.sm.qualityTier = tier;
     this.sm.renderer.setPixelRatio(preset.pixelRatio);
     if (this.sm.postProcessing) this.sm.postProcessing.setQuality(tier);
+    if (this.sm.setEnvironmentEnabled) this.sm.setEnvironmentEnabled(!!preset.environment);
+    if (this.sm.setRimLightEnabled) this.sm.setRimLightEnabled(!!preset.rimLight);
 
     const hasShadows = preset.shadows !== 'off' && !!preset.shadows;
     this.sm.renderer.shadowMap.enabled = hasShadows;

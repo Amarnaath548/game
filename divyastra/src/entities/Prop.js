@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PALETTE } from '../config/palette.js';
+import { QUALITY_PRESETS, getSavedQuality } from '../config/quality.js';
 import { assetLoader } from '../core/AssetLoader.js';
 export { XPGem, HealthOrb } from './Collectibles.js';
 
@@ -34,12 +35,17 @@ export class Chest {
     const baseY = isMythic ? 0.4 : 0;
     this.baseColor = isMythic ? 0xF2B01E : 0x8b5a2b;
     this.mat = new THREE.MeshLambertMaterial({ color: this.baseColor, flatShading: true, emissive: isMythic ? 0x5A3D00 : 0x000000 });
-    const bandMat = new THREE.MeshStandardMaterial({
-      color: isMythic ? 0xD97706 : 0xD9A520, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.2, flatShading: true
-    });
-    const goldMat = new THREE.MeshStandardMaterial({
-      color: PALETTE.gold, metalness: 0.88, roughness: 0.24, envMapIntensity: 1.3, flatShading: true
-    });
+    const litPickups = !!QUALITY_PRESETS[getSavedQuality()]?.litPickups;
+    const bandMat = litPickups
+      ? new THREE.MeshStandardMaterial({
+        color: isMythic ? 0xD97706 : 0xD9A520, metalness: 0.85, roughness: 0.3, envMapIntensity: 1.2, flatShading: true
+      })
+      : new THREE.MeshLambertMaterial({ color: isMythic ? 0xD97706 : 0xD9A520, flatShading: true });
+    const goldMat = litPickups
+      ? new THREE.MeshStandardMaterial({
+        color: PALETTE.gold, metalness: 0.88, roughness: 0.24, envMapIntensity: 1.3, flatShading: true
+      })
+      : new THREE.MeshLambertMaterial({ color: PALETTE.gold, flatShading: true });
 
     this.bodyMesh = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), this.mat);
     this.bodyMesh.position.y = baseY + H / 2;
@@ -59,13 +65,15 @@ export class Chest {
       bandLid.position.set(bx, baseY + H, 0); this.group.add(bandLid);
     });
 
-    const lockMat = new THREE.MeshStandardMaterial({
-      color: isMythic ? PALETTE.gold : PALETTE.saffron,
-      emissive: isMythic ? PALETTE.gold : PALETTE.saffron,
-      emissiveIntensity: isMythic ? 1.8 : 1.1,
-      metalness: 0.7,
-      roughness: 0.25
-    });
+    const lockMat = litPickups
+      ? new THREE.MeshStandardMaterial({
+        color: isMythic ? PALETTE.gold : PALETTE.saffron,
+        emissive: isMythic ? PALETTE.gold : PALETTE.saffron,
+        emissiveIntensity: isMythic ? 1.8 : 1.1,
+        metalness: 0.7,
+        roughness: 0.25
+      })
+      : new THREE.MeshBasicMaterial({ color: isMythic ? PALETTE.gold : PALETTE.saffron });
     const lock = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.42, 0.18), lockMat);
     lock.position.set(0, baseY + H * 0.72, D / 2 + 0.06);
     this.group.add(lock);

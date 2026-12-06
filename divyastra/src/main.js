@@ -29,6 +29,7 @@ import { DevInspectView } from './ui/DevInspectView.js';
 import { CampaignManager } from './core/CampaignManager.js';
 import { EndlessManager } from './core/EndlessManager.js';
 import { setDifficulty } from './config/difficulty.js';
+import { QUALITY_PRESETS } from './config/quality.js';
 import { SettingsView } from './ui/SettingsView.js';
 import { updateVisibilityCulling } from './systems/VisibilityCulling.js';
 import { assetLoader } from './core/AssetLoader.js';
@@ -77,10 +78,11 @@ const projPool = new ObjectPool(() => {
 }, 50);
 const projectiles = projPool.pool.map((group) => new Projectile(group, projPool));
 
+const litPickups = !!QUALITY_PRESETS[sceneManager.qualityTier]?.litPickups;
 const SHARED_GEM_GEO = new THREE.OctahedronGeometry(0.35);
-const SHARED_GEM_MAT = new THREE.MeshStandardMaterial({
-  color: 0x00f2ff, emissive: 0x00c8ff, emissiveIntensity: 1.4, metalness: 0.2, roughness: 0.2
-});
+const SHARED_GEM_MAT = litPickups
+  ? new THREE.MeshStandardMaterial({ color: 0x00f2ff, emissive: 0x00c8ff, emissiveIntensity: 1.4, metalness: 0.2, roughness: 0.2 })
+  : new THREE.MeshBasicMaterial({ color: 0x00f2ff });
 const gemPool = new ObjectPool(() => {
   const mesh = new THREE.Mesh(SHARED_GEM_GEO, SHARED_GEM_MAT);
   sceneManager.scene.add(mesh); return mesh;
@@ -88,9 +90,9 @@ const gemPool = new ObjectPool(() => {
 const gems = gemPool.pool.map((mesh) => new XPGem(mesh, gemPool));
 
 const SHARED_ORB_GEO = new THREE.DodecahedronGeometry(0.35);
-const SHARED_ORB_MAT = new THREE.MeshStandardMaterial({
-  color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 1.35, metalness: 0.15, roughness: 0.25
-});
+const SHARED_ORB_MAT = litPickups
+  ? new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 1.35, metalness: 0.15, roughness: 0.25 })
+  : new THREE.MeshBasicMaterial({ color: 0x10b981 });
 const orbPool = new ObjectPool(() => {
   const mesh = new THREE.Mesh(SHARED_ORB_GEO, SHARED_ORB_MAT);
   sceneManager.scene.add(mesh); return mesh;

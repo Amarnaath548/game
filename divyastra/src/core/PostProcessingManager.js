@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { QUALITY_PRESETS } from '../config/quality.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -23,9 +24,11 @@ export class PostProcessingManager {
   }
 
   setQuality(qualityTier) {
-    if (qualityTier === 'HIGH') {
+    this.qualityTier = qualityTier;
+    const preset = QUALITY_PRESETS[qualityTier];
+    if (preset?.hdrBloom) {
       if (!this.composer) {
-        this.initComposer();
+        this.initComposer(preset);
       }
       this.enabled = true;
     } else {
@@ -33,13 +36,14 @@ export class PostProcessingManager {
     }
   }
 
-  initComposer() {
+  initComposer(preset = QUALITY_PRESETS[this.qualityTier]) {
     const width = window.innerWidth;
     const height = window.innerHeight;
     const isWebGL2 = this.renderer.capabilities?.isWebGL2;
+    const samples = (preset?.hdrBloom && isWebGL2) ? (preset.msaaSamples ?? 4) : 0;
     this.hdrTarget = new THREE.WebGLRenderTarget(width, height, {
       type: THREE.HalfFloatType,
-      samples: isWebGL2 ? 4 : 0
+      samples
     });
     this.composer = new EffectComposer(this.renderer, this.hdrTarget);
     this.composer.setPixelRatio(this.renderer.getPixelRatio());

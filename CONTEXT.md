@@ -84,6 +84,7 @@
 - **Heroes & Visuals**: Soft low-poly merged hero/bot meshes (`HeroVisual`, `HeroArchetypes`), dynamic T2/T3 tier visuals, inverted-hull outlines, ACES tone mapping, bloom (HIGH), and shadow-camera following.
 - **Campaign, Lobby & Meta**: 4-level campaign (`CampaignManager`, `LevelSelectView`), fixed-stage 1024x572 lobby (`LobbyShell`) with auto-trimmed heroes, daily quests, and Granth mastery.
 - **Mobile & Performance**: Safe-area/landscape layouts, portrait rotation overlay, `<40 FPS` quality fallback, visibility culling, and zero-allocation pools.
+- **Quality Tiers (`divyastra/src/config/quality.js`)**: `LOW` uses 1x DPR, unlit pickups/gold trim, no shadows/rimLight/IBL/bloom, and 150 particles; `MEDIUM` adds 512 shadows, `rimLight`, and 225 particles; `HIGH` enables 1024 shadows, `RoomEnvironment` IBL, `litPickups` PBR materials, HDR bloom with 4x MSAA, and 300 particles.
 - **Asset Slots & Camera Views**: Optional GLB/audio/icon asset slots (`assets.js`, `AssetLoader.js`), Top-Down and 3rd-Person camera views (`CameraZoom.js`).
 - **Third-Person Chase Camera**: Camera collision (`CameraCollision.js`), look control via touch drag / mouse / Q-E (`LookControl.js`), persistent pitch orbit, crosshair, and combat FOV/distance offsets.
 - **Camera-Relative Movement & Aim**: `InputManager` rotates stick/WASD movement and aim vectors by active `camYaw` when chase camera is enabled.
