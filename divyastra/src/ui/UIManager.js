@@ -121,7 +121,9 @@ export class UIManager {
     this.spellSideTagEl = document.getElementById('spell-side-tag');
     this.spellTierEl = document.getElementById('spell-tier-label');
     this.spellChipsEl = document.getElementById('spell-chips-box');
+    this.spellPanelEl = document.getElementById('spell-panel');
     this.tapasIndicatorEl = document.getElementById('tapas-indicator');
+    this._lastSpellSignature = '';
   }
 
   initCastButton() {
@@ -191,13 +193,21 @@ export class UIManager {
       }
     }
 
-    if (!elements || elements.length === 0) { this.spellChipsEl.innerHTML = ''; return; }
-    this.spellChipsEl.innerHTML = elements.map((e) => {
-      const color = ELEMENT_COLORS[e] ? `#${ELEMENT_COLORS[e].toString(16).padStart(6, '0')}` : '#888';
-      const iconUrl = assetLoader.getSpellIconUrl(e);
-      const icon = iconUrl ? `<img src="${iconUrl}" style="width:12px;height:12px;object-fit:contain;vertical-align:middle;" />` : elementIcon(e, 12);
-      return `<span style="font-size:10px;font-weight:700;background:rgba(255,255,255,0.08);border:1px solid ${color};color:${color};padding:1px 6px;border-radius:4px;display:inline-flex;align-items:center;gap:3px;">${icon} ${ELEMENT_NAMES[e] || e}</span>`;
-    }).join('');
+    const elementsSig = Array.isArray(elements) ? elements.join(',') : '';
+    const spellSig = `${spell.id || ''}|${elementsSig}`;
+    if (spellSig !== this._lastSpellSignature) {
+      this._lastSpellSignature = spellSig;
+      if (!elements || elements.length === 0) {
+        this.spellChipsEl.innerHTML = '';
+      } else {
+        this.spellChipsEl.innerHTML = elements.map((e) => {
+          const color = ELEMENT_COLORS[e] ? `#${ELEMENT_COLORS[e].toString(16).padStart(6, '0')}` : '#888';
+          const iconUrl = assetLoader.getSpellIconUrl(e);
+          const icon = iconUrl ? `<img src="${iconUrl}" style="width:12px;height:12px;object-fit:contain;vertical-align:middle;" />` : elementIcon(e, 12);
+          return `<span style="font-size:10px;font-weight:700;background:rgba(255,255,255,0.08);border:1px solid ${color};color:${color};padding:1px 6px;border-radius:4px;display:inline-flex;align-items:center;gap:3px;">${icon} ${ELEMENT_NAMES[e] || e}</span>`;
+        }).join('');
+      }
+    }
   }
 
   updateHUD(player, aliveCountOrActors, isSafe, dt = 0.5) {
@@ -221,6 +231,7 @@ export class UIManager {
     this.hpTextEl.classList.toggle('hp-critical', isHpCrit);
     const statusEl = this.hpFillEl.closest('#player-status');
     if (statusEl) statusEl.classList.toggle('hp-critical', isHpCrit);
+    if (this.hud) this.hud.classList.toggle('hud-danger', isHpCrit);
 
     const currentLvlConfig = getLevelConfig(player.level, player.allowInfiniteLevels) || { xpReq: 0 };
     const nextLvlConfig = getLevelConfig(player.level + 1, player.allowInfiniteLevels) || { xpReq: 999999 };
@@ -232,6 +243,7 @@ export class UIManager {
     this.updateSpellPanel(player);
     if (this.spellIndicator) this.spellIndicator.update(player);
     if (this.tapasIndicatorEl) this.tapasIndicatorEl.style.display = player.tapasActive ? 'inline-block' : 'none';
+    if (this.spellPanelEl) this.spellPanelEl.classList.toggle('tapas-ready', !!player.tapasActive);
 
     if (this.dashBtn) {
       const isDashReady = (player.dashCooldownTimer || 0) <= 0;

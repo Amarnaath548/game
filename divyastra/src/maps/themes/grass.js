@@ -7,6 +7,7 @@ export const grassTheme = {
   seed: 2026,
   sky: 0xE8C9A0,
   fog: 0xE8C9A0,
+  lighting: { hemiSky: 0xA8C0FF, hemiGround: 0x4E5B32, hemiIntensity: 0.78, sun: 0xFFE6BA, sunIntensity: 1.85 },
   floor: 0x7A9A4A,
   patchLight: 0x8DB06A,
   patchDark: 0x6A8A3E,

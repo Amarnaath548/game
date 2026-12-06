@@ -24,22 +24,26 @@ export class Projectile {
   }
 
   buildMeshes() {
-    this.coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    this.coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
     this.coreMesh = new THREE.Mesh(GEO_SPHERE, this.coreMat);
     this.coreMesh.scale.setScalar(0.65);
     this.mesh.add(this.coreMesh);
 
     this.shellMat = new THREE.MeshBasicMaterial({
-      color: PALETTE.elements.AGNI, transparent: true, opacity: 0.45, depthWrite: false
+      color: PALETTE.elements.AGNI, transparent: true, opacity: 0.55,
+      blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false
     });
     this.shellMesh = new THREE.Mesh(GEO_SPHERE, this.shellMat);
-    this.shellMesh.scale.setScalar(1.2);
+    this.shellMesh.scale.setScalar(1.25);
     this.mesh.add(this.shellMesh);
 
-    this.trailCount = 8;
+    this.trailCount = 5;
     this.trailNodes = []; this.trailHistory = [];
     for (let i = 0; i < this.trailCount; i++) {
-      const trailMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false });
+      const trailMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff, transparent: true, opacity: 0.5,
+        blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false
+      });
       const trailMesh = new THREE.Mesh(GEO_TRAIL, trailMat);
       trailMesh.visible = false;
       this.mesh.parent ? this.mesh.parent.add(trailMesh) : null;

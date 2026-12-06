@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ARENA, CAMERA_CONFIG, BIOMES } from '../config/constants.js';
 import { QUALITY_PRESETS, getSavedQuality } from '../config/quality.js';
 import { CameraZoom } from './CameraZoom.js';
@@ -28,8 +29,14 @@ export class SceneManager {
     this.renderer.setPixelRatio(preset.pixelRatio);
     this.renderer.setClearColor(BIOMES.GRASS.skyColor, 1.0);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.0;
+    this.renderer.toneMappingExposure = 1.02;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    // Bake neutral studio IBL once so metallic gold trim, shields, and crystals reflect light
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.72;
+    pmrem.dispose();
 
     const hasShadows = preset.shadows !== 'off' && !!preset.shadows;
     this.renderer.shadowMap.enabled = hasShadows;
@@ -106,6 +113,11 @@ export class SceneManager {
     this.scene.add(this.dirLight);
     this.scene.add(this.dirLight.target);
     this.shadowFollower = new ShadowFollower(this.dirLight, lightOffset, 25);
+
+    // Subtle cool rim fill light opposite the sun for hero/bot silhouette separation
+    this.rimLight = new THREE.DirectionalLight(0x8FB4FF, 0.48);
+    this.rimLight.position.set(-35, 25, -35);
+    this.scene.add(this.rimLight);
   }
 
   initArena() {
@@ -142,7 +154,7 @@ export class SceneManager {
     this.scene.background.setHex(biome.skyColor);
     this.renderer.setClearColor(biome.skyColor, 1.0);
 
-    const fogDensity = 0.012;
+    const fogDensity = 0.0085;
     if (!this.scene.fog || !(this.scene.fog instanceof THREE.FogExp2)) {
       this.scene.fog = new THREE.FogExp2(biome.fogColor, fogDensity);
     } else {
@@ -151,14 +163,23 @@ export class SceneManager {
     }
     await this.buildMap(biome);
 
-    if (this.hemiLight) {
-      this.hemiLight.color.setHex(0x8FA8FF);
-      this.hemiLight.groundColor.setHex(0x4A3A2A);
-      this.hemiLight.intensity = 0.7;
+    if (this.map?.theme?.lighting && this.hemiLight && this.dirLight) {
+      this.map.applyLighting(this.hemiLight, this.dirLight);
+    } else {
+      if (this.hemiLight) {
+        this.hemiLight.color.setHex(0x8FA8FF);
+        this.hemiLight.groundColor.setHex(0x4A3A2A);
+        this.hemiLight.intensity = 0.75;
+      }
+      if (this.dirLight) {
+        this.dirLight.color.setHex(0xFFE2B0);
+        this.dirLight.intensity = 1.9;
+      }
     }
-    if (this.dirLight) {
-      this.dirLight.color.setHex(0xFFE2B0);
-      this.dirLight.intensity = 2.2;
+    if (this.rimLight) {
+      const rimColors = { GRASS: 0x8FB4FF, SNOW: 0xBAE6FD, DESERT: 0xFCA5A5, AUTUMN: 0xC4B5FD };
+      this.rimLight.color.setHex(rimColors[biome.id] || 0x8FB4FF);
+      this.rimLight.intensity = biome.id === 'SNOW' ? 0.35 : 0.48;
     }
     if (this.floorMat) this.floorMat.color.setHex(this.map?.floorColor ?? biome.floorColor);
     if (this.obeliskMeshes) {
@@ -233,8 +254,12 @@ export class SceneManager {
     if (this.zoom?.syncWithDevice) this.zoom.syncWithDevice();
   }
 
-  render() {
-    if (this.postProcessing) this.postProcessing.render();
-    else this.renderer.render(this.scene, this.camera);
+  render(dt = 0.016) {
+    if (this.postProcessing) {
+      this.postProcessing.update(dt);
+      this.postProcessing.render();
+    } else {
+      this.renderer.render(this.scene, this.camera);
+    }
   }
 }

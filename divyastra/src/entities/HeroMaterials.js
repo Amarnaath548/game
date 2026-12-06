@@ -11,22 +11,48 @@ export const CLOTH_SAND = PALETTE.bone;
 
 export const MAT_SKIN = new THREE.MeshLambertMaterial({ color: SKIN_COLOR, flatShading: true });
 export const MAT_WOOD = new THREE.MeshLambertMaterial({ color: 0x5c3a21, flatShading: true });
-export const MAT_GOLD = new THREE.MeshLambertMaterial({ color: PALETTE.gold, flatShading: true });
+export const MAT_GOLD = new THREE.MeshStandardMaterial({
+  color: PALETTE.gold, metalness: 0.85, roughness: 0.28, envMapIntensity: 1.2, flatShading: true
+});
 export const MAT_ORANGE_FIRE = new THREE.MeshLambertMaterial({ color: PALETTE.elements.AGNI, flatShading: true });
 export const MAT_CRIMSON = new THREE.MeshLambertMaterial({ color: PALETTE.sindoor, flatShading: true });
 export const MAT_SEAFOAM = new THREE.MeshLambertMaterial({ color: PALETTE.elements.JALA, flatShading: true });
 export const MAT_TURBAN_TAIL = new THREE.MeshLambertMaterial({ color: PALETTE.elements.JALA, flatShading: true });
-export const MAT_STONE_GREY = new THREE.MeshLambertMaterial({ color: PALETTE.stone, flatShading: true });
-export const MAT_BEARD = new THREE.MeshLambertMaterial({ color: PALETTE.bone, flatShading: true });
-export const MAT_ROCK = new THREE.MeshLambertMaterial({ color: 0x475569, flatShading: true });
-export const MAT_SASH = new THREE.MeshLambertMaterial({ color: PALETTE.gold, flatShading: true });
-
-export const MAT_SHIELD = new THREE.MeshBasicMaterial({
-  color: PALETTE.elements.JALA,
-  transparent: true,
-  opacity: 0.35,
-  wireframe: true
+export const MAT_STONE_GREY = new THREE.MeshStandardMaterial({
+  color: PALETTE.stone, metalness: 0.05, roughness: 0.88, envMapIntensity: 0.5, flatShading: true
 });
+export const MAT_BEARD = new THREE.MeshLambertMaterial({ color: PALETTE.bone, flatShading: true });
+export const MAT_ROCK = new THREE.MeshStandardMaterial({
+  color: 0x475569, metalness: 0.08, roughness: 0.85, envMapIntensity: 0.5, flatShading: true
+});
+export const MAT_SASH = new THREE.MeshStandardMaterial({
+  color: PALETTE.gold, metalness: 0.75, roughness: 0.32, envMapIntensity: 1.1, flatShading: true
+});
+
+export const MAT_SHIELD = new THREE.MeshPhysicalMaterial({
+  color: PALETTE.elements.JALA,
+  metalness: 0.0,
+  roughness: 0.12,
+  transparent: true,
+  opacity: 0.26,
+  clearcoat: 1.0,
+  envMapIntensity: 1.4,
+  depthWrite: false
+});
+MAT_SHIELD.onBeforeCompile = (shader) => {
+  shader.uniforms.uRimColor = { value: new THREE.Color(0x66e8ff) };
+  shader.uniforms.uRimPower = { value: 2.4 };
+  shader.uniforms.uRimStrength = { value: 1.8 };
+  shader.fragmentShader =
+    'uniform vec3 uRimColor;\nuniform float uRimPower;\nuniform float uRimStrength;\n' +
+    shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+       float fres = pow(max(0.0001, 1.0 - saturate(dot(normalize(vNormal + vec3(1e-5)), normalize(vViewPosition + vec3(1e-5))))), uRimPower);
+       totalEmissiveRadiance += uRimColor * fres * uRimStrength;`
+    );
+};
+MAT_SHIELD.customProgramCacheKey = () => 'shield-fresnel-rim';
 
 // Shared inverted-hull outline materials (back-face, flat solid colour, no lighting)
 export const MAT_OUTLINE_PLAYER = new THREE.MeshBasicMaterial({
@@ -49,9 +75,12 @@ const tipMatCache = new Map();
 export function getEmissiveTipMaterial(hexColor) {
   const key = Number(hexColor);
   if (!tipMatCache.has(key)) {
-    tipMatCache.set(key, new THREE.MeshLambertMaterial({
+    tipMatCache.set(key, new THREE.MeshStandardMaterial({
       color: key,
       emissive: key,
+      emissiveIntensity: 1.9,
+      metalness: 0.1,
+      roughness: 0.25,
       flatShading: true
     }));
   }

@@ -5,6 +5,26 @@
   font-family: 'Rubik', sans-serif;
   font-weight: 500;
   color: #EFE6D2;
+  animation: hudFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hudFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#hud::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(185, 28, 28, 0.42) 100%);
+  transition: opacity 0.25s ease;
+}
+#hud.hud-danger::before {
+  opacity: 1;
 }
 
 #crosshair {
@@ -21,6 +41,7 @@
   pointer-events: none;
   display: none;
   z-index: 24;
+  transition: transform 0.12s ease, border-color 0.12s ease;
 }
 #crosshair::after {
   content: '';
@@ -33,9 +54,14 @@
   transform: translate(-50%, -50%);
   background: rgba(239, 230, 210, 0.85);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.75);
+  transition: background 0.12s ease;
 }
 #crosshair.has-target {
-  border-color: rgba(224, 138, 46, 0.95);
+  border-color: rgba(224, 138, 46, 0.98);
+  transform: translate(-50%, -50%) scale(1.16);
+}
+#crosshair.has-target::after {
+  background: rgba(224, 138, 46, 0.98);
 }
 
 /* SHARED DV-PANEL: ink-indigo (85%), 1.5px gold (60%), 10px radius, corner diamonds */
@@ -284,7 +310,15 @@
   pointer-events: auto;
   z-index: 25;
 }
-#spell-panel { transform: scale(0.95); transform-origin: bottom center; }
+#spell-panel {
+  transform: scale(0.95);
+  transform-origin: bottom center;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+#spell-panel.tapas-ready {
+  border-color: rgba(250, 204, 21, 0.95);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.45), 0 4px 14px rgba(0, 0, 0, 0.6);
+}
 
 /* DASH & ATTACK BUTTONS: gold ring + ink fill with centered icon & element glow when ready */
 #dash-btn {
@@ -390,7 +424,10 @@
   font-family: 'Yatra One', cursive, sans-serif !important;
 }
 
-/* MOBILE LANDSCAPE COMPACT OVERRIDES */
+@media (prefers-reduced-motion: reduce) {
+  #hud, #end-modal, .end-modal-card { animation: none !important; transition: none !important; }
+  #player-status.hp-critical { animation: none !important; }
+}
 @media (max-height: 440px) {
   #player-status { bottom: calc(6px + env(safe-area-inset-bottom, 0px)); width: 260px; height: 32px; padding: 0 8px; }
   #player-status .bar-xp { height: 8px; }

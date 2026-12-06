@@ -11,12 +11,13 @@ export class ParticleSystem {
     this.qualityTier = 'HIGH';
     this.activeCount = 0;
 
-    // InstancedMesh for debris/sparks
-    const geo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
-    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    // InstancedMesh for debris/sparks (HDR-ready for selective bloom)
+    const geo = new THREE.OctahedronGeometry(0.16, 0);
+    const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
     this.mesh = new THREE.InstancedMesh(geo, mat, maxParticles);
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.count = 0;
+    this.mesh.frustumCulled = false;
     this.scene.add(this.mesh);
 
     this.particles = [];
@@ -32,20 +33,46 @@ export class ParticleSystem {
     this.maxActiveBursts = 6;
     this.activeBursts = [];
 
-    // Pooled Impact Ring Decals (high-contrast border for Grass and Snow biomes)
-    this.maxRings = 12;
+    // Pooled Impact Ring Decals (single InstancedMesh, additive HDR)
+    this.maxRings = 16;
     this.rings = [];
-    const ringGeo = new THREE.RingGeometry(0.85, 1.0, 32);
+    const ringGeo = new THREE.RingGeometry(0.76, 1.0, 28);
     ringGeo.rotateX(-Math.PI / 2);
+    const ringMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.9,
+      blending: THREE.AdditiveBlending, toneMapped: false,
+      depthWrite: false, side: THREE.DoubleSide
+    });
+    this.ringMesh = new THREE.InstancedMesh(ringGeo, ringMat, this.maxRings);
+    this.ringMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.ringMesh.count = 0;
+    this.ringMesh.frustumCulled = false;
+    this.ringMesh.renderOrder = 35;
+    this.scene.add(this.ringMesh);
 
     for (let i = 0; i < this.maxRings; i++) {
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide
-      });
-      const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-      ringMesh.position.y = 0.04; ringMesh.visible = false;
-      this.scene.add(ringMesh);
-      this.rings.push({ mesh: ringMesh, active: false, x: 0, z: 0, maxRadius: 3.0, elapsed: 0, duration: 0.4 });
+      this.rings.push({ active: false, x: 0, y: 0.05, z: 0, maxRadius: 3.0, elapsed: 0, duration: 0.4, color: new THREE.Color(1, 1, 1) });
+      this.ringMesh.setColorAt(i, this.tempColor.setHex(0xffffff));
+    }
+
+    // Pooled Impact Flash Cores (single InstancedMesh, fast HDR snap on impact)
+    this.maxFlashes = 12;
+    this.flashes = [];
+    const flashGeo = new THREE.IcosahedronGeometry(0.65, 1);
+    const flashMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.95,
+      blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false
+    });
+    this.flashMesh = new THREE.InstancedMesh(flashGeo, flashMat, this.maxFlashes);
+    this.flashMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.flashMesh.count = 0;
+    this.flashMesh.frustumCulled = false;
+    this.flashMesh.renderOrder = 36;
+    this.scene.add(this.flashMesh);
+
+    for (let i = 0; i < this.maxFlashes; i++) {
+      this.flashes.push({ active: false, x: 0, y: 0.7, z: 0, maxScale: 1.5, elapsed: 0, duration: 0.14, color: new THREE.Color(1, 1, 1) });
+      this.flashMesh.setColorAt(i, this.tempColor.setHex(0xffffff));
     }
   }
 
@@ -111,6 +138,7 @@ export class ParticleSystem {
         p.life = 0;
         p.maxLife = 0.35 + Math.random() * 0.35;
         p.color.copy(this.tempColor);
+        if (p.type === 'EMBER') p.color.multiplyScalar(1.45);
         this.mesh.setColorAt(i, p.color);
         currentBurst.indices.push(i);
         if (p.maxLife > currentBurst.maxLife) currentBurst.maxLife = p.maxLife;
@@ -128,18 +156,33 @@ export class ParticleSystem {
     const particleCount = aoeRadius > 0 ? 24 : 12, speed = aoeRadius > 0 ? 12 : 8;
     this.spawnBurst(x, 0.8, z, colorHex, particleCount, speed, aoeRadius > 0 ? 1.4 : 1.0, elementsOrStyle);
     this.spawnRing(x, z, colorHex, targetRadius, 0.4);
+    this.spawnFlash(x, 0.75, z, colorHex, aoeRadius > 0 ? Math.min(3.2, aoeRadius * 0.55) : Math.max(1.0, radius * 0.9), 0.14);
   }
 
-  spawnRing(x, z, colorHex, maxRadius = 3.0, duration = 0.4, y = 0.04) {
+  spawnFlash(x, y, z, colorHex, maxScale = 1.4, duration = 0.14) {
+    for (let i = 0; i < this.maxFlashes; i++) {
+      const f = this.flashes[i];
+      if (!f.active) {
+        f.active = true;
+        f.x = x; f.y = y; f.z = z;
+        f.maxScale = maxScale; f.elapsed = 0; f.duration = duration;
+        f.color.setHex(colorHex).multiplyScalar(1.7);
+        this.flashMesh.setColorAt(i, f.color);
+        if (this.flashMesh.instanceColor) this.flashMesh.instanceColor.needsUpdate = true;
+        break;
+      }
+    }
+  }
+
+  spawnRing(x, z, colorHex, maxRadius = 3.0, duration = 0.4, y = 0.05) {
     for (let i = 0; i < this.maxRings; i++) {
       const r = this.rings[i];
       if (!r.active) {
-        r.active = true; r.x = x; r.z = z; r.maxRadius = maxRadius; r.elapsed = 0; r.duration = duration;
-        r.mesh.position.set(x, y, z);
-        r.mesh.material.color.setHex(colorHex);
-        r.mesh.material.opacity = 0.9;
-        r.mesh.scale.set(0.1, 1, 0.1);
-        r.mesh.visible = true;
+        r.active = true; r.x = x; r.y = y; r.z = z;
+        r.maxRadius = maxRadius; r.elapsed = 0; r.duration = duration;
+        r.color.setHex(colorHex).multiplyScalar(1.35);
+        this.ringMesh.setColorAt(i, r.color);
+        if (this.ringMesh.instanceColor) this.ringMesh.instanceColor.needsUpdate = true;
         break;
       }
     }
@@ -181,6 +224,7 @@ export class ParticleSystem {
   }
 
   update(dt) {
+    let highestIdx = -1;
     this.activeCount = 0;
     for (let i = 0; i < this.maxParticles; i++) {
       const p = this.particles[i];
@@ -193,6 +237,7 @@ export class ParticleSystem {
         continue;
       }
       this.activeCount++;
+      highestIdx = i;
       if (p.type === 'SPIRAL') {
         const dx = p.tx - p.x, dy = p.ty - p.y, dz = p.tz - p.z, invT = 1 / Math.max(0.04, p.maxLife - p.life);
         p.x += (dx * invT - dz * 7.5) * dt; p.y += dy * invT * dt; p.z += (dz * invT + dx * 7.5) * dt;
@@ -214,14 +259,16 @@ export class ParticleSystem {
       this.mesh.setMatrixAt(i, this.dummy.matrix);
     }
 
-    this.mesh.count = this.maxParticles;
-    this.mesh.instanceMatrix.needsUpdate = true;
+    this.mesh.count = highestIdx + 1;
+    if (highestIdx >= 0) this.mesh.instanceMatrix.needsUpdate = true;
 
     for (let b = this.activeBursts.length - 1; b >= 0; b--) {
       this.activeBursts[b].maxLife -= dt;
       if (this.activeBursts[b].maxLife <= 0) this.activeBursts.splice(b, 1);
     }
 
+    let highestRing = -1;
+    let ringColorDirty = false;
     for (let i = 0; i < this.maxRings; i++) {
       const r = this.rings[i];
       if (!r.active) continue;
@@ -229,12 +276,58 @@ export class ParticleSystem {
       const progress = r.elapsed / r.duration;
       if (progress >= 1.0) {
         r.active = false;
-        r.mesh.visible = false;
+        this.dummy.position.set(0, -999, 0); this.dummy.scale.set(0, 0, 0); this.dummy.rotation.set(0, 0, 0);
+        this.dummy.updateMatrix();
+        this.ringMesh.setMatrixAt(i, this.dummy.matrix);
         continue;
       }
-      const scale = THREE.MathUtils.lerp(0.2, r.maxRadius, Math.sqrt(progress));
-      r.mesh.scale.set(scale, 1, scale);
-      r.mesh.material.opacity = 0.9 * (1.0 - progress);
+      highestRing = i;
+      const scale = THREE.MathUtils.lerp(0.25, r.maxRadius, Math.sqrt(progress));
+      this.dummy.position.set(r.x, r.y, r.z);
+      this.dummy.rotation.set(0, 0, 0);
+      this.dummy.scale.set(scale, 1, scale);
+      this.dummy.updateMatrix();
+      this.ringMesh.setMatrixAt(i, this.dummy.matrix);
+      this.tempColor.copy(r.color).multiplyScalar(1.0 - progress);
+      this.ringMesh.setColorAt(i, this.tempColor);
+      ringColorDirty = true;
+    }
+    this.ringMesh.count = highestRing + 1;
+    if (highestRing >= 0) {
+      this.ringMesh.instanceMatrix.needsUpdate = true;
+      if (ringColorDirty && this.ringMesh.instanceColor) this.ringMesh.instanceColor.needsUpdate = true;
+    }
+
+    let highestFlash = -1;
+    let flashColorDirty = false;
+    for (let i = 0; i < this.maxFlashes; i++) {
+      const f = this.flashes[i];
+      if (!f.active) continue;
+      f.elapsed += dt;
+      const progress = f.elapsed / f.duration;
+      if (progress >= 1.0) {
+        f.active = false;
+        this.dummy.position.set(0, -999, 0); this.dummy.scale.set(0, 0, 0); this.dummy.rotation.set(0, 0, 0);
+        this.dummy.updateMatrix();
+        this.flashMesh.setMatrixAt(i, this.dummy.matrix);
+        continue;
+      }
+      highestFlash = i;
+      const snap = progress < 0.22 ? (progress / 0.22) : (1.0 - (progress - 0.22) / 0.78);
+      const scale = Math.max(0.01, f.maxScale * snap);
+      this.dummy.position.set(f.x, f.y, f.z);
+      this.dummy.rotation.set(0, f.elapsed * 8, 0);
+      this.dummy.scale.setScalar(scale);
+      this.dummy.updateMatrix();
+      this.flashMesh.setMatrixAt(i, this.dummy.matrix);
+      this.tempColor.copy(f.color).multiplyScalar(1.0 - progress * 0.85);
+      this.flashMesh.setColorAt(i, this.tempColor);
+      flashColorDirty = true;
+    }
+    this.flashMesh.count = highestFlash + 1;
+    if (highestFlash >= 0) {
+      this.flashMesh.instanceMatrix.needsUpdate = true;
+      if (flashColorDirty && this.flashMesh.instanceColor) this.flashMesh.instanceColor.needsUpdate = true;
     }
   }
 }

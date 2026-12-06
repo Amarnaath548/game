@@ -81,6 +81,9 @@ export class HitFeedback {
 
         if (playerHurt) trauma = Math.max(trauma, 0.24);
         this.sceneManager.addTrauma?.(trauma);
+        if (tier >= 3 || target.isDead || target.hp <= 0) {
+          this.sceneManager.postProcessing?.pulseBloom?.(tier >= 3 ? 0.58 : 0.48, 0.22);
+        }
       }
     }
   }

@@ -74,14 +74,22 @@ const projPool = new ObjectPool(() => {
 }, 50);
 const projectiles = projPool.pool.map((group) => new Projectile(group, projPool));
 
+const SHARED_GEM_GEO = new THREE.OctahedronGeometry(0.35);
+const SHARED_GEM_MAT = new THREE.MeshStandardMaterial({
+  color: 0x00f2ff, emissive: 0x00c8ff, emissiveIntensity: 1.4, metalness: 0.2, roughness: 0.2
+});
 const gemPool = new ObjectPool(() => {
-  const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.35), new THREE.MeshBasicMaterial({ color: 0x00f2ff }));
+  const mesh = new THREE.Mesh(SHARED_GEM_GEO, SHARED_GEM_MAT);
   sceneManager.scene.add(mesh); return mesh;
 }, 60);
 const gems = gemPool.pool.map((mesh) => new XPGem(mesh, gemPool));
 
+const SHARED_ORB_GEO = new THREE.DodecahedronGeometry(0.35);
+const SHARED_ORB_MAT = new THREE.MeshStandardMaterial({
+  color: 0x10b981, emissive: 0x10b981, emissiveIntensity: 1.35, metalness: 0.15, roughness: 0.25
+});
 const orbPool = new ObjectPool(() => {
-  const mesh = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+  const mesh = new THREE.Mesh(SHARED_ORB_GEO, SHARED_ORB_MAT);
   sceneManager.scene.add(mesh); return mesh;
 }, 15);
 const healthOrbs = orbPool.pool.map((mesh) => new HealthOrb(mesh, orbPool));
@@ -181,7 +189,7 @@ function animate() {
   }
 
   if (devInspectView.isOpen) {
-    devInspectView.update(dt); sceneManager.render(); return;
+    devInspectView.update(dt); sceneManager.render(dt); return;
   }
 
   input.matchActive = matchManager.matchActive;
@@ -194,7 +202,7 @@ function animate() {
       damageNumbers.update(dt);
       sceneManager.zoom.setCombatState({ dashing: player.dashTimer > 0, aiming: input.isAiming });
       sceneManager.updateCamera(player.group.position, input.aimDir, dt);
-      sceneManager.render();
+      sceneManager.render(dt);
       return;
     }
 
@@ -228,8 +236,8 @@ function animate() {
       });
     }
 
-    separateActors(matchManager.getAllAliveActors());
-    arenaInteractables.update(dt, matchManager.getAllAliveActors());
+    separateActors(allActors);
+    arenaInteractables.update(dt, allActors);
     combatResolver.resolveObeliskCollisions(player);
     spawnManager.bots.forEach((bot) => combatResolver.resolveObeliskCollisions(bot));
     combatResolver.update(dt, allActors, spawnManager.chests, spawnManager.crystals, spawnManager.bots);
@@ -237,12 +245,12 @@ function animate() {
     if (astraVisuals) astraVisuals.update(dt);
     spawnManager.updateProps(dt);
     matchManager.update(dt);
-    if (devPanel) devPanel.updateCircles(matchManager.getAllAliveActors());
+    if (devPanel) devPanel.updateCircles(allActors);
     sceneManager.zoom.setCombatState({ dashing: player.dashTimer > 0, aiming: input.isAiming });
     sceneManager.updateCamera(player.group.position, input.aimDir, dt);
     if (matchManager.consumePostTickSnap()) {
       sceneManager.snapToTarget(player.group.position, input.aimDir);
-      sceneManager.render();
+      sceneManager.render(dt);
       matchManager.revealAfterFirstFrame();
       return;
     }
@@ -262,7 +270,7 @@ function animate() {
     sceneManager.camera.lookAt(0, 0, 0);
   }
 
-  sceneManager.render();
+  sceneManager.render(dt);
 }
 
 animate();

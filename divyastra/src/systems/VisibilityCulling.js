@@ -65,6 +65,8 @@ export function updateVisibilityCulling(sceneManager, spawnManager, arenaInterac
     cullPropList(spawnManager.chests, camX, camZ);
     cullPropList(spawnManager.crystals, camX, camZ);
     cullPropList(spawnManager.bushes, camX, camZ);
+    cullCollectibleList(spawnManager.gems, camX, camZ);
+    cullCollectibleList(spawnManager.healthOrbs, camX, camZ);
   }
 
   // 2. Arena interactables (pads, suryas, braziers)
@@ -102,5 +104,16 @@ function cullPropList(list, camX, camZ) {
     const visible = (dx * dx + dz * dz) <= CULL_DIST_SQ;
     grp.visible = visible;
     if ('visible' in item) item.visible = visible;
+  }
+}
+
+function cullCollectibleList(list, camX, camZ) {
+  if (!list) return;
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    if (!item.active || !item.mesh) continue;
+    const dx = item.x - camX;
+    const dz = item.z - camZ;
+    item.mesh.visible = (dx * dx + dz * dz) <= CULL_DIST_SQ;
   }
 }

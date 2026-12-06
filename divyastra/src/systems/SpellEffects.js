@@ -10,27 +10,35 @@ export class SpellEffects {
     this.astraVisuals = astraVisuals;
     this.resolver = null;
 
-    // 1. Radials
+    // 1. Radials (HDR additive shock rings)
     this.maxRadials = 4;
     this.radials = [];
-    const radGeo = new THREE.RingGeometry(0.85, 1.0, 32);
+    const radGeo = new THREE.RingGeometry(0.82, 1.0, 32);
     radGeo.rotateX(-Math.PI / 2);
     for (let i = 0; i < this.maxRadials; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color: PALETTE.gold, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false });
+      const mat = new THREE.MeshBasicMaterial({
+        color: PALETTE.gold, transparent: true, opacity: 0.9,
+        blending: THREE.AdditiveBlending, toneMapped: false,
+        side: THREE.DoubleSide, depthWrite: false
+      });
       const mesh = new THREE.Mesh(radGeo, mat);
       mesh.position.y = 0.08; mesh.visible = false;
       this.scene.add(mesh);
       this.radials.push({ mesh, mat, active: false, x: 0, z: 0, curRadius: 0, maxRadius: 6, duration: 0.4, elapsed: 0, config: null, owner: null, hitTargets: new Set() });
     }
 
-    // 2. Waves
+    // 2. Waves (sculpted crescent arc instead of a flat box)
     this.maxWaves = 4;
     this.waves = [];
-    const waveGeo = new THREE.BoxGeometry(1, 0.8, 1);
+    const waveGeo = new THREE.CylinderGeometry(0.5, 0.56, 0.9, 12, 1, false, -Math.PI * 0.38, Math.PI * 0.76);
     for (let i = 0; i < this.maxWaves; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color: PALETTE.elements.JALA, transparent: true, opacity: 0.75, depthWrite: false });
+      const mat = new THREE.MeshBasicMaterial({
+        color: PALETTE.elements.JALA, transparent: true, opacity: 0.85,
+        blending: THREE.AdditiveBlending, toneMapped: false,
+        side: THREE.DoubleSide, depthWrite: false
+      });
       const mesh = new THREE.Mesh(waveGeo, mat);
-      mesh.position.y = 0.45; mesh.visible = false;
+      mesh.position.y = 0.48; mesh.visible = false;
       this.scene.add(mesh);
       this.waves.push({ mesh, mat, active: false, x: 0, z: 0, dirX: 0, dirZ: 1, angle: 0, speed: 20, distanceTraveled: 0, maxRange: 24, width: 8, depth: 2, config: null, owner: null, hitTargets: new Set() });
     }
@@ -48,16 +56,26 @@ export class SpellEffects {
       this.hazards.push({ mesh, mat, active: false, x: 0, z: 0, radius: 5, dps: 20, duration: 3.5, elapsed: 0, config: null, owner: null, tickTimer: 0, isPoison: false, bubbleTimer: 0 });
     }
 
-    // 4. Beams
+    // 4. Beams (outer plasma sheath + inner white-hot HDR core)
     this.maxBeams = 4;
     this.beams = [];
-    const beamGeo = new THREE.CylinderGeometry(0.25, 0.5, 24, 6);
+    const beamGeo = new THREE.CylinderGeometry(0.28, 0.58, 24, 6);
+    const beamCoreGeo = new THREE.CylinderGeometry(0.11, 0.22, 24, 6);
     for (let i = 0; i < this.maxBeams; i++) {
-      const mat = new THREE.MeshBasicMaterial({ color: PALETTE.gold, transparent: true, opacity: 0.95 });
+      const mat = new THREE.MeshBasicMaterial({
+        color: PALETTE.gold, transparent: true, opacity: 0.9,
+        blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false
+      });
+      const coreMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff, transparent: true, opacity: 1.0,
+        blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false
+      });
       const mesh = new THREE.Mesh(beamGeo, mat);
+      const core = new THREE.Mesh(beamCoreGeo, coreMat);
+      mesh.add(core);
       mesh.position.y = 12; mesh.visible = false;
       this.scene.add(mesh);
-      this.beams.push({ mesh, mat, active: false, elapsed: 0, duration: 0.18 });
+      this.beams.push({ mesh, mat, coreMat, active: false, elapsed: 0, duration: 0.2 });
     }
   }
 
@@ -188,7 +206,9 @@ export class SpellEffects {
     this.beams.forEach((b) => {
       if (!b.active) return;
       b.elapsed += dt;
-      b.mat.opacity = 0.95 * (1.0 - b.elapsed / b.duration);
+      const fade = 1.0 - b.elapsed / b.duration;
+      b.mat.opacity = 0.9 * fade;
+      if (b.coreMat) b.coreMat.opacity = fade;
       if (b.elapsed >= b.duration) { b.active = false; b.mesh.visible = false; }
     });
   }
