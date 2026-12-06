@@ -66,6 +66,9 @@ export function applySpellHit(resolver, target, cfg, owner, hitX, hitZ, dirX = n
   if (resolver.hitFeedback) resolver.hitFeedback.apply(target, dealt, owner, kx, kz, cfg);
   const tx = target.x !== undefined ? target.x : (hitX ?? 0);
   const tz = target.z !== undefined ? target.z : (hitZ ?? 0);
+  if (!cfg.aoeRadius && resolver.particleSys) {
+    resolver.particleSys.spawnImpact(tx, tz, cfg.color || 0xff5500, cfg.radius || 0.7, 0, cfg.elements);
+  }
   if (resolver.damageNumbers) {
     resolver.damageNumbers.spawn(tx, tz, dealt, {
       isPlayerHit: isOwnerPlayer,

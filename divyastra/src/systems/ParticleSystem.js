@@ -6,7 +6,8 @@ const ELEM_TO_STYLE = { F: 'EMBER', W: 'DROPLET', E: 'SHARD' };
 export class ParticleSystem {
   constructor(scene, maxParticles = 250) {
     this.scene = scene;
-    this.maxParticles = maxParticles;
+    this.maxParticles = Math.min(maxParticles, 300);
+    this.impactVfx = null;
     this.particleScale = 1.0;
     this.qualityTier = 'HIGH';
     this.activeCount = 0;
@@ -110,10 +111,11 @@ export class ParticleSystem {
     const currentBurst = { indices: [], maxLife: 0 };
     const maxSpawn = Math.max(1, Math.round(amount * (this.particleScale || 1.0)));
     let spawned = 0;
-    for (let i = 0; i < this.maxParticles && spawned < maxSpawn; i++) {
+    for (let i = 0; i < this.maxParticles && spawned < maxSpawn && this.activeCount < this.maxParticles; i++) {
       const p = this.particles[i];
       if (!p.active) {
         p.active = true;
+        this.activeCount++;
         p.x = x; p.y = y; p.z = z;
         p.type = styles[spawned % styles.length];
 
@@ -152,6 +154,9 @@ export class ParticleSystem {
   }
 
   spawnImpact(x, z, colorHex, radius = 2.5, aoeRadius = 0, elementsOrStyle = null) {
+    if (this.impactVfx) {
+      return this.impactVfx.spawnImpact(x, z, colorHex, radius, aoeRadius, elementsOrStyle);
+    }
     const targetRadius = aoeRadius > 0 ? aoeRadius : Math.max(1.8, radius * 3.0);
     const particleCount = aoeRadius > 0 ? 24 : 12, speed = aoeRadius > 0 ? 12 : 8;
     this.spawnBurst(x, 0.8, z, colorHex, particleCount, speed, aoeRadius > 0 ? 1.4 : 1.0, elementsOrStyle);
@@ -194,10 +199,10 @@ export class ParticleSystem {
     const maxSpawn = Math.max(1, Math.round(amount * (this.particleScale || 1.0)));
     const len = Math.hypot(dirX, dirZ) || 1, nx = dirX / len, nz = dirZ / len;
     let spawned = 0;
-    for (let i = 0; i < this.maxParticles && spawned < maxSpawn; i++) {
+    for (let i = 0; i < this.maxParticles && spawned < maxSpawn && this.activeCount < this.maxParticles; i++) {
       const p = this.particles[i];
       if (p.active) continue;
-      p.active = true; p.x = x; p.y = y; p.z = z; p.type = style;
+      p.active = true; this.activeCount++; p.x = x; p.y = y; p.z = z; p.type = style;
       const spread = (Math.random() - 0.5) * 0.7, spd = 7 + Math.random() * 6;
       p.vx = (nx - nz * spread) * spd; p.vz = (nz + nx * spread) * spd; p.vy = (Math.random() - 0.3) * 3.0;
       p.scale = 0.38 + Math.random() * 0.25; p.life = 0; p.maxLife = 0.18 + Math.random() * 0.12;

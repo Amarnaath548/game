@@ -51,6 +51,7 @@
 - `divyastra/src/systems/ProjectileDeflect.js`: Barrier tracking for Tier 3 RADIAL spells deflecting incoming enemy projectiles with edge flash.
 - `divyastra/src/systems/ActorSeparation.js`: Soft push-apart actor separation keeping actors from overlapping while preserving dashes and knockback.
 - `divyastra/src/systems/ParticleSystem.js`: GPU instanced particle pool and burst effects.
+- `divyastra/src/systems/ImpactVfx.js`: Elemental impact choreography (Agni/Jala/Prithvi), distance-scaled VFX (>25u), and pooled 0.6s Tier 3 Astra cast columns.
 - `divyastra/src/systems/ZoneSystem.js`: Shrinking storm cylinder, perimeter ring, tick damage.
 - `divyastra/src/ui/UIManager.js`: Lobby tabs, HUD, pointer-lock coordination, and spell bar wiring.
 - `divyastra/src/ui/PickFlow.js`: Sequential element and upgrade level-up pick flow coordinator.

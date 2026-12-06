@@ -17,7 +17,7 @@ export class CombatResolver {
     Object.assign(this, deps);
     this.astraVisuals = deps.astraVisuals || null;
     this.arenaInteractables = deps.arenaInteractables || null;
-    this.hitFeedback = new HitFeedback({ sceneManager: deps.sceneManager, player: deps.player });
+    this.hitFeedback = new HitFeedback({ sceneManager: deps.sceneManager, player: deps.player, particleSys: deps.particleSys });
     this.castWindup = new CastWindup(deps.player, deps.sceneManager.scene, deps.particleSys);
     this.spellEffects = deps.spellEffects || new SpellEffects(deps.sceneManager.scene, deps.particleSys, this.astraVisuals);
     this.spellEffects.resolver = this;
@@ -131,6 +131,7 @@ export class CombatResolver {
       if (freshPayloads[0]?.tier === 3) this.sound.playAstraCast?.();
       else if (lockedSpell?.id !== 'fist') this.sound.playCast(lockedSpell?.id || lockedSpell);
       if (this.astraVisuals && freshPayloads[0]?.tier === 3) this.astraVisuals.spawnAstraRing(this.player.x, this.player.z);
+      if (freshPayloads[0]?.tier === 3) this.particleSys?.impactVfx?.spawnAstraCast(this.player.x, this.player.z, freshPayloads[0].color);
       prepareTipPayloads(this.player, freshPayloads, lockedAimDir, this.castWindup, this.particleSys);
       freshPayloads.forEach((payload) => this.executeCastPayload(payload, this.player));
     });
@@ -148,6 +149,7 @@ export class CombatResolver {
     if (this.sound && lockedSpell?.id !== 'fist') this.sound.playCastAt?.(lockedSpell?.id || lockedSpell, bot.x, bot.z, payloads[0]?.tier === 3);
     if (tapasBonus > 0) this.particleSys?.spawnBurst(bot.x, 0.8, bot.z, 0xfacc15, 16, 6, 1.2, 'EMBER');
     if (this.astraVisuals && payloads[0]?.tier === 3 && Math.hypot(bot.x - this.player.x, bot.z - this.player.z) <= 30) this.astraVisuals.spawnAstraRing(bot.x, bot.z);
+    if (payloads[0]?.tier === 3) this.particleSys?.impactVfx?.spawnAstraCast(bot.x, bot.z, payloads[0].color);
     prepareTipPayloads(bot, payloads, lockedAimDir, this.castWindup, this.particleSys);
     payloads.forEach((payload) => this.executeCastPayload(payload, bot));
   }

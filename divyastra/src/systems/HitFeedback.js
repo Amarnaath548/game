@@ -2,6 +2,7 @@ export class HitFeedback {
   constructor(deps = {}) {
     this.sceneManager = deps.sceneManager;
     this.player = deps.player;
+    this.particleSys = deps.particleSys || null;
     this.hitStopTimer = 0;
     this.lastHitStopTime = -999;
     this.onPlayerHit = null;
@@ -20,7 +21,7 @@ export class HitFeedback {
     const now = performance.now();
     if (now - this.lastHitStopTime < 150) return;
     this.lastHitStopTime = now;
-    this.hitStopTimer = isKill ? 0.060 : 0.050; // 60ms on kill, 50ms on 25+ hit
+    this.hitStopTimer = isKill ? 0.060 : 0.030; // 60ms on kill, 30ms (2-frame) on hit
   }
 
   isHitStopped() {
@@ -60,12 +61,15 @@ export class HitFeedback {
       target.triggerHitAnim?.(dirX ?? 0, dirZ ?? 0);
     }
 
-    // 2. Hit-Stop: on any hit the player lands that does 25+ damage (or any kill)
-    if (isOwnerPlayer && !isTargetPlayer) {
+    // 2. Hit-Stop (30ms) + short bright flash when player lands a hit on a bot
+    if (isOwnerPlayer && !isTargetPlayer && damage > 0) {
       if (target.isDead || target.hp <= 0) {
         this.triggerHitStop(true);
-      } else if (damage >= 25) {
+      } else {
         this.triggerHitStop(false);
+      }
+      if (isWithinRange && this.particleSys) {
+        this.particleSys.spawnFlash(target.x, 1.05, target.z, 0xffffff, 1.85, 0.09);
       }
     }
 

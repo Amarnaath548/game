@@ -6,6 +6,7 @@ import { ObjectPool } from './core/ObjectPool.js';
 import { SoundManager } from './core/SoundManager.js';
 import { MetaProgression } from './core/MetaProgression.js';
 import { ParticleSystem } from './systems/ParticleSystem.js';
+import { ImpactVfx } from './systems/ImpactVfx.js';
 import { FloatingBarSystem } from './ui/FloatingBarSystem.js';
 import { DamageNumbers } from './ui/DamageNumbers.js';
 import { KillFeed } from './ui/KillFeed.js';
@@ -45,7 +46,7 @@ const campaignManager = new CampaignManager();
 const endlessManager = new EndlessManager();
 const tutorialHints = new TutorialHints();
 input.onPointerLockChange = (locked) => tutorialHints.onPointerLockChange(locked, input.usingTouch);
-const particleSys = new ParticleSystem(sceneManager.scene, 400);
+const particleSys = new ParticleSystem(sceneManager.scene, 300);
 sceneManager.particleSys = particleSys;
 sceneManager.applyQuality(sceneManager.qualityTier, particleSys);
 const floatingBars = new FloatingBarSystem(sceneManager.camera);
@@ -58,6 +59,8 @@ const offscreenIndicators = new OffscreenIndicators();
 
 // Player Entity
 const player = new Player(sceneManager.scene, input);
+const impactVfx = new ImpactVfx(sceneManager.scene, particleSys, player);
+particleSys.impactVfx = impactVfx;
 floatingBars.setPlayer(player);
 player.onTapasReadyCallback = () => { sound.playTapasReady(); tutorialHints.onTapasReady(); };
 player.onDamage = () => sound.playPlayerDamage();
@@ -243,6 +246,7 @@ function animate() {
     combatResolver.update(dt, allActors, spawnManager.chests, spawnManager.crystals, spawnManager.bots);
     sound.flushSpatial?.(now);
     if (astraVisuals) astraVisuals.update(dt);
+    impactVfx.update(dt);
     spawnManager.updateProps(dt);
     matchManager.update(dt);
     if (devPanel) devPanel.updateCircles(allActors);
