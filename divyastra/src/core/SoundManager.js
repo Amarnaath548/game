@@ -4,6 +4,7 @@ import { assetLoader } from './AssetLoader.js';
 import { iconSpeaker } from '../ui/icons.js';
 import { attachSoundExtras } from './SoundExtras.js';
 import { SpatialAudio } from './SpatialAudio.js';
+import { MusicManager, MUSIC_BASE_SCALE } from './MusicManager.js';
 
 const MUTE_KEY = 'magica_sound_muted';
 const SFX_VOL_KEY = 'divyastra_sfx_vol';
@@ -18,7 +19,7 @@ export class SoundManager {
     this.activeVoices = 0;
     this.maxVoices = 6;
     this.heartbeatTimer = 0;
-    this.bgmSource = null;
+    this.music = new MusicManager(this);
 
     try {
       this.muted = localStorage.getItem(MUTE_KEY) === 'true';
@@ -62,7 +63,7 @@ export class SoundManager {
 
           this.masterGain.gain.setValueAtTime(this.muted ? 0 : 1.0, this.ctx.currentTime);
           this.sfxGain.gain.setValueAtTime(this.sfxVol, this.ctx.currentTime);
-          this.musicGain.gain.setValueAtTime(this.musicVol, this.ctx.currentTime);
+          this.musicGain.gain.setValueAtTime(this.musicVol * MUSIC_BASE_SCALE, this.ctx.currentTime);
 
           this.sfxGain.connect(this.masterGain);
           this.musicGain.connect(this.masterGain);
@@ -71,7 +72,8 @@ export class SoundManager {
           this.synth = new SoundSynth(this.ctx, this.sfxGain, () => this.getVoiceSlot());
           this.drone = new SoundDrone(this.ctx, this.musicGain);
 
-          assetLoader.setAudioContext(this.ctx);
+          assetLoader.setAudioContext(this.ctx).then(() => this.music.onAudioReady());
+          assetLoader.whenReady().then(() => this.music.onAudioReady());
         }
       }
       if (this.ctx && this.ctx.state === 'suspended') {
@@ -126,7 +128,7 @@ export class SoundManager {
     this.musicVol = Math.max(0, Math.min(1, val));
     try { localStorage.setItem(MUSIC_VOL_KEY, String(this.musicVol)); } catch {}
     if (this.ctx && this.musicGain) {
-      this.musicGain.gain.setValueAtTime(this.musicVol, this.ctx.currentTime);
+      this.musicGain.gain.setValueAtTime(this.musicVol * MUSIC_BASE_SCALE, this.ctx.currentTime);
     }
   }
 
@@ -155,22 +157,12 @@ export class SoundManager {
     });
   }
 
-  startMatchDrone() {
-    if (assetLoader.hasAudioBuffer('bgm')) {
-      this.stopMatchDrone();
-      this.bgmSource = this.playAudioBuffer('bgm', this.musicGain, true);
-      return;
-    }
-    this.drone?.start();
-  }
-
-  stopMatchDrone() {
-    if (this.bgmSource) {
-      try { this.bgmSource.stop(); } catch {}
-      this.bgmSource = null;
-    }
-    this.drone?.stop();
-  }
+  playLobbyMusic() { this.music.playLobby(); }
+  playMatchMusic() { this.music.playMatch(); }
+  playFinalMusic() { this.music.playFinal(); }
+  duckMusic(level = 0.4, durationSec = 1.5) { this.music.duck(level, durationSec); }
+  startMatchDrone() { this.playMatchMusic(); }
+  stopMatchDrone() { this.playLobbyMusic(); }
 
   _resolveElement(spellOrId) {
     if (!spellOrId) return 'E';
@@ -223,6 +215,7 @@ export class SoundManager {
     this.synth.playPickupChime();
   }
   playLevelUp() {
+    this.duckMusic(0.4, 1.5);
     if (this.muted || this.playAudioBuffer('level_up') || !this.synth) return;
     this.synth.playLevelUpArpeggio();
   }

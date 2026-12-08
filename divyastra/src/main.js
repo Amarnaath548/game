@@ -128,10 +128,10 @@ const ui = new UIManager(meta, {
     else { player.hero = hero; if (player.bodyMat) player.bodyMat.color.setHex(hero.bodyColor); if (player.accentMat) player.accentMat.color.setHex(hero.accentColor); }
   },
   onPerkSelected: (perk) => { player.applyPerk(perk); sound.playPickCard?.(); sound.playLevelUp(); },
-  onStartMatch: () => { sceneManager.onMatchStart(); sound.startMatchDrone(); matchManager.startMatch(); tutorialHints.onMatchStart(); lastTime = performance.now(); },
+  onStartMatch: () => { sceneManager.onMatchStart(); sound.playMatchMusic?.(); matchManager.startMatch(); tutorialHints.onMatchStart(); lastTime = performance.now(); },
   onLockMouse: lockMouseIfThirdPerson,
   onKeyPick: () => { if (!input.isOverlayVisible()) tutorialHints.showClickToLookHint(input.usingTouch, input.chase, 3000); },
-  onReturnToLobby: () => { input.releaseMouse(); sound.stopMatchDrone(); sound.clearSpatial?.(); matchManager.resetToLobby(); tutorialHints.onMatchEnd(); },
+  onReturnToLobby: () => { input.releaseMouse(); sound.playLobbyMusic?.(); sound.clearSpatial?.(); matchManager.resetToLobby(); tutorialHints.onMatchEnd(); },
   onElementPicked: () => { tutorialHints.onElementPicked(); }
 });
 matchManager.ui = ui; combatResolver.ui = ui;
@@ -143,7 +143,7 @@ ui.showLevelUp = (p, lvl) => { input.releaseMouse(); origShowLevelUp(p, lvl); tu
 const origShowPerkCards = ui.showPerkCards.bind(ui);
 ui.showPerkCards = (...args) => { input.releaseMouse(); origShowPerkCards(...args); };
 const origShowEndGame = ui.showEndGame.bind(ui);
-ui.showEndGame = (...args) => { input.releaseMouse(); sound.stopMatchDrone(); tutorialHints.onMatchEnd(); origShowEndGame(...args); };
+ui.showEndGame = (...args) => { input.releaseMouse(); tutorialHints.onMatchEnd(); origShowEndGame(...args); };
 const settingsView = new SettingsView(sceneManager, sound, lockMouseIfThirdPerson);
 document.addEventListener('click', (e) => {
   if (e.target.closest('.gm-btn, #lobby-screen button')) sound.playUiClick?.();

@@ -93,8 +93,10 @@ export const ASSET_PATHS = {
     storm_tick: 'public/audio/storm_tick.mp3'
   },
 
-  // Looping background music (.ogg in public/audio/)
-  bgm: 'public/audio/bgm.ogg'
+  // Looping background music (.mp3 in public/audio/)
+  bgm_lobby: 'public/audio/bgm_lobby.mp3',
+  bgm_match: 'public/audio/bgm_match.mp3',
+  bgm_final: 'public/audio/bgm_final.mp3'
 };
 
 // Per-hero Y-axis facing offset in radians (models face +Z by default)

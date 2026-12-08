@@ -20,6 +20,7 @@ export function attachSoundExtras(SoundManagerClass) {
   const proto = SoundManagerClass.prototype;
   for (const [method, key] of Object.entries(EXTRA_SFX)) {
     proto[method] = function () {
+      if (key === 'victory' || key === 'defeat') this.duckMusic?.(0.4, 1.5);
       if (!this.muted) this.playAudioBuffer(key);
     };
   }

@@ -141,6 +141,7 @@ export class MatchManager {
 
   async startMatch(forcedBiome = null, botCount = null, mode = 'campaign', bannerInfo = null) {
     this.isStarting = true;
+    this.sound?.playMatchMusic?.();
     this._setCanvasHidden(true);
     if (this.ui?.hud) this.ui.hud.style.display = 'none';
     this.mode = mode;

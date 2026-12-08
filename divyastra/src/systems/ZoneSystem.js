@@ -80,6 +80,9 @@ export class ZoneSystem {
         this.currentPhaseIndex++;
         this.phaseTime = 0;
         window.__sound?.playZoneWarning?.();
+        if (this.currentPhaseIndex === STORM_PHASES.length - 1) {
+          window.__sound?.playFinalMusic?.();
+        }
       } else {
         this.isMatchOver = true;
       }
