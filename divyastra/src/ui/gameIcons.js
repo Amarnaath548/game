@@ -1,3 +1,5 @@
+import { iconCrown, iconSkull, iconLock, iconStar, iconCheck, iconSparkle, iconSwords } from './icons.js';
+
 // Painted game-style icons (filled gradients, dark outline, highlight). 64x64 viewBox.
 let uid = 0;
 const INK = '#1a1226';
@@ -96,9 +98,48 @@ const PNG = {
   prithvi: 'prithvi'
 };
 
-export const paintIcon = (name, size = 40) => {
+const PNG2 = {
+  clan: 'icon_clan',
+  arsenal: 'icon_arsenal',
+  battlepass: 'icon_battlepass',
+  heroes: 'icon_heroes',
+  upgrades: 'icon_upgrades',
+  crown: 'icon_crown',
+  skull: 'icon_skull',
+  lock: 'icon_lock',
+  starGold: 'star_gold',
+  starEmpty: 'star_empty',
+  badgeNew: 'badge_new',
+  badgeCheck: 'badge_check'
+};
+
+const PNG2_FALLBACK = {
+  clan: (s) => iconSwords(s),
+  arsenal: (s) => iconSwords(s),
+  battlepass: (s) => iconSparkle(s),
+  heroes: (s) => `<img class="dv-icon dv-icon-paint" src="./lobby/icon_heroes.png" width="${s}" height="${s}" alt="" draggable="false">`,
+  upgrades: (s) => `<img class="dv-icon dv-icon-paint" src="./lobby/icon_upgrades.png" width="${s}" height="${s}" alt="" draggable="false">`,
+  crown: (s) => iconCrown(s),
+  skull: (s) => iconSkull(s),
+  lock: (s) => iconLock(s),
+  starGold: (s) => iconStar(s, true),
+  starEmpty: (s) => iconStar(s, false),
+  badgeNew: (s) => `<img class="dv-icon dv-icon-paint" src="/ui/lobby/gem_red.png" width="${s}" height="${s}" alt="" draggable="false">`,
+  badgeCheck: (s) => iconCheck(s)
+};
+
+export const paintIcon = (name, size = 40, cls = '') => {
+  const imgCls = cls ? `dv-icon dv-icon-paint ${cls}` : 'dv-icon dv-icon-paint';
+  if (PNG2[name]) {
+    const fb = PNG2_FALLBACK[name]?.(size) || '';
+    const src = `/ui/icons2/${PNG2[name]}.png`;
+    if (!fb) {
+      return `<img class="${imgCls}" src="${src}" width="${size}" height="${size}" alt="" draggable="false" onerror="this.style.display='none'">`;
+    }
+    return `<span style="display:contents"><img class="${imgCls}" src="${src}" width="${size}" height="${size}" alt="" draggable="false" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';"><span style="display:none;align-items:center;justify-content:center;">${fb}</span></span>`;
+  }
   if (PNG[name]) {
-    return `<img class="dv-icon dv-icon-paint" src="/ui/icons/${PNG[name]}.png" width="${size}" height="${size}" alt="" draggable="false">`;
+    return `<img class="${imgCls}" src="/ui/icons/${PNG[name]}.png" width="${size}" height="${size}" alt="" draggable="false">`;
   }
   const fn = ICONS[name];
   if (!fn) return '';

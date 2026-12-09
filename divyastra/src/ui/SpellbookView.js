@@ -1,5 +1,5 @@
 import { ELEMENT_NAMES, ELEMENT_COLORS } from '../config/spellRegistry.js';
-import { renderStars, iconLock } from './icons.js';
+import { renderStars } from './icons.js';
 import { paintIcon, ELEMENT_PAINT } from './gameIcons.js';
 
 export class SpellbookView {
@@ -45,7 +45,7 @@ export class SpellbookView {
         const subs = elems.slice(1).map((e, i) => `<span class="sb-sub sb-sub-${i}">${paintIcon(ELEMENT_PAINT[e] || 'flame', 100)}</span>`).join('');
         const medallionIcon = isReached
           ? `<span class="sb-ico">${main}${subs}</span>`
-          : iconLock(30);
+          : paintIcon('lock', 30);
         const medallionHtml = `<div class="gm-medallion sb-medal sb-tier-${tierNum}">${medallionIcon}</div>`;
 
         const chipsHtml = elems.map((e) => {
@@ -54,7 +54,13 @@ export class SpellbookView {
         }).join('');
 
         if (!isReached) {
+          const isNewEntry = Boolean(entry.isNew || entry.kills === 0);
+          if (isNewEntry) card.style.position = 'relative';
+          const newBadge = isNewEntry
+            ? `<span style="position:absolute;top:6px;right:6px;z-index:3;pointer-events:none;">${paintIcon('badgeNew', 16)}</span>`
+            : '';
           card.innerHTML = `
+            ${newBadge}
             <div class="sb-row">${medallionHtml}
               <div class="sb-text">
                 <div class="sb-name sb-name-locked">???</div>
@@ -66,7 +72,13 @@ export class SpellbookView {
           const starCount = entry.stars || 0;
           const nextMs = this.spellbook.getNextMilestone(entry.kills);
           const progressText = nextMs ? `${entry.kills} / ${nextMs} kills` : `${entry.kills} kills (MAX)`;
+          const isNewEntry = Boolean(entry.isNew || entry.kills === 0);
+          if (isNewEntry) card.style.position = 'relative';
+          const newBadge = isNewEntry
+            ? `<span style="position:absolute;top:6px;right:6px;z-index:3;pointer-events:none;">${paintIcon('badgeNew', 16)}</span>`
+            : '';
           card.innerHTML = `
+            ${newBadge}
             <div class="sb-row">${medallionHtml}
               <div class="sb-text">
                 <div class="sb-name">${spell.name}</div>

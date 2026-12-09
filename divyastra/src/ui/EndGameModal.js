@@ -1,4 +1,5 @@
-import { iconSparkle, iconBook, iconStar, iconUnlock, iconSwords, iconCrown } from './icons.js';
+import { iconSparkle, iconBook, iconUnlock } from './icons.js';
+import { paintIcon } from './gameIcons.js';
 import { formatEndlessTime } from '../config/endless.js';
 import { loadAndTrimHero, getHeroSrc } from './HeroImageTrim.js';
 
@@ -72,7 +73,7 @@ export function showEndGameModal(ctx) {
       const earned = campRes.starsEarned || 0;
       starsBox.style.display = 'flex';
       starsBox.innerHTML = [1, 2, 3].map((i) =>
-        `<span class="end-star${i <= earned ? ' earned' : ''}">${iconStar(26, i <= earned)}</span>`
+        `<span class="end-star${i <= earned ? ' earned' : ''}">${paintIcon(i <= earned ? 'starGold' : 'starEmpty', 26)}</span>`
       ).join('');
     } else {
       starsBox.style.display = 'none';
@@ -85,19 +86,19 @@ export function showEndGameModal(ctx) {
   const newSpellHtml = spellbookSummary?.newSpells?.length
     ? `<div class="quest-done-pill">${iconBook(12)} New astra unlocked! (${spellbookSummary.newSpells.join(', ')})</div>` : '';
   const starHtml = spellbookSummary?.starsEarned
-    ? `<div class="quest-done-pill pill-saffron">${iconStar(12)} Siddhi earned! (+${spellbookSummary.starsEarned})</div>` : '';
+    ? `<div class="quest-done-pill pill-saffron">${paintIcon('starGold', 12)} Siddhi earned! (+${spellbookSummary.starsEarned})</div>` : '';
   const unlockedHtml = campRes?.unlockedNext
     ? `<div class="quest-done-pill pill-olive">${iconUnlock(12)} Next level unlocked!</div>` : '';
   const devHtml = devCheated
     ? `<div class="quest-done-pill pill-sindoor">DEV MATCH - no rewards</div>` : '';
   const endlessPill = isEndless && endlessRes.isNewBest
-    ? `<div class="quest-done-pill pill-gold">${iconCrown(12)} Personal Best!</div>` : '';
+    ? `<div class="quest-done-pill pill-gold">${paintIcon('crown', 12)} Personal Best!</div>` : '';
 
   if (statsEl) {
     if (isEndless) {
-      statsEl.innerHTML = `${devHtml}${endlessPill}<div class="stat-pill">Score: <b>${endlessRes.score.toLocaleString()}</b></div><div class="stat-pill">Time: <b>${formatEndlessTime(endlessRes.survivalTime)}</b></div><div class="stat-pill">${iconSwords(13)} <b>${kills}</b></div><div class="stat-pill">Tier: <b>${endlessRes.tier}</b></div>${newSpellHtml}${starHtml}`;
+      statsEl.innerHTML = `${devHtml}${endlessPill}<div class="stat-pill">Score: <b>${endlessRes.score.toLocaleString()}</b></div><div class="stat-pill">Time: <b>${formatEndlessTime(endlessRes.survivalTime)}</b></div><div class="stat-pill">${paintIcon('skull', 13)} <b>${kills}</b></div><div class="stat-pill">Tier: <b>${endlessRes.tier}</b></div>${newSpellHtml}${starHtml}`;
     } else {
-      statsEl.innerHTML = `${devHtml}<div class="stat-pill">${iconCrown(13)} <b>#${place}</b></div><div class="stat-pill">${iconSwords(13)} <b>${kills}</b></div>${unlockedHtml}${questHtml}${newSpellHtml}${starHtml}`;
+      statsEl.innerHTML = `${devHtml}<div class="stat-pill">${paintIcon('crown', 13)} <b>#${place}</b></div><div class="stat-pill">${paintIcon('skull', 13)} <b>${kills}</b></div>${unlockedHtml}${questHtml}${newSpellHtml}${starHtml}`;
     }
   }
 

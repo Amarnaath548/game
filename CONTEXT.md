@@ -95,6 +95,7 @@
 - **Painted UI Kit & Icons**: Nine-slice `.gm-*` UI kit (`gameui-layout.css`) and painted PNG icons (`public/ui/icons/*.png`, `gameIcons.js`) across upgrades, Granth, and HUD.
 - **Granth Card Redesign**: Restructured `.sb-*` spell cards with painted element icons, clean text wrapping, and no overlap.
 - **Upgrades, Level-Select & End-Game Modal Polish**: Enlarged medallions, aligned ribbons/buy buttons, level-select card layout (`gameui-layout.css`), and fixed end-game modal ribbon overlap (`endModal.css`).
+- **Painted UI Icons2**: Mapped `/ui/icons2/*.png` in `gameIcons.js` with SVG/PNG fallbacks across lobby tabs/plaques, stars, locks, end-game stats, new/ready markers, and selected/equipped/claimed checks.
 
 ## Gotchas
 - Vite CSS `url()` resolves relative to the CSS file, whereas `public/` assets must use absolute `/ui/...` paths.

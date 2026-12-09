@@ -1,5 +1,6 @@
 import { STAVES } from '../core/MetaProgression.js';
 import { STAFF_COST } from '../config/economy.js';
+import { paintIcon } from './gameIcons.js';
 
 const STAFF_ICON_ID_MAP = {
   PYRO_STAFF: 'agni',
@@ -67,7 +68,14 @@ export class StavesView {
         btnHtml = `<button class="staff-action-btn gm-btn gm-btn--stone btn-unlock btn-unaffordable" disabled>UNLOCK <img src="./lobby/icon_gold.png" class="btn-coin" alt="Gold" /> <span class="price-unaffordable">${cost}</span></button>`;
       }
 
+      const cornerBadge = isSelected
+        ? `<span style="position:absolute;top:6px;right:6px;z-index:3;pointer-events:none;">${paintIcon('badgeCheck', 18)}</span>`
+        : !isUnlocked
+          ? `<span style="position:absolute;top:6px;right:6px;z-index:3;pointer-events:none;">${paintIcon('lock', 18)}</span>`
+          : '';
+
       card.innerHTML = `
+        ${cornerBadge}
         <div class="staff-icon-wrap">
           <div class="staff-icon-glow" style="background: radial-gradient(circle, ${accentHex}80 0%, ${accentHex}00 70%);"></div>
           <div class="gm-medallion staff-medallion">

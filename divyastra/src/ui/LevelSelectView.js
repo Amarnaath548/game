@@ -1,7 +1,8 @@
 import { LEVELS } from '../config/levels.js';
 import { DIFFICULTIES } from '../config/difficulty.js';
 import { BIOMES } from '../config/constants.js';
-import { iconLock, iconMap, iconSwords, iconChevronLeft, iconChevronRight, iconStar } from './icons.js';
+import { iconMap, iconSwords, iconChevronLeft, iconChevronRight } from './icons.js';
+import { paintIcon } from './gameIcons.js';
 
 const BIOME_THUMB = {
   GRASS: './lobby/map_grass.png',
@@ -132,7 +133,7 @@ export class LevelSelectView {
       }
 
       const starsHtml = [1, 2, 3].map((i) =>
-        `<span class="level-star${i <= stars ? ' earned' : ''}">${iconStar(16, i <= stars)}</span>`
+        `<span class="level-star${i <= stars ? ' earned' : ''}">${paintIcon(i <= stars ? 'starGold' : 'starEmpty', 16)}</span>`
       ).join('');
 
       card.innerHTML = `
@@ -140,7 +141,7 @@ export class LevelSelectView {
           <div class="level-card-banner">
             <img src="${thumbSrc}" alt="${mapName}" />
             <div class="gm-ribbon gm-ribbon--sm level-num-ribbon">LVL ${level.id}</div>
-            ${!unlocked ? `<div class="level-lock-badge"><div class="gm-medallion level-lock-medallion">${iconLock(28)}</div></div>` : ''}
+            ${!unlocked ? `<div class="level-lock-badge"><div class="gm-medallion level-lock-medallion">${paintIcon('lock', 28)}</div></div>` : ''}
           </div>
           <div class="level-card-body">
             <div style="font-family:'Yatra One',cursive,sans-serif; font-size:16px; color:#EFE6D2; margin:0 0 4px;">${level.name}</div>

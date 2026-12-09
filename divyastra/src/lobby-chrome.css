@@ -103,7 +103,7 @@
 .lobby-action-btn .badge-red-dot {
   position: absolute; top: 0; right: 2px; width: 16px; height: 16px;
   border: none; border-radius: 0; padding: 0; font-size: 0; color: transparent; pointer-events: none;
-  background: url('/ui/lobby/gem_red.png') center / contain no-repeat;
+  background: none center / contain no-repeat;
 }
 .quests-btn .badge-red-excl { display: none; }
 .quests-btn .badge-red-excl.visible { display: block; }
@@ -148,7 +148,10 @@
   background: url('/ui/lobby/gem_red.png') center / contain no-repeat;
 }
 .plaque-dot.dot-green { filter: hue-rotate(115deg) saturate(1.15); }
-.plaque-dot.dot-red { filter: none; }
+#heroes-plaque-dot {
+  width: 16px; height: 16px;
+  background: none center / contain no-repeat;
+}
 
 /* 8. BOTTOM TABS */
 .lobby-bottom-tabs {

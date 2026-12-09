@@ -1,4 +1,5 @@
 import { iconGold, iconSwords } from './icons.js';
+import { paintIcon } from './gameIcons.js';
 
 export class QuestView {
   constructor(container, tabBadgeEl, questManager, metaProgression, onClaim) {
@@ -31,7 +32,15 @@ export class QuestView {
           ? `<button class="quest-btn gm-btn gm-btn--green quest-btn-claim gm-pulse">CLAIM</button>`
           : '';
 
+      if (q.claimed || isComplete) card.style.position = 'relative';
+      const cornerBadge = q.claimed
+        ? `<span style="position:absolute;top:6px;right:6px;z-index:3;pointer-events:none;">${paintIcon('badgeCheck', 18)}</span>`
+        : isComplete
+          ? `<span style="position:absolute;top:6px;right:6px;z-index:3;pointer-events:none;">${paintIcon('badgeNew', 16)}</span>`
+          : '';
+
       card.innerHTML = `
+        ${cornerBadge}
         <div class="gm-medallion quest-medallion">${iconSwords(36)}</div>
         <div class="quest-info">
           <div class="quest-title">${q.text}</div>

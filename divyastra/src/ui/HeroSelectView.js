@@ -1,6 +1,7 @@
 import { HEROES, VALID_HERO_IDS, DEFAULT_UNLOCKED_HEROES } from '../config/constants.js';
 import { HERO_UNLOCK_COST } from '../config/economy.js';
-import { iconGold, iconLock } from './icons.js';
+import { iconGold } from './icons.js';
+import { paintIcon } from './gameIcons.js';
 import { loadAndTrimHero, getHeroSrc } from './HeroImageTrim.js';
 import { HERO_PORTRAITS, renderHeroDetail } from './HeroDetailView.js';
 
@@ -63,6 +64,8 @@ export class HeroSelectView {
         ? getHeroSrc(hero.id, styleInfo.file)
         : `./lobby/${styleInfo.file}`;
       const prog = this.meta.getHeroProgress(hero.id);
+      const lvlCheck = isUnlocked ? this.meta.canLevelUpHero?.(hero.id) : null;
+      const canLvlUp = Boolean(lvlCheck?.ready && lvlCheck?.afford);
       const unlockCost = HERO_UNLOCK_COST[hero.id] ?? 0;
 
       const btn = document.createElement('button');
@@ -70,12 +73,19 @@ export class HeroSelectView {
       btn.className = `hero-med-btn ${isFocused ? 'focused' : ''} ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked' : ''}`;
       btn.style.setProperty('--hero-color', styleInfo.hex);
       btn.style.setProperty('--hero-rgb', styleInfo.rgb);
+      const topRightBadge = !isUnlocked
+        ? `<span class="hero-med-lock">${paintIcon('lock', 10)}<span>${unlockCost}</span>${iconGold(10)}</span>`
+        : canLvlUp
+          ? `<span style="position:absolute;top:-2px;right:-2px;z-index:5;pointer-events:none;">${paintIcon('badgeNew', 16)}</span>`
+          : isEquipped
+            ? `<span style="position:absolute;top:-2px;right:-2px;z-index:5;pointer-events:none;">${paintIcon('badgeCheck', 18)}</span>`
+            : '';
       btn.innerHTML = `
         <div class="hero-med-circle gm-medallion">
           <img class="hero-med-img" src="${imgSrc}" alt="${hero.name}" draggable="false" />
         </div>
         <span class="hero-med-lvl gm-ribbon gm-ribbon--sm">${prog.isMax ? 'MAX' : `Lv ${prog.level}`}</span>
-        ${!isUnlocked ? `<span class="hero-med-lock">${iconLock(10)}<span>${unlockCost}</span>${iconGold(10)}</span>` : ''}
+        ${topRightBadge}
       `;
 
       if (styleInfo.trim) {

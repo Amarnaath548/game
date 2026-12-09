@@ -64,12 +64,12 @@
         <button id="btn-open-quests" class="lobby-action-btn quests-btn" data-panel="quests">
           <span class="medal-frame"><img src="/ui/lobby/icon_quests.png" class="btn-icon" alt="Quests" /></span>
           <span class="action-ribbon">QUESTS</span>
-          <span id="quests-badge" class="badge-red-excl" aria-hidden="true"></span>
+          <span id="quests-badge" class="badge-red-excl" aria-hidden="true"><img src="/ui/icons2/badge_new.png" width="16" height="16" alt="" draggable="false" style="width:16px;height:16px;display:block;object-fit:contain;" onerror="this.style.display='none';this.parentElement.style.backgroundImage='url(/ui/lobby/gem_red.png)';" /></span>
         </button>
         <button id="btn-open-granth" class="lobby-action-btn granth-btn" data-panel="spellbook">
           <span class="medal-frame"><img src="/ui/lobby/icon_granth.png" class="btn-icon" alt="Granth" /></span>
           <span class="action-ribbon">GRANTH</span>
-          <span id="granth-badge" class="badge-red-dot" style="display:none;" aria-hidden="true"></span>
+          <span id="granth-badge" class="badge-red-dot" style="display:none;" aria-hidden="true"><img src="/ui/icons2/badge_new.png" width="16" height="16" alt="" draggable="false" style="width:16px;height:16px;display:block;object-fit:contain;" onerror="this.style.display='none';this.parentElement.style.backgroundImage='url(/ui/lobby/gem_red.png)';" /></span>
         </button>
         <div class="settings-wrap">
           <button id="settings-gear-btn" class="settings-gear-btn" aria-label="Settings">
@@ -93,8 +93,8 @@
 
       <aside class="lobby-left-col">
         <button class="lobby-plaque-btn plaque-heroes" data-panel="heroes">
-          <span id="heroes-plaque-dot" class="plaque-dot dot-red" style="display:none;"></span>
-          <div class="plaque-art"><img src="./lobby/icon_heroes.png" alt="Heroes" /></div>
+          <span id="heroes-plaque-dot" class="plaque-dot dot-red" style="display:none;"><img src="/ui/icons2/badge_new.png" width="16" height="16" alt="" draggable="false" style="width:16px;height:16px;display:block;object-fit:contain;" onerror="this.style.display='none';this.parentElement.style.backgroundImage='url(/ui/lobby/gem_red.png)';" /></span>
+          <div class="plaque-art"><img src="/ui/icons2/icon_heroes.png" alt="Heroes" onerror="this.onerror=null;this.src='./lobby/icon_heroes.png';" /></div>
           <div class="plaque-label">HEROES</div>
         </button>
         <button class="lobby-plaque-btn plaque-staves" data-panel="staves">
@@ -104,7 +104,7 @@
         </button>
         <button class="lobby-plaque-btn plaque-upgrades" data-panel="upgrades">
           <span class="plaque-dot dot-red"></span>
-          <div class="plaque-art"><img src="./lobby/icon_upgrades.png" alt="Upgrades" /></div>
+          <div class="plaque-art"><img src="/ui/icons2/icon_upgrades.png" alt="Upgrades" onerror="this.onerror=null;this.src='./lobby/icon_upgrades.png';" /></div>
           <div class="plaque-label">UPGRADES</div>
         </button>
       </aside>
@@ -129,7 +129,7 @@
         </div>
         <button id="hero-cycle-prev" class="hero-chevron-btn hero-btn-prev" aria-label="Previous Hero"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5 L8 12 L15 19" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button id="hero-cycle-next" class="hero-chevron-btn hero-btn-next" aria-label="Next Hero"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5 L16 12 L9 19" fill="none" stroke="#ffd166" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button id="lobby-hero-lock" class="hero-lock-badge" style="display:none;"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>UNLOCK (150 <img src="./lobby/icon_gold.png" alt="Gold" style="width:14px;height:14px;vertical-align:middle;" />)</button>
+        <button id="lobby-hero-lock" class="hero-lock-badge" style="display:none;"><img src="/ui/icons2/icon_lock.png" width="14" height="14" alt="" style="vertical-align:middle;margin-right:2px;object-fit:contain;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';" /><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="display:none;vertical-align:middle;margin-right:2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>UNLOCK (150 <img src="./lobby/icon_gold.png" alt="Gold" style="width:14px;height:14px;vertical-align:middle;" />)</button>
       </section>
 
       <aside class="lobby-play-panel">
@@ -152,14 +152,17 @@
           <span class="tab-soon-ribbon">SOON</span>
         </button>
         <button class="bottom-tab-btn is-soon" data-tab="clan" disabled aria-disabled="true">
+          <img src="/ui/icons2/icon_clan.png" class="bottom-tab-icon" alt="" onerror="this.style.display='none'" />
           <span>CLAN</span>
           <span class="tab-soon-ribbon">SOON</span>
         </button>
         <button class="bottom-tab-btn is-soon" data-tab="arsenal" disabled aria-disabled="true">
+          <img src="/ui/icons2/icon_arsenal.png" class="bottom-tab-icon" alt="" onerror="this.style.display='none'" />
           <span>ARSENAL</span>
           <span class="tab-soon-ribbon">SOON</span>
         </button>
         <button class="bottom-tab-btn is-soon" data-tab="battlepass" disabled aria-disabled="true">
+          <img src="/ui/icons2/icon_battlepass.png" class="bottom-tab-icon" alt="" onerror="this.style.display='none'" />
           <span>BATTLE PASS</span>
           <span class="tab-soon-ribbon">SOON</span>
         </button>

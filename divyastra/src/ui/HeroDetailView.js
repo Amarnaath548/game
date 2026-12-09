@@ -1,7 +1,8 @@
 import { getHeroStats } from '../config/constants.js';
 import { HERO_MAX_LEVEL, HERO_UNLOCK_COST, HERO_BAR_MAX } from '../config/economy.js';
 import { getHeroLevelBonuses } from '../core/HeroLevels.js';
-import { iconGold, iconLock, iconCheck } from './icons.js';
+import { iconGold } from './icons.js';
+import { paintIcon } from './gameIcons.js';
 
 export const HERO_PORTRAITS = {
   tapasvi: { file: 'hero_tapasvi.webp', hex: '#E3B04B', rgb: '227, 176, 75' },
@@ -80,10 +81,10 @@ export function renderHeroDetail(container, { hero, isSelected, isUnlocked, meta
   const canAffordUnlock = (meta.data.gold || 0) >= unlockCost;
   const unlockBtnClass = canAffordUnlock ? 'gm-btn--green' : 'gm-btn--stone unaffordable';
   const bottomBtnHtml = isSelected
-    ? `<button type="button" class="gm-btn gm-btn--gold hd-action-btn" disabled>${iconCheck(14)}<span>SELECTED</span></button>`
+    ? `<button type="button" class="gm-btn gm-btn--gold hd-action-btn" disabled>${paintIcon('badgeCheck', 18)}<span>SELECTED</span></button>`
     : isUnlocked
       ? `<button type="button" class="gm-btn gm-btn--green hd-action-btn" data-action="select">SELECT</button>`
-      : `<button type="button" class="gm-btn ${unlockBtnClass} hd-action-btn" data-action="unlock" ${canAffordUnlock ? '' : 'disabled'}>${iconLock(13)}<span>UNLOCK ${unlockCost}</span>${iconGold(13)}</button>`;
+      : `<button type="button" class="gm-btn ${unlockBtnClass} hd-action-btn" data-action="unlock" ${canAffordUnlock ? '' : 'disabled'}>${paintIcon('lock', 13)}<span>UNLOCK ${unlockCost}</span>${iconGold(13)}</button>`;
 
   container.innerHTML = `
     <div class="hd-header">
