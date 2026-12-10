@@ -21,6 +21,8 @@
 - `divyastra/src/maps/kit/treeOcclusion.js`: Instanced tree canopy scaling near player-to-camera ray and fading near the camera in third-person.
 - `divyastra/src/maps/kit/vegWind.js`: `onBeforeCompile` vertex-shader wind sway (1.5 Hz, 0.08 amp) for MEDIUM/HIGH canopies and ground cover.
 - `divyastra/src/maps/kit/vegVariety.js`: Instanced peepal/neem, flowering gulmohar (with blossom blobs), banana clumps, and water-side bamboo clusters.
+- `divyastra/src/maps/kit/stoneMaterial.js`: Warm sandstone material (`#C9A877`) with weathered/moss vertex colors, shared 128px tiling noise texture, brass/gold (`#D9A441`), carved bands, and swaying banner materials.
+- `divyastra/src/maps/kit/templeParts.js`: Merged `BufferGeometry` builders for carved lotus-capital pillars, torana gateways, shikhara shrines, stepped platforms, deepastambha lamp pillars, and ~200-tri Nandi statues.
 - `divyastra/src/systems/ArenaInteractables.js`: Interactive arena objects (Prana Vayu wind pads, Surya Mirror pillars, Agni Kund braziers) with cooldowns and reflection.
 - `divyastra/src/core/InputManager.js`: WASD/mouse/pointer-lock input, camera-relative move/aim, aim assist, and look/touch delegation.
 - `divyastra/src/core/TouchControls.js`: Dual-zone touch joystick, cast/look split-zone, and dash button bindings split out from `InputManager.js`.

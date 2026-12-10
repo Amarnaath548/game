@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 import { part, merge, lambert, decalMat } from './geo.js';
 import { PALETTE } from '../../config/palette.js';
+import {
+  finalizeStoneGeo,
+  createStoneMaterial,
+  createCarvedBandMaterial,
+  createGoldMaterial,
+  createBannerMaterial
+} from './stoneMaterial.js';
+import { buildCarvedPillarGeo, buildToranaGatewayGeo } from './templeParts.js';
 
 export function buildPlaza(map) {
   const T = map.theme, P = T.plaza, L = map.layout.landmarks;
@@ -21,8 +29,7 @@ export function buildPlaza(map) {
     const a = (i / 16) * Math.PI * 2;
     seamGeos.push(part(seamPlane, [Math.cos(a) * 9.6, 0, Math.sin(a) * 9.6], [0, -a + Math.PI / 2, 0]));
   }
-  const mergedSeams = merge(seamGeos);
-  const seamMesh = map.flat(mergedSeams, seamMat, 0.032, 11);
+  const seamMesh = map.flat(merge(seamGeos), seamMat, 0.032, 11);
   seamMesh.matrixAutoUpdate = false;
   seamMesh.updateMatrix();
 
@@ -51,97 +58,108 @@ export function buildPlaza(map) {
   glow.matrixAutoUpdate = false; glow.updateMatrix(); map.root.add(glow);
 }
 
+function addStaticMesh(root, geo, mat, castShadow = true) {
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = castShadow;
+  m.receiveShadow = true;
+  m.matrixAutoUpdate = false;
+  m.updateMatrix();
+  root.add(m);
+}
+
+function addBanners(map, items, colorHex) {
+  if (!items.length || map.qualityTier === 'LOW') return;
+  const geo = new THREE.PlaneGeometry(0.55, 1.35).translate(0, 0.675, 0);
+  const mat = createBannerMaterial(colorHex, map);
+  const mesh = new THREE.InstancedMesh(geo, mat, items.length);
+  mesh.matrixAutoUpdate = false;
+  items.forEach(([x, y, z, ry], i) => {
+    map.dummy.position.set(x, y, z);
+    map.dummy.rotation.set(0, ry, Math.PI);
+    map.dummy.scale.set(1, 1, 1);
+    map.dummy.updateMatrix();
+    mesh.setMatrixAt(i, map.dummy.matrix);
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.updateMatrix();
+  map.root.add(mesh);
+}
+
 export function buildMonuments(map) {
   const T = map.theme, L = map.layout.landmarks;
-  const hi = lambert(T.stone.hi), sh = lambert(T.stone.sh);
+  const lowDetail = map.qualityTier === 'LOW';
+  const stoneMat = createStoneMaterial(map.qualityTier);
+  const goldMat = createGoldMaterial(map.qualityTier);
+  const bandMat = lowDetail ? null : createCarvedBandMaterial(map.qualityTier);
   const snow = T.snowCap ? lambert(T.snowCap) : null;
-  const geosHi = [], geosSh = [], geosSnow = [];
-  const shadows = [];
 
+  const geosStone = [], geosGold = [], geosBand = [], geosSnow = [];
+  const shadows = [], saffronBanners = [], redBanners = [];
+
+  // 4 carved corner pillars around the central plaza
   const angles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
   const heights = [2.4, 3.4, 2.7, 3.1];
   angles.forEach((a, i) => {
     const px = Math.cos(a) * 13.5, pz = Math.sin(a) * 13.5, h = heights[i];
-    geosSh.push(part(new THREE.BoxGeometry(1.6, 0.4, 1.6), [px, 0.2, pz]));
-    geosHi.push(part(new THREE.CylinderGeometry(0.52, 0.65, h, 8), [px, 0.4 + h * 0.5, pz]));
-    geosSh.push(part(new THREE.BoxGeometry(1.0, 0.18, 1.0), [px, 0.4 + h + 0.09, pz]));
-    geosSh.push(part(new THREE.BoxGeometry(1.4, 0.32, 1.4), [px, 0.4 + h + 0.34, pz]));
-    geosHi.push(part(new THREE.DodecahedronGeometry(0.55, 0), [px, 0.4 + h + 0.65, pz], [0.2, a, 0.25]));
+    geosStone.push(part(buildCarvedPillarGeo({ height: h, radius: 0.56, lowDetail }), [px, 0, pz]));
+    if (!lowDetail) {
+      const bGeo = new THREE.BoxGeometry(1.18, 0.14, 1.18);
+      geosBand.push(part(bGeo, [px, 0.54, pz]));
+      geosBand.push(part(bGeo, [px, h - 0.42, pz]));
+    }
     if (snow) {
-      geosSnow.push(part(new THREE.CylinderGeometry(0.62, 0.74, 0.22, 8), [px, 0.4 + h + 0.58, pz]));
-      geosSnow.push(part(new THREE.BoxGeometry(1.5, 0.16, 1.5), [px, 0.4 + h + 0.70, pz]));
+      geosSnow.push(part(new THREE.BoxGeometry(1.3, 0.16, 1.3), [px, h + 0.08, pz]));
     }
     shadows.push([px, pz, 1.5, 1.5]);
     map.obstacles.push({ x: px, z: pz, radius: 0.8 });
   });
 
+  // 8 Torana gateways (inner + outer rings)
   const A = L.innerToranaR, B = L.toranaR;
   const list = [
-    { x: 0, z: -A, rot: 0 }, { x: 0, z: A, rot: Math.PI }, { x: -A, z: 0, rot: Math.PI / 2 }, { x: A, z: 0, rot: -Math.PI / 2 },
-    { x: 0, z: -B, rot: 0 }, { x: 0, z: B, rot: Math.PI }, { x: -B, z: 0, rot: Math.PI / 2 }, { x: B, z: 0, rot: -Math.PI / 2 }
+    { x: 0, z: -A, rot: 0, outer: false }, { x: 0, z: A, rot: Math.PI, outer: false },
+    { x: -A, z: 0, rot: Math.PI / 2, outer: false }, { x: A, z: 0, rot: -Math.PI / 2, outer: false },
+    { x: 0, z: -B, rot: 0, outer: true }, { x: 0, z: B, rot: Math.PI, outer: true },
+    { x: -B, z: 0, rot: Math.PI / 2, outer: true }, { x: B, z: 0, rot: -Math.PI / 2, outer: true }
   ];
-  const plinth = new THREE.BoxGeometry(1.5, 0.4, 1.5);
-  const col = new THREE.CylinderGeometry(0.48, 0.58, 4.4, 8);
-  const l1 = new THREE.BoxGeometry(5.2, 0.4, 1.0);
-  const l2 = new THREE.BoxGeometry(5.8, 0.35, 0.9);
-  const arc = new THREE.TorusGeometry(2.0, 0.22, 6, 12, Math.PI);
-  const apex = new THREE.OctahedronGeometry(0.35, 0);
-  const fin = new THREE.ConeGeometry(0.28, 0.8, 4);
+  const torana = buildToranaGatewayGeo({ span: 4.4, height: 4.4, lowDetail });
+  const poleGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.9, 5);
 
-  list.forEach((tp) => {
+  list.forEach((tp, idx) => {
     const c = Math.cos(tp.rot), s = Math.sin(tp.rot);
-    const toWorld = (lx, ly, lz, rotY = 0) => {
-      const wx = tp.x + lx * c - lz * s;
-      const wz = tp.z + lx * s + lz * c;
-      return { pos: [wx, ly, wz], rot: [0, tp.rot + rotY, 0] };
-    };
+    const toWorld = (lx, ly, lz) => [tp.x + lx * c - lz * s, ly, tp.z + lx * s + lz * c];
+
+    geosStone.push(part(torana.stone, [tp.x, 0, tp.z], [0, tp.rot, 0]));
+    geosGold.push(part(torana.gold, [tp.x, 0, tp.z], [0, tp.rot, 0]));
+    if (torana.bands) geosBand.push(part(torana.bands, [tp.x, 0, tp.z], [0, tp.rot, 0]));
 
     [-2.2, 2.2].forEach((ox) => {
-      const p1 = toWorld(ox, 0.2, 0);
-      geosSh.push(part(plinth, p1.pos, p1.rot));
-      const p2 = toWorld(ox, 2.6, 0);
-      geosHi.push(part(col, p2.pos, p2.rot));
       shadows.push([tp.x + ox * c, tp.z + ox * s, 1.2, 1.2]);
+      map.obstacles.push({ x: tp.x + ox * c, z: tp.z + ox * s, radius: 0.7 });
       if (snow) {
-        const ps = toWorld(ox, 4.9, 0);
-        geosSnow.push(part(new THREE.CylinderGeometry(0.55, 0.62, 0.2, 8), ps.pos, ps.rot));
+        geosSnow.push(part(new THREE.BoxGeometry(1.15, 0.16, 1.15), toWorld(ox, 4.48, 0), [0, tp.rot, 0]));
       }
     });
 
-    const pl1 = toWorld(0, 4.6, 0); geosSh.push(part(l1, pl1.pos, pl1.rot));
-    const pl2 = toWorld(0, 5.0, 0); geosHi.push(part(l2, pl2.pos, pl2.rot));
-    const parc = toWorld(0, 5.1, 0); geosHi.push(part(arc, parc.pos, parc.rot));
-    const pape = toWorld(0, 7.2, 0); geosSh.push(part(apex, pape.pos, pape.rot));
-    [-2.6, 2.6].forEach((fx) => {
-      const pfin = toWorld(fx, 5.6, 0);
-      geosHi.push(part(fin, pfin.pos, pfin.rot));
-    });
-
     if (snow) {
-      const ps1 = toWorld(0, 5.28, 0); geosSnow.push(part(new THREE.BoxGeometry(5.8, 0.2, 0.95), ps1.pos, ps1.rot));
-      const ps2 = toWorld(-2.2, 0.44, 0); geosSnow.push(part(new THREE.BoxGeometry(1.3, 0.2, 1.3), ps2.pos, ps2.rot));
-      const ps3 = toWorld(2.2, 0.44, 0); geosSnow.push(part(new THREE.BoxGeometry(1.3, 0.2, 1.3), ps3.pos, ps3.rot));
+      geosSnow.push(part(new THREE.BoxGeometry(5.6, 0.18, 0.85), toWorld(0, 5.2, 0), [0, tp.rot, 0]));
     }
 
-    [-2.2, 2.2].forEach((ox) => map.obstacles.push({ x: tp.x + ox * c, z: tp.z + ox * s, radius: 0.7 }));
+    if (!lowDetail && (tp.outer || idx % 2 === 0)) {
+      const bx = -1.65, bz = 0.48;
+      const bp = toWorld(bx, 4.35, bz);
+      geosGold.push(part(poleGeo, toWorld(bx, 4.4, bz * 0.5), [Math.PI / 2, tp.rot, 0]));
+      if (idx % 2 === 0) saffronBanners.push([bp[0], bp[1], bp[2], tp.rot]);
+      else redBanners.push([bp[0], bp[1], bp[2], tp.rot]);
+    }
   });
 
-  if (geosHi.length) {
-    const m = new THREE.Mesh(merge(geosHi), hi);
-    m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();
-    map.root.add(m);
-  }
-  if (geosSh.length) {
-    const m = new THREE.Mesh(merge(geosSh), sh);
-    m.castShadow = true; m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();
-    map.root.add(m);
-  }
-  if (geosSnow.length && snow) {
-    const m = new THREE.Mesh(merge(geosSnow), snow);
-    m.receiveShadow = true; m.matrixAutoUpdate = false; m.updateMatrix();
-    map.root.add(m);
-  }
-  if (shadows.length) {
-    map.addContactShadows(shadows, 'monuments');
-  }
+  if (geosStone.length) addStaticMesh(map.root, finalizeStoneGeo(merge(geosStone)), stoneMat, true);
+  if (geosGold.length) addStaticMesh(map.root, merge(geosGold), goldMat, true);
+  if (geosBand.length && bandMat) addStaticMesh(map.root, merge(geosBand), bandMat, false);
+  if (geosSnow.length && snow) addStaticMesh(map.root, merge(geosSnow), snow, false);
+  addBanners(map, saffronBanners, 0xE8801C);
+  addBanners(map, redBanners, 0xB3262B);
+
+  if (shadows.length) map.addContactShadows(shadows, 'monuments');
 }

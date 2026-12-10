@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { CollisionSystem } from './CollisionSystem.js';
 import { PAD_COORDS, SURYA_COORDS, BRAZIER_COORDS } from '../config/worldLayout.js';
 import { PALETTE } from '../config/palette.js';
+import { merge } from '../maps/kit/geo.js';
+import { buildLotusCapitalParts } from '../maps/kit/templeParts.js';
 
 const PAD_RADIUS = 1.6;
 const PAD_COOLDOWN = 6.0;
@@ -52,8 +54,9 @@ function buildSurya(scene, x, z, obstacles) {
   const frame = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.75, 3.8, 8), frameMat);
   frame.position.y = 2.35; g.add(frame);
 
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.72, 0.35, 8), new THREE.MeshLambertMaterial({ color: PALETTE.saffron, flatShading: true }));
-  cap.position.y = 4.4; g.add(cap);
+  const capGeo = merge(buildLotusCapitalParts(0.76, 4.55, false));
+  const cap = new THREE.Mesh(capGeo, frameMat);
+  g.add(cap);
 
   // Bright vertical glowing mirror panel on front/back faces
   const coreMat = new THREE.MeshStandardMaterial({
