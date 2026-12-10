@@ -23,7 +23,7 @@
 - `divyastra/src/core/InputManager.js`: WASD/mouse/pointer-lock input, camera-relative move/aim, aim assist, and look/touch delegation.
 - `divyastra/src/core/TouchControls.js`: Dual-zone touch joystick, cast/look split-zone, and dash button bindings split out from `InputManager.js`.
 - `divyastra/src/core/SoundManager.js`: Audio manager supporting loaded Web Audio buffers with seamless procedural fallback.
-- `divyastra/src/core/MusicManager.js`: Looping BGM manager (`bgm_lobby`, `bgm_match`, `bgm_final`) with 1.2s crossfades, 0.35 master scale, 40%/1.5s stinger ducking, and tab-visibility pause.
+- `divyastra/src/core/MusicManager.js`: Looping BGM manager (`bgm_lobby`, `bgm_match`, `bgm_final`) streamed through media elements (`HTMLAudioElement`) with 1.2s crossfades, 0.35 master scale, 40%/1.5s stinger ducking, and tab-visibility pause.
 - `divyastra/src/core/SpatialAudio.js`: Distance-attenuated, stereo-panned, lowpass-filtered positional audio (`playAt`/`setListener`, 70ms throttle, max 8/frame) used by `SoundManager`; `CameraZoom`/`SceneManager` `snapToTarget` snaps camera at match start before revealing canvas/HUD.
 - `divyastra/src/core/SoundExtras.js` & `divyastra/tools/generate-sfx.mjs`: Extra UI/combat/match SFX methods on `SoundManager` and ElevenLabs SFX generator CLI (`npm run sfx`).
 - `divyastra/src/core/MetaProgression.js`: LocalStorage trophies, ranks, 8 staff loadouts, meta upgrades, and gold+XP hero progression (`heroLevels`, `heroXp`, `heroMigrated`, `canLevelUpHero`, `levelUpHero`).

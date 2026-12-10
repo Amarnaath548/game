@@ -71,13 +71,6 @@ export class AssetLoader {
       });
     }
 
-    // 5. BGM (.mp3)
-    ['bgm_lobby', 'bgm_match', 'bgm_final'].forEach((key) => {
-      if (ASSET_PATHS[key]) {
-        tasks.push(this.loadAudio(key, ASSET_PATHS[key]));
-      }
-    });
-
     this._readyPromise = Promise.allSettled(tasks).then(() => {
       this.loaded = true;
     });
