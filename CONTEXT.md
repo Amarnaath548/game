@@ -19,6 +19,8 @@
 - `divyastra/src/core/WorldEnvironment.js`: Ponds with ghat rings and lotus pads, instanced Banyan trees (GRASS) and pines (SNOW), megalith/faceted rocks.
 - `divyastra/src/core/WorldLandmarks.js`: Central Mandapa courtyard, 8 Torana archways, and Agni Yajna-Shala sector ground circle.
 - `divyastra/src/maps/kit/treeOcclusion.js`: Instanced tree canopy scaling near player-to-camera ray and fading near the camera in third-person.
+- `divyastra/src/maps/kit/vegWind.js`: `onBeforeCompile` vertex-shader wind sway (1.5 Hz, 0.08 amp) for MEDIUM/HIGH canopies and ground cover.
+- `divyastra/src/maps/kit/vegVariety.js`: Instanced peepal/neem, flowering gulmohar (with blossom blobs), banana clumps, and water-side bamboo clusters.
 - `divyastra/src/systems/ArenaInteractables.js`: Interactive arena objects (Prana Vayu wind pads, Surya Mirror pillars, Agni Kund braziers) with cooldowns and reflection.
 - `divyastra/src/core/InputManager.js`: WASD/mouse/pointer-lock input, camera-relative move/aim, aim assist, and look/touch delegation.
 - `divyastra/src/core/TouchControls.js`: Dual-zone touch joystick, cast/look split-zone, and dash button bindings split out from `InputManager.js`.

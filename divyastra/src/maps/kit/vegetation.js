@@ -4,6 +4,7 @@
  */
 
 export { banyans, pines, palms, cacti } from './vegTrees.js';
+export { peepalNeem, gulmohars, bananas, bamboos } from './vegVariety.js';
 export {
   rocks,
   agaves,
@@ -12,4 +13,4 @@ export {
   makeAgaveGeometry,
   makePotGeometry
 } from './vegProps.js';
-export { leafPiles, pebbles, ringWalls } from './vegScatter.js';
+export { leafPiles, pebbles, ringWalls, flowers } from './vegScatter.js';

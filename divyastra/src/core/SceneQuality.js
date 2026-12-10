@@ -41,6 +41,7 @@ export class SceneQuality {
     if (!preset) return;
     this.qualityTier = tier;
     this.sm.qualityTier = tier;
+    if (this.sm.map?.setWindEnabled) this.sm.map.setWindEnabled(tier !== 'LOW');
     this.sm.renderer.setPixelRatio(preset.pixelRatio);
     if (this.sm.postProcessing) this.sm.postProcessing.setQuality(tier);
     if (this.sm.setEnvironmentEnabled) this.sm.setEnvironmentEnabled(!!preset.environment);

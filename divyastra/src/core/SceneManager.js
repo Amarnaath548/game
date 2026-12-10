@@ -171,6 +171,7 @@ export class SceneManager {
     this.map = await createMap(mapId, this.scene, {
       obstacles: this.obelisks,
       floor: false,
+      qualityTier: this.qualityTier,
       anchors: {
         mythicChest: MYTHIC_CHEST, chests: CHEST_COORDS, crystals: CRYSTAL_COORDS,
         bushes: BUSH_COORDS, pads: PAD_COORDS, suryas: SURYA_COORDS, braziers: BRAZIER_COORDS
@@ -288,6 +289,7 @@ export class SceneManager {
   }
 
   render(dt = 0.016) {
+    if (this.map?.updateWind) this.map.updateWind(dt);
     if (this.postProcessing) {
       this.postProcessing.update(dt);
       this.postProcessing.render();

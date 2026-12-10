@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { part, merge, lambert } from './geo.js';
+import { applyWindSway } from './vegWind.js';
 
 function put(map, mesh, i, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) {
   const d = map.dummy;
@@ -37,12 +38,12 @@ export function makePotGeometry() {
 }
 
 export function makeTuft() {
-  const blade = new THREE.ConeGeometry(0.05, 0.95, 3);
+  const blade = new THREE.ConeGeometry(0.055, 0.72, 3);
   const list = [];
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
-    const tilt = 0.25 + (i % 3) * 0.18;
-    list.push(part(blade, [Math.cos(a) * 0.1, 0.45, Math.sin(a) * 0.1], [Math.sin(a) * tilt, 0, -Math.cos(a) * tilt], [1, 0.7 + (i % 3) * 0.25, 1]));
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + 0.3;
+    const tilt = 0.28 + (i % 2) * 0.22;
+    list.push(part(blade, [Math.cos(a) * 0.09, 0.34, Math.sin(a) * 0.09], [Math.sin(a) * tilt, a, -Math.cos(a) * tilt], [1, 0.75 + (i % 2) * 0.25, 1]));
   }
   return merge(list);
 }
@@ -179,13 +180,41 @@ export function pots(map, { colors, snowCap = null }) {
   map.addContactShadows(spots.map(([x, z, s]) => [x, z, s * 0.55, s * 0.55]), 'pots');
 }
 
-export function tufts(map, { count, colors }) {
+export function tufts(map, { count = 240, colors = [0x5B9E38, 0x72B244, 0x89C452] }) {
+  const tierScale = map.qualityTier === 'LOW' ? 0.4 : (map.qualityTier === 'MEDIUM' ? 0.7 : 1.0);
+  const target = Math.max(1, Math.round(count * tierScale));
   const spots = [];
-  for (let i = 0; i < count; i++) {
-    const s = map.findSpot(22, 114, 0.6, 12, { rim: 4 });
-    if (s) spots.push([s[0], s[1], 0.8 + map.rng() * 0.8]);
+  const trees = map.treeSpots || [];
+  const L = map.layout.landmarks;
+
+  const treeTarget = Math.floor(target * 0.45);
+  for (let i = 0; i < treeTarget && trees.length; i++) {
+    const [tx, tz, tr] = trees[i % trees.length];
+    const a = map.rng() * Math.PI * 2;
+    const d = Math.max(1.4, tr * 0.55) + map.rng() * 2.6;
+    const x = tx + Math.cos(a) * d, z = tz + Math.sin(a) * d;
+    if (map.isClear(x, z, 0.35, { rim: 3 })) spots.push([x, z, 0.75 + map.rng() * 0.65]);
   }
-  const mesh = new THREE.InstancedMesh(makeTuft(), lambert(0xffffff), spots.length);
+
+  const pathTarget = Math.floor(target * 0.35);
+  for (let i = 0; i < pathTarget; i++) {
+    const side = map.rng() < 0.5 ? -1 : 1;
+    const along = L.ringRoad[1] + 2 + map.rng() * (L.pathEndR - L.ringRoad[1] - 4);
+    const offset = side * (L.pathHalfW + 0.9 + map.rng() * 1.8);
+    const x = i % 2 === 0 ? offset : (map.rng() < 0.5 ? along : -along);
+    const z = i % 2 === 0 ? (map.rng() < 0.5 ? along : -along) : offset;
+    if (map.isClear(x, z, 0.35, { paths: false, rim: 3 })) spots.push([x, z, 0.7 + map.rng() * 0.6]);
+  }
+
+  while (spots.length < target) {
+    const s = map.findSpot(24, 114, 0.5, 10, { rim: 4 });
+    if (!s) break;
+    spots.push([s[0], s[1], 0.75 + map.rng() * 0.7]);
+  }
+  if (!spots.length) return;
+
+  const mat = applyWindSway(lambert(0xffffff), map, { minY: 0.05, maxY: 0.65, amp: 0.08, freq: 1.5, key: 'grass' });
+  const mesh = new THREE.InstancedMesh(makeTuft(), mat, spots.length);
   mesh.matrixAutoUpdate = false;
   const col = new THREE.Color();
   spots.forEach(([x, z, s], i) => {

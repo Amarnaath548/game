@@ -13,6 +13,9 @@ export class ArenaMap {
     this.layout = makeLayout(this.radius, opts.anchors);
     this.obstacles = opts.obstacles ?? [];
     this.chaseCamera = false;
+    this.qualityTier = opts.qualityTier ?? 'HIGH';
+    this.windTime = { value: 0 };
+    this.windAmp = { value: this.qualityTier === 'LOW' ? 0 : 0.08 };
     this.rng = mulberry32(theme.seed ?? 2026);
     this.dummy = new THREE.Object3D();
     this.placed = [];
@@ -100,6 +103,14 @@ export class ArenaMap {
     if (this.treeOcclusionGroups) {
       updateTreeOcclusion(this, playerPos, cameraPos, dt);
     }
+  }
+
+  updateWind(dt = 0.016) {
+    if (this.windAmp.value > 0) this.windTime.value += dt;
+  }
+
+  setWindEnabled(enabled) {
+    this.windAmp.value = enabled ? 0.08 : 0;
   }
 
   dispose() {

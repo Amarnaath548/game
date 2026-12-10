@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { lambert } from './geo.js';
+import { part, merge, lambert } from './geo.js';
+import { applyWindSway } from './vegWind.js';
 
 function put(map, mesh, i, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) {
   const d = map.dummy;
@@ -68,6 +69,61 @@ export function ringWalls(map, { color, darkColor }) {
   pieces.forEach(([x, z, ry, h], i) => {
     put(map, mesh, i, x, h / 2, z, 1, h, 1, ry);
     mesh.setColorAt(i, i % 2 ? c1 : c2);
+  });
+  finish(mesh);
+  map.root.add(mesh);
+}
+
+function makeFlowerGeo() {
+  const petal = new THREE.ConeGeometry(0.11, 0.22, 4);
+  const parts = [];
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    parts.push(part(petal, [Math.cos(a) * 0.14, 0.2, Math.sin(a) * 0.14], [Math.PI * 0.85, a, 0], [1, 0.7, 1]));
+  }
+  return merge(parts);
+}
+
+export function flowers(map, { count = 90, colors = [0xF7D046, 0xFFF8E7, 0xF28BA8] } = {}) {
+  const tierScale = map.qualityTier === 'LOW' ? 0.4 : (map.qualityTier === 'MEDIUM' ? 0.7 : 1.0);
+  const target = Math.max(1, Math.round(count * tierScale));
+  const spots = [];
+  const trees = map.treeSpots || [];
+  const L = map.layout.landmarks;
+
+  const treeTarget = Math.floor(target * 0.5);
+  for (let i = 0; i < treeTarget && trees.length; i++) {
+    const [tx, tz, tr] = trees[i % trees.length];
+    const a = map.rng() * Math.PI * 2;
+    const d = Math.max(1.5, tr * 0.6) + map.rng() * 2.5;
+    const x = tx + Math.cos(a) * d, z = tz + Math.sin(a) * d;
+    if (map.isClear(x, z, 0.3, { rim: 3 })) spots.push([x, z, 0.8 + map.rng() * 0.5]);
+  }
+
+  while (spots.length < target) {
+    const side = map.rng() < 0.5 ? -1 : 1;
+    const along = L.ringRoad[1] + 2 + map.rng() * (L.pathEndR - L.ringRoad[1] - 4);
+    const offset = side * (L.pathHalfW + 0.8 + map.rng() * 1.9);
+    const useX = spots.length % 2 === 0;
+    const x = useX ? offset : (map.rng() < 0.5 ? along : -along);
+    const z = useX ? (map.rng() < 0.5 ? along : -along) : offset;
+    if (map.isClear(x, z, 0.3, { paths: false, rim: 3 })) spots.push([x, z, 0.8 + map.rng() * 0.5]);
+    else {
+      const s = map.findSpot(24, 112, 0.4, 8, { rim: 4 });
+      if (s) spots.push([s[0], s[1], 0.8 + map.rng() * 0.5]);
+      else break;
+    }
+  }
+  if (!spots.length) return;
+
+  const mat = applyWindSway(lambert(0xffffff), map, { minY: 0.04, maxY: 0.35, amp: 0.06, freq: 1.5, key: 'flower' });
+  const mesh = new THREE.InstancedMesh(makeFlowerGeo(), mat, spots.length);
+  mesh.matrixAutoUpdate = false;
+  const col = new THREE.Color();
+  spots.forEach(([x, z, s], i) => {
+    put(map, mesh, i, x, 0, z, s, s, s, map.rng() * 6);
+    col.setHex(colors[i % colors.length]);
+    mesh.setColorAt(i, col);
   });
   finish(mesh);
   map.root.add(mesh);

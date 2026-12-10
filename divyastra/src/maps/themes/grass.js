@@ -1,4 +1,4 @@
-import { agaves, banyans, pots, rocks } from '../kit/vegetation.js';
+import { agaves, bananas, bamboos, banyans, flowers, gulmohars, peepalNeem, pots, rocks, tufts } from '../kit/vegetation.js';
 
 /** Dharma Plains: muted olive-warm meadow, dark green banyans, warm stone boulders. */
 export const grassTheme = {
@@ -30,10 +30,17 @@ export const grassTheme = {
   },
   vegetation(map) {
     banyans(map, {
-      palettes: [{ dark: 0x24462C, mid: 0x2F5A3A, hi: 0x4F7F3F, trunk: 0x5C3E26, root: 0x4A301D }],
+      palettes: [{
+        dark: 0x2F6B2A, mid: 0x569237, hi: 0x7DB843, tip: 0xB5D35A,
+        trunkBot: 0x7A5230, trunkTop: 0x9A6B3C, rootBot: 0x7A5230, rootTop: 0x9A6B3C
+      }],
       feature: [[-52, -54, 1.55, 0], [-35, -61, 1.35, 0], [52, 46, 1.6, 0]],
-      scatter: 19
+      scatter: 13
     });
+    peepalNeem(map, { count: 6 });
+    gulmohars(map, { count: 5 });
+    bananas(map, { count: 8 });
+    bamboos(map, { count: 6 });
     rocks(map, {
       clusters: [[-62, -36, 7], [-30, -78, 6], [-18, -60, 5], [56, 62, 7], [70, 48, 6], [38, 80, 5], [-80, 22, 6], [-70, 70, 6], [84, -34, 6], [14, 92, 5], [-92, -30, 5], [92, 30, 5], [30, -92, 5], [-28, 96, 5]],
       solo: 26,
@@ -43,5 +50,7 @@ export const grassTheme = {
     });
     agaves(map, { color: 0x3D6648, solo: 40 });
     pots(map, { colors: [0xB85426, 0x9E421C, 0xC46130] });
+    tufts(map, { count: 240, colors: [0x5B9E38, 0x72B244, 0x89C452] });
+    flowers(map, { count: 90, colors: [0xF7D046, 0xFFF8E7, 0xF28BA8] });
   }
 };

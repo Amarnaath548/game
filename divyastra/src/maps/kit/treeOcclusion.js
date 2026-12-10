@@ -8,6 +8,9 @@ export function registerTreeMesh(map, mesh, items) {
   const count = items.length;
   const xs = new Float32Array(count);
   const zs = new Float32Array(count);
+  const axs = new Float32Array(count);
+  const azs = new Float32Array(count);
+  const baseYs = new Float32Array(count);
   const sxs = new Float32Array(count);
   const sys = new Float32Array(count);
   const szs = new Float32Array(count);
@@ -19,6 +22,9 @@ export function registerTreeMesh(map, mesh, items) {
     const it = items[i];
     xs[i] = it.x;
     zs[i] = it.z;
+    axs[i] = it.ax ?? it.x;
+    azs[i] = it.az ?? it.z;
+    baseYs[i] = it.baseY ?? 0;
     sxs[i] = it.sx;
     sys[i] = it.sy;
     szs[i] = it.sz;
@@ -28,7 +34,7 @@ export function registerTreeMesh(map, mesh, items) {
   }
 
   map.treeOcclusionGroups.push({
-    mesh, count, xs, zs, sxs, sys, szs, rys, currentH, targetH
+    mesh, count, xs, zs, axs, azs, baseYs, sxs, sys, szs, rys, currentH, targetH
   });
 }
 
@@ -53,6 +59,9 @@ export function updateTreeOcclusion(map, playerPos, cameraPos, dt = 0.016) {
     const count = grp.count;
     const xs = grp.xs;
     const zs = grp.zs;
+    const axs = grp.axs;
+    const azs = grp.azs;
+    const baseYs = grp.baseYs;
     const sxs = grp.sxs;
     const sys = grp.sys;
     const szs = grp.szs;
@@ -64,13 +73,13 @@ export function updateTreeOcclusion(map, playerPos, cameraPos, dt = 0.016) {
 
     for (let i = 0; i < count; i++) {
       if (checkDist) {
-        const dx = xs[i] - px;
-        const dz = zs[i] - pz;
+        const dx = axs[i] - px;
+        const dz = azs[i] - pz;
         if (chase) {
           // Canopy radius is roughly 5x the trunk scale (roots and lobes reach further): flatten trees the camera sits under,
           // and trees whose canopy crosses the camera->hero line.
-          const cdx = xs[i] - cameraPos.x;
-          const cdz = zs[i] - cameraPos.z;
+          const cdx = axs[i] - cameraPos.x;
+          const cdz = azs[i] - cameraPos.z;
           const underR = 6.5 * sxs[i] + 2.5;
           // Chase camera sits at tree-top height, so squashing a canopy still leaves it in front of the lens: shrink it away.
           if (cdx * cdx + cdz * cdz < underR * underR) {
@@ -103,7 +112,7 @@ export function updateTreeOcclusion(map, playerPos, cameraPos, dt = 0.016) {
         if (Math.abs(next - tgt) < 0.005) next = tgt;
         currentH[i] = next;
 
-        _dummy.position.set(xs[i], 0, zs[i]);
+        _dummy.position.set(xs[i], baseYs[i] * next, zs[i]);
         _dummy.rotation.set(0, rys[i], 0);
         _dummy.scale.set(sxs[i], sys[i] * next, szs[i]);
         _dummy.updateMatrix();
