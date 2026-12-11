@@ -108,6 +108,10 @@ export function rocks(map, { clusters = [], solo = 26, colors, cap = null, accen
   }
 
   map.rockSpots = list;
+  map.rockColliders = list.map(({ x, z, sc }) => [x, z, 0, sc * 0.88]);
+  accentSpots.forEach(([x, z, sc]) => {
+    if (sc > 1) map.rockColliders.push([x, z, 0, sc * 0.78]);
+  });
 }
 
 export function agaves(map, { color, solo = 40, tint = null }) {

@@ -1,5 +1,5 @@
 import { SEPARATION_FACTOR } from '../config/constants.js';
-import { resolveTreeCollisions } from '../systems/treeCollision.js';
+import { resolveTreeCollisions, resolveRockCollisions } from '../systems/treeCollision.js';
 
 export function executeMeleeHit(resolver, cfg, owner) {
   if (owner.punchTimer !== undefined) owner.punchTimer = 0.15;
@@ -67,4 +67,5 @@ export function resolveObeliskCollisions(resolver, actor) {
     }
   });
   resolveTreeCollisions(resolver.sceneManager.map?.treeSpots, actor);
+  resolveRockCollisions(resolver.sceneManager.map?.rockColliders, actor);
 }

@@ -26,3 +26,5 @@ export function resolveTreeCollisions(treeSpots, actor) {
     }
   }
 }
+
+export const resolveRockCollisions = resolveTreeCollisions;
