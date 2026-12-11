@@ -64,7 +64,7 @@ export function peepalNeem(map, { count = 6, range = [32, 110], palette = {} } =
 
   const mat = applyWindSway(
     new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-    map, { minY: 1.5, maxY: 7.5, amp: 0.08, freq: 1.5, key: 'peepal' }
+    map, { minY: 1.5, maxY: 7.5, amp: 0.08, freq: 1.5, key: 'peepal', foliageMinY: 3.0 }
   );
   const mesh = new THREE.InstancedMesh(makePeepalModel(isLow, palette), mat, list.length);
   mesh.castShadow = !isLow;
@@ -125,7 +125,7 @@ export function gulmohars(map, { count = 5, range = [34, 108], palette = {} } = 
 
   const mat = applyWindSway(
     new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-    map, { minY: 1.5, maxY: 5.5, amp: 0.08, freq: 1.5, key: 'gulmohar' }
+    map, { minY: 1.5, maxY: 5.5, amp: 0.08, freq: 1.5, key: 'gulmohar', foliageMinY: 3.4 }
   );
   const mesh = new THREE.InstancedMesh(makeGulmoharModel(isLow, palette), mat, list.length);
   mesh.castShadow = !isLow;
@@ -141,7 +141,7 @@ export function gulmohars(map, { count = 5, range = [34, 108], palette = {} } = 
     const blobsPerTree = 10;
     const bMesh = new THREE.InstancedMesh(
       new THREE.IcosahedronGeometry(0.45, 0),
-      applyWindSway(lambert(0xffffff), map, { minY: 0.0, maxY: 1.0, amp: 0.08, freq: 1.5, key: 'blossom' }),
+      applyWindSway(lambert(0xffffff), map, { minY: 0.0, maxY: 1.0, amp: 0.08, freq: 1.5, key: 'blossom', foliageMinY: -10.0 }),
       list.length * blobsPerTree
     );
     bMesh.matrixAutoUpdate = false;

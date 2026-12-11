@@ -51,7 +51,7 @@ export function bananas(map, { count = 8, range = [26, 110] } = {}) {
   if (!list.length) return;
   const mat = applyWindSway(
     new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-    map, { minY: 0.4, maxY: 2.5, amp: 0.08, freq: 1.5, key: 'banana' }
+    map, { minY: 0.4, maxY: 2.5, amp: 0.08, freq: 1.5, key: 'banana', foliageMinY: 0.8 }
   );
   const mesh = new THREE.InstancedMesh(makeBananaModel(isLow), mat, list.length);
   mesh.matrixAutoUpdate = false;
@@ -99,7 +99,7 @@ export function bamboos(map, { count = 6 } = {}) {
   if (!list.length) return;
   const mat = applyWindSway(
     new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-    map, { minY: 1.0, maxY: 6.5, amp: 0.08, freq: 1.5, key: 'bamboo' }
+    map, { minY: 1.0, maxY: 6.5, amp: 0.08, freq: 1.5, key: 'bamboo', foliageMinY: 3.8 }
   );
   const mesh = new THREE.InstancedMesh(makeBambooModel(isLow), mat, list.length);
   mesh.castShadow = !isLow;

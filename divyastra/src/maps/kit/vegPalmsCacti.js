@@ -57,7 +57,7 @@ export function palms(map, { groves, trunk, fronds, minH = 8.5, maxH = 13 }) {
   const mat = applyWindSway(
     new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
     map,
-    { minY: 2.0, maxY: 10.0, amp: 0.08, freq: 1.5, key: 'palm' }
+    { minY: 2.0, maxY: 10.0, amp: 0.08, freq: 1.5, key: 'palm', foliageMinY: 8.2 }
   );
   const mesh = new THREE.InstancedMesh(palmGeo, mat, spots.length);
   mesh.castShadow = map.qualityTier !== 'LOW';

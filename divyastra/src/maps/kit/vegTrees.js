@@ -174,7 +174,7 @@ export function banyans(map, { palettes, feature = [], scatter = 0, scatterPalet
     if (!group.length) return;
     const mat = applyWindSway(
       new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-      map, { minY: 1.5, maxY: 6.5, amp: 0.08, freq: 1.5, key: 'banyan' }
+      map, { minY: 1.5, maxY: 6.5, amp: 0.08, freq: 1.5, key: 'banyan', foliageMinY: 3.1 }
     );
     const mesh = new THREE.InstancedMesh(makeBanyanModel(pal, { isLow, withRoots }), mat, group.length);
     mesh.castShadow = !isLow;
@@ -233,7 +233,7 @@ export function pines(map, { groves, green, white, trunk, solo = 0, tiers = 4, s
 
   const mat = applyWindSway(
     new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-    map, { minY: 1.5, maxY: 7.5, amp: 0.08, freq: 1.5, key: 'pine' }
+    map, { minY: 1.5, maxY: 7.5, amp: 0.08, freq: 1.5, key: 'pine', foliageMinY: 2.2 }
   );
   const mesh = new THREE.InstancedMesh(makePineModel(green, white, trunk, tiers), mat, trees.length);
   mesh.castShadow = map.qualityTier !== 'LOW';

@@ -18,8 +18,8 @@
 - `divyastra/src/core/BiomeRotation.js`: Biome history storage, rotation, and next biome selection helper.
 - `divyastra/src/core/WorldEnvironment.js`: Ponds with ghat rings and lotus pads, instanced Banyan trees (GRASS) and pines (SNOW), megalith/faceted rocks.
 - `divyastra/src/core/WorldLandmarks.js`: Central Mandapa courtyard, 8 Torana archways, and Agni Yajna-Shala sector ground circle.
-- `divyastra/src/maps/kit/treeOcclusion.js`: Instanced tree canopy scaling near player-to-camera ray and fading near the camera in third-person (preserving instance lean).
-- `divyastra/src/maps/kit/vegWind.js`: `onBeforeCompile` vertex-shader wind sway (1.5 Hz, 0.08 amp) for MEDIUM/HIGH canopies and ground cover.
+- `divyastra/src/maps/kit/treeOcclusion.js`: Registers tree bounds for `CameraCollision` and updates MEDIUM/HIGH camera/player fade uniforms once per frame (trees always keep full size).
+- `divyastra/src/maps/kit/vegWind.js`: `onBeforeCompile` vertex-shader wind sway (1.5 Hz, 0.08 amp) and 4x4 Bayer dithered foliage discard near camera/player ray (trunks stay solid) for MEDIUM/HIGH.
 - `divyastra/src/maps/kit/vegGround.js`: Deterministic per-instance tree variation (Y rotation, 0.85-1.2 scale, slight lean, +/-8% hue/brightness tint) and MEDIUM/HIGH trunk-base fallen-leaf/grass-tuft rings.
 - `divyastra/src/maps/kit/vegTrees.js`: `withVerticalGradient`, `jitterGeo`, instanced banyans (8-10 jittered lobes, flared/twisted trunks, 6-9 aerial/pillar roots, edge clumps) and pines (re-exports `vegPalmsCacti.js` and `treeOcclusion.js`).
 - `divyastra/src/maps/kit/vegPalmsCacti.js`: Instanced palms and saguaro cacti split out from `vegTrees.js`.
@@ -98,7 +98,7 @@
 - **Asset Slots & Camera Views**: Optional GLB/audio/icon asset slots (`assets.js`, `AssetLoader.js`), Top-Down and 3rd-Person camera views (`CameraZoom.js`).
 - **Third-Person Chase Camera**: Camera collision (`CameraCollision.js`), look control via touch drag / mouse / Q-E (`LookControl.js`), persistent pitch orbit, crosshair, and combat FOV/distance offsets.
 - **Camera-Relative Movement & Aim**: `InputManager` rotates stick/WASD movement and aim vectors by active `camYaw` when chase camera is enabled.
-- **Tree Fade Near Camera**: `treeOcclusion.js` scales down trees on the player-camera ray and fades large banyans near the camera.
+- **Tree Fade Near Camera**: `vegWind.js` + `treeOcclusion.js` dither-fade foliage near the camera or along the camera-player ray on MEDIUM/HIGH while keeping trunks solid and trees full size; LOW relies on `CameraCollision`.
 - **Off-Screen Indicators & Hit Feedback**: Pooled edge enemy arrows and directional damage arc (`OffscreenIndicators.js`, `indicators.css`), plus hit-stop and screen shake (`HitFeedback.js`).
 - **PC Mouse Lock**: Auto-locks pointer at 3rd-person match start, re-locks after clicking level-up/element/upgrade/perk cards, and releases on end-game/overlays.
 - **Painted UI Kit & Icons**: Nine-slice `.gm-*` UI kit (`gameui-layout.css`) and painted PNG icons (`public/ui/icons/*.png`, `gameIcons.js`) across upgrades, Granth, and HUD.

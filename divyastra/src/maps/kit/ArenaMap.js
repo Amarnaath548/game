@@ -16,6 +16,9 @@ export class ArenaMap {
     this.qualityTier = opts.qualityTier ?? 'HIGH';
     this.windTime = { value: 0 };
     this.windAmp = { value: this.qualityTier === 'LOW' ? 0 : 0.08 };
+    this.treeFadeCamPos = { value: new THREE.Vector3() };
+    this.treeFadePlayerPos = { value: new THREE.Vector3() };
+    this.treeFadeEnabled = { value: this.qualityTier !== 'LOW' ? 1.0 : 0.0 };
     this.rng = mulberry32(theme.seed ?? 2026);
     this.dummy = new THREE.Object3D();
     this.placed = [];
@@ -111,9 +114,10 @@ export class ArenaMap {
     sun.color.setHex(L.sun); sun.intensity = L.sunIntensity;
   }
 
-  updateTreeOcclusion(playerPos, cameraPos, dt) {
+  updateTreeOcclusion(playerPos, cameraPos) {
+    if (this.qualityTier === 'LOW') return;
     if (this.treeOcclusionGroups) {
-      updateTreeOcclusion(this, playerPos, cameraPos, dt);
+      updateTreeOcclusion(this, playerPos, cameraPos);
     }
   }
 
@@ -123,6 +127,7 @@ export class ArenaMap {
 
   setWindEnabled(enabled) {
     this.windAmp.value = enabled ? 0.08 : 0;
+    if (this.treeFadeEnabled) this.treeFadeEnabled.value = enabled ? 1.0 : 0.0;
   }
 
   dispose() {
