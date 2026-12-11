@@ -31,7 +31,7 @@
 - `divyastra/src/core/TouchControls.js`: Dual-zone touch joystick, cast/look split-zone, and dash button bindings split out from `InputManager.js`.
 - `divyastra/src/core/SoundManager.js`: Audio manager supporting loaded Web Audio buffers with seamless procedural fallback.
 - `divyastra/src/core/MusicManager.js`: Looping BGM manager (`bgm_lobby`, `bgm_match`, `bgm_final`) streamed through media elements (`HTMLAudioElement`) with 1.2s crossfades, 0.35 master scale, 40%/1.5s stinger ducking, and tab-visibility pause.
-- `divyastra/src/core/SpatialAudio.js`: Distance-attenuated, stereo-panned, lowpass-filtered positional audio (`playAt`/`setListener`, 70ms throttle, max 8/frame) used by `SoundManager`; `CameraZoom`/`SceneManager` `snapToTarget` snaps camera at match start before revealing canvas/HUD.
+- `divyastra/src/core/SpatialAudio.js`: Distance-attenuated, stereo-panned, lowpass-filtered positional audio (`playAt`/`setListener`, 70ms throttle, max 8/frame) used by `SoundManager` and bot melee SFX (`CombatChain.js` with 120ms per-actor swing cooldown); `CameraZoom`/`SceneManager` `snapToTarget` snaps camera at match start before revealing canvas/HUD.
 - `divyastra/src/core/SoundExtras.js` & `divyastra/tools/generate-sfx.mjs`: Extra UI/combat/match SFX methods on `SoundManager` and ElevenLabs SFX generator CLI (`npm run sfx`).
 - `divyastra/src/core/MetaProgression.js`: LocalStorage trophies, ranks, 8 staff loadouts, meta upgrades, and gold+XP hero progression (`heroLevels`, `heroXp`, `heroMigrated`, `canLevelUpHero`, `levelUpHero`).
 - `divyastra/src/core/HeroLevels.js`: Hero level (1-10) XP curve (`80 + 40*L`), gold cost curve (`100 * 1.6^(L-1)`), progress calculation, per-level HP/damage bonuses (+3% HP, +1.5% spell dmg), and match XP formula.
