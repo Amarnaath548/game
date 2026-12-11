@@ -54,6 +54,7 @@
 - `divyastra/src/entities/Prop.js`: Chests (Wooden/Mythic), Arcane Crystals, Bushes.
 - `divyastra/src/entities/Collectibles.js`: XP Gems and Health Orbs.
 - `divyastra/src/systems/CollisionSystem.js`: 2D circle-circle collision helper math.
+- `divyastra/src/systems/treeCollision.js`: Cheap 6u-bounded actor-vs-tree trunk collision using `map.treeSpots` without blocking projectiles.
 - `divyastra/src/systems/HitFeedback.js`: Hit-stop freeze frames, trauma screen shake toggle (`divyastra_screen_shake`), and player hit callbacks.
 - `divyastra/src/systems/VisibilityCulling.js`: Distance-based visibility culling pass (every 3rd frame) for bots and map prop groups with active overrides.
 - `divyastra/src/systems/ProjectileDeflect.js`: Barrier tracking for Tier 3 RADIAL spells deflecting incoming enemy projectiles with edge flash.

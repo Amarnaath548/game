@@ -41,7 +41,7 @@ export function peepalNeem(map, { count = 6, range = [32, 110] } = {}) {
     if (!spot) continue;
     list.push({ x: spot[0], z: spot[1], s, ry: map.rng() * Math.PI * 2 });
     map.placed.push([spot[0], spot[1], 2.8 * s]);
-    (map.treeSpots ??= []).push([spot[0], spot[1], 2.8 * s]);
+    (map.treeSpots ??= []).push([spot[0], spot[1], 2.8 * s, 0.55 * s]);
   }
   if (!list.length) return;
 
@@ -98,7 +98,7 @@ export function gulmohars(map, { count = 5, range = [34, 108] } = {}) {
     if (!spot) continue;
     list.push({ x: spot[0], z: spot[1], s, ry: map.rng() * Math.PI * 2 });
     map.placed.push([spot[0], spot[1], 3.2 * s]);
-    (map.treeSpots ??= []).push([spot[0], spot[1], 3.2 * s]);
+    (map.treeSpots ??= []).push([spot[0], spot[1], 3.2 * s, 0.55 * s]);
   }
   if (!list.length) return;
 

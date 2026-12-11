@@ -94,14 +94,20 @@ export function buildAgni(map) {
   });
 
   // 2 Deepastambha lamp pillars flanking the entrance
+  const c = Math.cos(L.agni.rot), s = Math.sin(L.agni.rot);
+  const toWorld = (lx, lz) => [L.agni.x + lx * c + lz * s, L.agni.z - lx * s + lz * c];
   const lamp = buildDeepastambhaGeo({ height: 2.8, lowDetail });
   [[-3.25, half + 0.1], [3.25, half + 0.1]].forEach(([lx, lz]) => {
     gStone.push(part(lamp.stone, [lx, 0.34, lz]));
     grp.add(createFlameSprite(lx, 0.34 + lamp.flamePos[1], lz, 0.52));
+    const [wx, wz] = toWorld(lx, lz);
+    map.obstacles.push({ x: wx, z: wz, radius: 0.4 });
   });
 
   // Nandi-style resting bull statue facing the entrance
   gStone.push(part(buildNandiGeo({ scale: 1.05 }), [0, 0.34, -6.2]));
+  const [nx, nz] = toWorld(0, -6.2);
+  map.obstacles.push({ x: nx, z: nz, radius: 0.8 });
 
   if (!lowDetail) {
     const bGeo = new THREE.PlaneGeometry(0.5, 1.25).translate(0, 0.625, 0);
@@ -175,6 +181,7 @@ export function buildStepwell(map) {
   gGold.push(shrine.gold);
   if (shrine.bands) gBands.push(shrine.bands);
   if (snow) gSnow.push(part(new THREE.BoxGeometry(2.3, 0.14, 2.3), [0, 2.52, 0]));
+  map.obstacles.push({ x: L.stepwell.x, z: L.stepwell.z, radius: 1.5 });
 
   const petal = new THREE.ConeGeometry(0.16, 0.42, 4);
   const addLotus = (lx, ly, lz, s = 1) => {

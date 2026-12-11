@@ -109,7 +109,7 @@ export function banyans(map, { palettes, feature = [], scatter = 0, scatterPalet
   const trees = feature.map(([x, z, s, p = 0]) => ({ x, z, s, p, landmark: true }));
   trees.forEach((t) => {
     map.placed.push([t.x, t.z, 3.6 * t.s]);
-    (map.treeSpots ??= []).push([t.x, t.z, 3.6 * t.s]);
+    (map.treeSpots ??= []).push([t.x, t.z, 3.6 * t.s, 0.9 * t.s]);
   });
 
   let guard = 0, added = 0;
@@ -120,7 +120,7 @@ export function banyans(map, { palettes, feature = [], scatter = 0, scatterPalet
     const p = scatterPalettes[Math.floor(map.rng() * scatterPalettes.length)];
     trees.push({ x: spot[0], z: spot[1], s, p, landmark: false });
     map.placed.push([spot[0], spot[1], 3.6 * s]);
-    (map.treeSpots ??= []).push([spot[0], spot[1], 3.6 * s]);
+    (map.treeSpots ??= []).push([spot[0], spot[1], 3.6 * s, 0.9 * s]);
     added++;
   }
   map.banyanData = trees;
@@ -215,7 +215,7 @@ export function pines(map, { groves, green, white, trunk, solo = 0, tiers = 4, s
   trees.forEach(([x, z, s], i) => {
     put(map, mesh, i, x, 0, z, s, s, s);
     map.placed.push([x, z, 2.4 * s]);
-    (map.treeSpots ??= []).push([x, z, 2.4 * s]);
+    (map.treeSpots ??= []).push([x, z, 2.4 * s, 0.5]);
   });
   registerTreeMesh(map, mesh, trees.map(([x, z, s]) => ({ x, z, sx: s, sy: s, sz: s, ry: 0 })));
   mesh.instanceMatrix.needsUpdate = true;

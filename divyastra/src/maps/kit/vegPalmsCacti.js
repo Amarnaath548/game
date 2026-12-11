@@ -65,7 +65,7 @@ export function palms(map, { groves, trunk, fronds, minH = 8.5, maxH = 13 }) {
     const s = h / 10;
     put(map, mesh, i, x, 0, z, s, s, s, ry);
     map.placed.push([x, z, 1.8]);
-    (map.treeSpots ??= []).push([x, z, 1.8]);
+    (map.treeSpots ??= []).push([x, z, 1.8, 0.5]);
   });
   registerTreeMesh(map, mesh, spots.map(([x, z, h, ry]) => ({ x, z, sx: h / 10, sy: h / 10, sz: h / 10, ry })));
   mesh.instanceMatrix.needsUpdate = true;
