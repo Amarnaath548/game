@@ -3,108 +3,55 @@ import { part, withColor, partColor, merge, mulberry32 } from './geo.js';
 import { registerTreeMesh, updateTreeOcclusion } from './treeOcclusion.js';
 import { applyWindSway } from './vegWind.js';
 import { applyTreeVariation, addTrunkGroundRing } from './vegGround.js';
+import {
+  withVerticalGradient, withBarkStripes, jitterGeo,
+  buildBranches, makeLeafVariants, buildCanopyBlobs
+} from './vegTreeHelpers.js';
 
-export { registerTreeMesh, updateTreeOcclusion };
+export { registerTreeMesh, updateTreeOcclusion, withVerticalGradient, jitterGeo };
 export { palms, cacti } from './vegPalmsCacti.js';
 
-const _cBot = new THREE.Color();
-const _cTop = new THREE.Color();
-const _cTip = new THREE.Color();
-const _cTmp = new THREE.Color();
-
-export function withVerticalGradient(geo, botHex, topHex, tipHex = null, yMin = -1, yMax = 1) {
-  const g = geo.index ? geo.toNonIndexed() : geo.clone();
-  const pos = g.attributes.position;
-  const count = pos.count;
-  const colors = new Float32Array(count * 3);
-  _cBot.setHex(botHex);
-  _cTop.setHex(topHex);
-  if (tipHex !== null) _cTip.setHex(tipHex);
-  const invSpan = 1 / Math.max(0.001, yMax - yMin);
-
-  for (let i = 0; i < count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    const t = Math.max(0, Math.min(1, (y - yMin) * invSpan));
-    _cTmp.copy(_cBot).lerp(_cTop, t);
-    if (tipHex !== null && t > 0.52) {
-      const sunDot = Math.max(0, x * 0.35 + z * 0.25 + y * 0.65);
-      const tipMix = Math.min(1, Math.max(0, (t - 0.52) * 1.4 + sunDot * 0.35));
-      _cTmp.lerp(_cTip, tipMix);
-    }
-    colors[i * 3] = _cTmp.r;
-    colors[i * 3 + 1] = _cTmp.g;
-    colors[i * 3 + 2] = _cTmp.b;
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  return g;
-}
-
-export function jitterGeo(geo, amount, seed = 1) {
-  const g = geo.clone();
-  const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    const qx = Math.round(x * 100), qy = Math.round(y * 100), qz = Math.round(z * 100);
-    const h = Math.sin(qx * 12.9898 + qy * 78.233 + qz * 37.719 + seed * 19.31) * 43758.5453;
-    const f = 1 + ((h - Math.floor(h)) * 2 - 1) * amount;
-    pos.setXYZ(i, x * f, y * f, z * f);
-  }
-  pos.needsUpdate = true;
-  g.computeVertexNormals();
-  return g;
-}
-
 function makeBanyanTrunk(trunkBot, trunkTop, isLow) {
-  const parts = [part(new THREE.CylinderGeometry(1.15, 1.85, 4.6, 7, 1, true), [0, 2.3, 0])];
-  const flareGeo = new THREE.CylinderGeometry(0.4, 0.92, 2.3, 5, 1, true);
-  const flareCount = isLow ? 4 : 5;
+  const parts = [];
+  const trunkCount = isLow ? 3 : 4;
+  const trunkGeo = new THREE.CylinderGeometry(0.42, 0.72, 4.1, 5, 1, true);
+  for (let k = 0; k < trunkCount; k++) {
+    const a = (k / trunkCount) * Math.PI * 2 + 0.4;
+    const r = 0.55 + (k % 2) * 0.14;
+    parts.push(part(trunkGeo, [Math.cos(a) * r, 1.95, Math.sin(a) * r], [Math.sin(a) * 0.16, a, -Math.cos(a) * 0.16]));
+  }
+  // Buttress flares around the fused base
+  const flareGeo = new THREE.CylinderGeometry(0.28, 0.78, 2.0, 5, 1, true);
+  const flareCount = isLow ? 5 : 6;
   for (let k = 0; k < flareCount; k++) {
-    const a = (k / flareCount) * Math.PI * 2 + 0.35;
-    parts.push(part(flareGeo, [Math.cos(a) * 1.55, 1.05, Math.sin(a) * 1.55], [Math.sin(a) * 0.38, a, -Math.cos(a) * 0.38]));
+    const a = (k / flareCount) * Math.PI * 2 + 0.25;
+    parts.push(part(flareGeo, [Math.cos(a) * 1.32, 0.92, Math.sin(a) * 1.32], [Math.sin(a) * 0.44, a, -Math.cos(a) * 0.44]));
   }
-  // 2-3 twisted sub-trunks merging upward
-  const subCount = isLow ? 2 : 3;
-  const subLo = new THREE.CylinderGeometry(0.38, 0.56, 2.3, 5, 1, true);
-  const subHi = new THREE.CylinderGeometry(0.28, 0.38, 2.2, 5, 1, true);
-  for (let k = 0; k < subCount; k++) {
-    const a = (k / subCount) * Math.PI * 2 + 0.9;
-    const aTwist = a + 0.45;
-    parts.push(part(subLo, [Math.cos(a) * 1.05, 1.15, Math.sin(a) * 1.05], [Math.sin(a) * 0.18, a, -Math.cos(a) * 0.18]));
-    parts.push(part(subHi, [Math.cos(aTwist) * 0.72, 3.1, Math.sin(aTwist) * 0.72], [-Math.sin(aTwist) * 0.22, aTwist, Math.cos(aTwist) * 0.22]));
-  }
-  return withVerticalGradient(merge(parts), trunkBot, trunkTop, null, 0, 4.6);
+  return withBarkStripes(merge(parts), trunkBot, trunkTop, 0, 4.2);
 }
 
-function makeAerialRoots(count, rootBot, rootTop) {
-  const parts = [];
-  const thinUp = new THREE.CylinderGeometry(0.14, 0.1, 2.3, 5, 1, true);
-  const thinDn = new THREE.CylinderGeometry(0.1, 0.08, 2.2, 5, 1, true);
-  const pillarUp = new THREE.CylinderGeometry(0.26, 0.22, 2.3, 5, 1, true);
-  const pillarDn = new THREE.CylinderGeometry(0.22, 0.28, 2.2, 5, 1, true);
+function makeAerialRoots(count, rootBot, rootTop, isLow) {
+  const specs = [];
   for (let k = 0; k < count; k++) {
     const isPillar = k % 3 === 0;
-    const a = (k / count) * Math.PI * 2 + (k % 2) * 0.18;
-    const rad = (isPillar ? 2.15 : 2.35) + ((k * 3) % 3) * 0.38;
-    const cx = Math.cos(a) * rad, cz = Math.sin(a) * rad;
-    const leanX = Math.sin(a) * 0.12, leanZ = -Math.cos(a) * 0.12;
-    parts.push(part(isPillar ? pillarUp : thinUp, [cx * 0.92, 3.25, cz * 0.92], [leanX, 0, leanZ]));
-    parts.push(part(isPillar ? pillarDn : thinDn, [cx, 1.08, cz], [-leanX * 0.35, 0, -leanZ * 0.35]));
+    const a = (k / count) * Math.PI * 2 + (k % 2) * 0.19;
+    const radTop = 2.05 + (k % 3) * 0.42;
+    const radBot = radTop + (isPillar ? 0.18 : 0.28);
+    const yTop = 4.15 + (k % 2) * 0.45;
+    const rBot = isPillar ? 0.21 : 0.09;
+    const rTop = isPillar ? 0.17 : 0.11;
+    if (isLow) {
+      specs.push({ from: [Math.cos(a) * radBot, 0, Math.sin(a) * radBot], to: [Math.cos(a) * radTop, yTop, Math.sin(a) * radTop], rBot, rTop });
+    } else {
+      const midA = a + ((k % 2) ? 0.06 : -0.06);
+      const midR = (radTop + radBot) * 0.52;
+      const midY = yTop * 0.52;
+      specs.push({ from: [Math.cos(a) * radBot, 0, Math.sin(a) * radBot], to: [Math.cos(midA) * midR, midY, Math.sin(midA) * midR], rBot, rTop: (rBot + rTop) * 0.5 });
+      specs.push({ from: [Math.cos(midA) * midR, midY, Math.sin(midA) * midR], to: [Math.cos(a) * radTop, yTop, Math.sin(a) * radTop], rBot: (rBot + rTop) * 0.5, rTop });
+    }
   }
-  return withVerticalGradient(merge(parts), rootBot, rootTop, null, 0, 4.4);
+  return buildBranches(specs, rootBot, rootTop, 4.6);
 }
-
-const BANYAN_LOBES_10 = [
-  [0.0, 2.7, 4.4, 2.6, 1.35, 2.6],
-  [1.26, 2.6, 4.75, 2.45, 1.3, 2.45],
-  [2.51, 2.8, 4.35, 2.65, 1.35, 2.65],
-  [3.77, 2.55, 4.65, 2.5, 1.25, 2.5],
-  [5.03, 2.75, 4.5, 2.55, 1.35, 2.55],
-  [0.65, 1.45, 5.75, 2.45, 1.35, 2.45],
-  [2.75, 1.5, 5.9, 2.4, 1.3, 2.4],
-  [4.8, 1.35, 5.65, 2.35, 1.3, 2.35],
-  [1.7, 0.45, 6.85, 2.2, 1.25, 2.2],
-  [4.2, 0.35, 7.1, 1.95, 1.15, 1.95]
-];
 
 function makeBanyanModel(pal, { isLow = false, withRoots = true } = {}) {
   const trunkBot = pal.trunkBot ?? pal.trunk ?? 0x7A5230;
@@ -112,39 +59,52 @@ function makeBanyanModel(pal, { isLow = false, withRoots = true } = {}) {
   const parts = [makeBanyanTrunk(trunkBot, trunkTop, isLow)];
 
   if (withRoots) {
-    parts.push(makeAerialRoots(isLow ? 6 : 9, pal.rootBot ?? trunkBot, pal.rootTop ?? trunkTop));
+    parts.push(makeAerialRoots(isLow ? 10 : 12, pal.rootBot ?? trunkBot, pal.rootTop ?? trunkTop, isLow));
   }
 
-  const botCol = pal.dark ?? 0x2F5A2A;
-  const topCol = pal.hi ?? 0x7DB843;
-  const tipCol = pal.tip ?? 0xB5D35A;
-  const warmTop = new THREE.Color(topCol).offsetHSL(-0.04, 0.06, 0.04).getHex();
-  const warmTip = new THREE.Color(tipCol).offsetHSL(-0.05, 0.08, 0.05).getHex();
+  // Visible 5-sided tapered branches from fused trunk out to canopy clusters
+  const branchCount = isLow ? 6 : 8;
+  const branchSpecs = [];
+  const tips = [];
+  for (let k = 0; k < branchCount; k++) {
+    const a = (k / branchCount) * Math.PI * 2 + (k % 2) * 0.18;
+    const rTip = 2.85 + (k % 2) * 0.65;
+    const yTip = 4.65 + (k % 3) * 0.38;
+    const tx = Math.cos(a) * rTip, tz = Math.sin(a) * rTip;
+    branchSpecs.push({ from: [Math.cos(a) * 0.45, 3.35, Math.sin(a) * 0.45], to: [tx, yTip, tz], rBot: 0.34, rTop: 0.14 });
+    tips.push([tx, yTip, tz, a]);
+  }
+  parts.push(buildBranches(branchSpecs, trunkBot, trunkTop, 5.8));
 
-  const baseIco = new THREE.IcosahedronGeometry(1, 1);
-  const lobeVariants = [
-    withVerticalGradient(jitterGeo(baseIco, 0.13, 1), botCol, topCol, tipCol, -0.9, 0.95),
-    withVerticalGradient(jitterGeo(baseIco, 0.15, 2), botCol, topCol, tipCol, -0.9, 0.95),
-    withVerticalGradient(jitterGeo(baseIco, 0.14, 3), botCol, warmTop, warmTip, -0.9, 0.95)
-  ];
+  const dark = pal.dark ?? 0x295224;
+  const mid = pal.mid ?? 0x4E8A36;
+  const hi = pal.hi ?? 0x7DB843;
+  const tip = pal.tip ?? 0xC8DC58;
+  const vLo = makeLeafVariants({ detail: 0, dark, mid, hi, tip, seed: 11, jitter: 0.18 });
+  const vHi = isLow ? vLo : makeLeafVariants({ detail: 1, dark, mid, hi, tip, seed: 21, jitter: 0.15 });
 
-  const rng = mulberry32(isLow ? 101 : 202);
-  const lobes = isLow ? BANYAN_LOBES_10.slice(0, 8) : BANYAN_LOBES_10;
-  lobes.forEach(([ang, rad, y, sx, sy, sz], idx) => {
-    const sc = 0.8 + rng() * 0.4; // per-lobe random scale 0.8-1.2
-    const geo = idx % 3 === 2 ? lobeVariants[2] : lobeVariants[idx % 2];
-    parts.push(part(geo, [Math.cos(ang) * rad, y, Math.sin(ang) * rad], [0, ang, 0], [sx * sc, sy * (0.9 + rng() * 0.2), sz * sc]));
+  // 2-3 canopy layers of small jittered leaf-cluster blobs (scale 0.6-1.2)
+  const clusters = [];
+  const rng = mulberry32(isLow ? 301 : 401);
+  // Layer 1: outer ring around branch tips
+  tips.forEach(([tx, ty, tz, a]) => {
+    clusters.push([tx * 1.15, ty + 0.35, tz * 1.15, 1.05, 0.78]);
+    clusters.push([tx * 0.85 + Math.cos(a + 0.6) * 0.75, ty + 0.75, tz * 0.85 + Math.sin(a + 0.6) * 0.75, 0.95, 0.82]);
   });
+  // Layer 2 & 3: upper mid & crown cap
+  const topCount = isLow ? 2 : 4;
+  for (let k = 0; k < topCount; k++) {
+    const a = (k / topCount) * Math.PI * 2 + 0.5;
+    const r = k === 0 ? 0.35 : 1.35 + rng() * 0.55;
+    clusters.push([Math.cos(a) * r, 6.05 + (k % 2) * 0.55, Math.sin(a) * r, 1.05, 0.82]);
+  }
 
-  if (!isLow) {
-    const clumpGeo = withVerticalGradient(new THREE.IcosahedronGeometry(0.55, 0), botCol, topCol, warmTip, -0.5, 0.5);
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2 + 0.3;
-      const r = 4.1 + (k % 2) * 0.65;
-      const y = 4.4 + (k % 3) * 0.85;
-      const s = 0.8 + rng() * 0.5;
-      parts.push(part(clumpGeo, [Math.cos(a) * r, y, Math.sin(a) * r], [rng(), a, rng()], [s * 1.2, s * 0.85, s]));
-    }
+  const innerCount = Math.min(clusters.length, isLow ? 0 : 10);
+  if (innerCount > 0) {
+    parts.push(...buildCanopyBlobs(clusters.slice(0, innerCount), vHi, { seed: 501, scaleRange: [0.75, 1.18], flatY: 0.82 }));
+  }
+  if (innerCount < clusters.length) {
+    parts.push(...buildCanopyBlobs(clusters.slice(innerCount), vLo, { seed: 601, scaleRange: [0.68, 1.15], flatY: 0.82 }));
   }
   return merge(parts);
 }
