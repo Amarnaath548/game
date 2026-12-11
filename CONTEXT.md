@@ -20,7 +20,10 @@
 - `divyastra/src/core/WorldLandmarks.js`: Central Mandapa courtyard, 8 Torana archways, and Agni Yajna-Shala sector ground circle.
 - `divyastra/src/maps/kit/treeOcclusion.js`: Instanced tree canopy scaling near player-to-camera ray and fading near the camera in third-person.
 - `divyastra/src/maps/kit/vegWind.js`: `onBeforeCompile` vertex-shader wind sway (1.5 Hz, 0.08 amp) for MEDIUM/HIGH canopies and ground cover.
-- `divyastra/src/maps/kit/vegVariety.js`: Instanced peepal/neem, flowering gulmohar (with blossom blobs), banana clumps, and water-side bamboo clusters.
+- `divyastra/src/maps/kit/vegTrees.js`: `withVerticalGradient`, instanced banyans and pines (re-exports `vegPalmsCacti.js` and `treeOcclusion.js`).
+- `divyastra/src/maps/kit/vegPalmsCacti.js`: Instanced palms and saguaro cacti split out from `vegTrees.js`.
+- `divyastra/src/maps/kit/vegVariety.js`: Instanced peepal/neem and flowering gulmohar (with blossom blobs); re-exports `vegClumps.js`.
+- `divyastra/src/maps/kit/vegClumps.js`: Instanced banana clumps and water-side bamboo clusters split out from `vegVariety.js`.
 - `divyastra/src/maps/kit/stoneMaterial.js`: Warm sandstone material (`#C9A877`) with weathered/moss vertex colors, shared 128px tiling noise texture, brass/gold (`#D9A441`), carved bands, and swaying banner materials.
 - `divyastra/src/maps/kit/templeParts.js`: Merged `BufferGeometry` builders for carved lotus-capital pillars, torana gateways, shikhara shrines, stepped platforms, deepastambha lamp pillars, and ~200-tri Nandi statues.
 - `divyastra/src/systems/ArenaInteractables.js`: Interactive arena objects (Prana Vayu wind pads, Surya Mirror pillars, Agni Kund braziers) with cooldowns and reflection.

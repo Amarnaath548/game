@@ -15,7 +15,7 @@ export function part(geo, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1], order = '
   _m.compose(_p.set(p[0], p[1], p[2]), _q, _s.set(s[0], s[1], s[2]));
   g.applyMatrix4(_m);
   for (const k of Object.keys(g.attributes)) {
-    if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+    if (k !== 'position' && k !== 'normal' && k !== 'color') g.deleteAttribute(k);
   }
   return g;
 }
@@ -26,7 +26,7 @@ export function partQ(geo, p, q, s = [1, 1, 1]) {
   _m.compose(_p.set(p[0], p[1], p[2]), q, _s.set(s[0], s[1], s[2]));
   g.applyMatrix4(_m);
   for (const k of Object.keys(g.attributes)) {
-    if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+    if (k !== 'position' && k !== 'normal' && k !== 'color') g.deleteAttribute(k);
   }
   return g;
 }
@@ -76,6 +76,16 @@ export function decalMat(color, opts = {}) {
 }
 
 export const lambert = (color, opts = {}) => new THREE.MeshLambertMaterial({ color, flatShading: true, ...opts });
+
+/** Sets an InstancedMesh instance transform using map.dummy. */
+export function put(map, mesh, i, x, y, z, sx, sy, sz, ry = 0, rx = 0, rz = 0) {
+  const d = map.dummy;
+  d.position.set(x, y, z);
+  d.rotation.set(rx, ry, rz);
+  d.scale.set(sx, sy, sz);
+  d.updateMatrix();
+  mesh.setMatrixAt(i, d.matrix);
+}
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
