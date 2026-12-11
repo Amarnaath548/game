@@ -1,4 +1,4 @@
-import { agaves, banyans, pines, pots, rocks } from '../kit/vegetation.js';
+import { agaves, banyans, peepalNeem, pines, pots, rocks } from '../kit/vegetation.js';
 
 /** Frozen Peaks: muted snowfield, dark slate ruins with bone snow caps, frosted stepwell. */
 export const snowTheme = {
@@ -40,6 +40,10 @@ export const snowTheme = {
       palettes: [{ dark: 0x1E4E3D, mid: 0x2B5E4C, hi: 0x3E6E5E, cap: 0xEFE6D2, trunk: 0x35281E, root: 0x35281E }],
       feature: [[52, 46, 1.7, 0]],
       scatter: 3, scatterRange: [60, 108]
+    });
+    peepalNeem(map, {
+      count: 5,
+      palette: { dark: 0x244E3D, hi: 0x3E745E, tip: 0xB8D0D8, trunkBot: 0x35281E, trunkTop: 0x4E3D2E }
     });
     rocks(map, {
       clusters: [[-62, -34, 9, 3.2, 5], [56, 64, 9, 3.4, 5.5], [70, 48, 6], [38, 80, 5], [-30, -78, 5], [-80, 22, 6], [-70, 70, 6], [84, -34, 6], [14, 92, 5], [-92, -30, 5], [92, 30, 5], [30, -92, 5], [-28, 96, 5]],

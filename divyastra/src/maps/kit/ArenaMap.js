@@ -66,8 +66,20 @@ export class ArenaMap {
 
   addContactShadows(items, key = 'shadow') {
     if (!items.length) return null;
-    const geo = new THREE.CircleGeometry(1.0, 12).rotateX(-Math.PI / 2);
-    const mat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.2, depthWrite: false });
+    if (!this._shadowTex) {
+      const c = document.createElement('canvas');
+      c.width = 32; c.height = 32;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(16, 16, 2, 16, 16, 16);
+      g.addColorStop(0, 'rgba(0,0,0,0.42)');
+      g.addColorStop(0.55, 'rgba(0,0,0,0.20)');
+      g.addColorStop(1, 'rgba(0,0,0,0.0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 32, 32);
+      this._shadowTex = new THREE.CanvasTexture(c);
+    }
+    const geo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({ map: this._shadowTex, transparent: true, depthWrite: false });
     const mesh = new THREE.InstancedMesh(geo, mat, items.length);
     mesh.renderOrder = 30; mesh.name = key;
     mesh.matrixAutoUpdate = false;
@@ -115,6 +127,7 @@ export class ArenaMap {
 
   dispose() {
     this.treeOcclusionGroups = null;
+    if (this._shadowTex) { this._shadowTex.dispose(); this._shadowTex = null; }
     if (this._prevLight) {
       const p = this._prevLight;
       p.hemi.color.setHex(p.hs); p.hemi.groundColor.setHex(p.hg); p.hemi.intensity = p.hi;

@@ -14,7 +14,9 @@ export function registerTreeMesh(map, mesh, items) {
   const sxs = new Float32Array(count);
   const sys = new Float32Array(count);
   const szs = new Float32Array(count);
+  const rxs = new Float32Array(count);
   const rys = new Float32Array(count);
+  const rzs = new Float32Array(count);
   const currentH = new Float32Array(count);
   const targetH = new Float32Array(count);
 
@@ -28,13 +30,15 @@ export function registerTreeMesh(map, mesh, items) {
     sxs[i] = it.sx;
     sys[i] = it.sy;
     szs[i] = it.sz;
+    rxs[i] = it.rx || 0;
     rys[i] = it.ry || 0;
+    rzs[i] = it.rz || 0;
     currentH[i] = 1.0;
     targetH[i] = 1.0;
   }
 
   map.treeOcclusionGroups.push({
-    mesh, count, xs, zs, axs, azs, baseYs, sxs, sys, szs, rys, currentH, targetH
+    mesh, count, xs, zs, axs, azs, baseYs, sxs, sys, szs, rxs, rys, rzs, currentH, targetH
   });
 }
 
@@ -65,7 +69,9 @@ export function updateTreeOcclusion(map, playerPos, cameraPos, dt = 0.016) {
     const sxs = grp.sxs;
     const sys = grp.sys;
     const szs = grp.szs;
+    const rxs = grp.rxs;
     const rys = grp.rys;
+    const rzs = grp.rzs;
     const currentH = grp.currentH;
     const targetH = grp.targetH;
     const mesh = grp.mesh;
@@ -113,7 +119,7 @@ export function updateTreeOcclusion(map, playerPos, cameraPos, dt = 0.016) {
         currentH[i] = next;
 
         _dummy.position.set(xs[i], baseYs[i] * next, zs[i]);
-        _dummy.rotation.set(0, rys[i], 0);
+        _dummy.rotation.set(rxs[i], rys[i], rzs[i]);
         _dummy.scale.set(sxs[i], sys[i] * next, szs[i]);
         _dummy.updateMatrix();
         mesh.setMatrixAt(i, _dummy.matrix);

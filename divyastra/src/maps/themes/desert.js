@@ -1,4 +1,4 @@
-import { agaves, cacti, palms, pebbles, pots, ringWalls, rocks, tufts } from '../kit/vegetation.js';
+import { agaves, cacti, palms, pebbles, peepalNeem, pots, ringWalls, rocks, tufts } from '../kit/vegetation.js';
 
 /** Sunscorched Dunes: warm ochre sand, terracotta outcrops, date palms, desert scrub. */
 export const desertTheme = {
@@ -41,6 +41,10 @@ export const desertTheme = {
       accent: { color: 0xB0663C, spots: [[-8, -55], [8, 58], [-55, 8], [56, -8], [-8, 68], [9, -68], [-68, -8], [68, 9]] }
     });
     cacti(map, { color: 0x587834, spots: [[-72, 20], [76, -10], [-44, -64], [-78, 58], [64, -48]], solo: 4 });
+    peepalNeem(map, {
+      count: 5,
+      palette: { dark: 0x3D5A2A, hi: 0x6E8A3E, tip: 0x9BB058, trunkBot: 0x7A5A36, trunkTop: 0x9B7648 }
+    });
     ringWalls(map, { color: 0xB87E52, darkColor: 0x9E6840 });
     agaves(map, { color: 0x7A8A44, tint: 0x5E6D38, solo: 30 });
     tufts(map, { count: 80, colors: [0x9A8E44, 0x827E38, 0xA89B48] });

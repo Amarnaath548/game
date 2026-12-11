@@ -1,4 +1,4 @@
-import { agaves, banyans, leafPiles, pots, rocks } from '../kit/vegetation.js';
+import { agaves, banyans, gulmohars, leafPiles, peepalNeem, pots, rocks } from '../kit/vegetation.js';
 
 /** Harvest Hollow: warm ochre meadow, burnt-amber banyans, fallen-leaf piles. */
 export const autumnTheme = {
@@ -39,6 +39,14 @@ export const autumnTheme = {
       feature: [[-52, -54, 1.6, 0], [-35, -61, 1.4, 1], [52, 46, 1.65, 2]],
       scatter: 18,
       scatterPalettes: [0, 1, 2, 2, 0]
+    });
+    peepalNeem(map, {
+      count: 6,
+      palette: { dark: 0x7A5A1A, hi: 0xC49430, tip: 0xE6B848, trunkBot: 0x4A3526, trunkTop: 0x6A4A32 }
+    });
+    gulmohars(map, {
+      count: 4,
+      palette: { dark: 0x843014, hi: 0xC85424, tip: 0xE87A34, trunkBot: 0x4A3526, trunkTop: 0x6A4A32, blossoms: [0xE8451E, 0xFF6B2B, 0xF5A623] }
     });
     leafPiles(map, {
       colors: [0xB8532A, 0xA84A22, 0xC86E30, 0x98401A],

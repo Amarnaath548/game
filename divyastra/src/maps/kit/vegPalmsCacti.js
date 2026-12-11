@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { part, partQ, withColor, merge, lambert, put } from './geo.js';
 import { registerTreeMesh } from './treeOcclusion.js';
 import { applyWindSway } from './vegWind.js';
+import { applyTreeVariation, addTrunkGroundRing } from './vegGround.js';
 
 function makePalmModel(trunkCol, frondColors) {
   const trunkParts = [];
@@ -54,24 +55,22 @@ export function palms(map, { groves, trunk, fronds, minH = 8.5, maxH = 13 }) {
   });
   const palmGeo = makePalmModel(trunk, fronds);
   const mat = applyWindSway(
-    new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }),
+    new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
     map,
     { minY: 2.0, maxY: 10.0, amp: 0.08, freq: 1.5, key: 'palm' }
   );
   const mesh = new THREE.InstancedMesh(palmGeo, mat, spots.length);
   mesh.castShadow = map.qualityTier !== 'LOW';
   mesh.matrixAutoUpdate = false;
-  spots.forEach(([x, z, h, ry], i) => {
-    const s = h / 10;
-    put(map, mesh, i, x, 0, z, s, s, s, ry);
+  const items = spots.map(([x, z, h, ry]) => {
     map.placed.push([x, z, 1.8]);
     (map.treeSpots ??= []).push([x, z, 1.8, 0.5]);
+    return { x, z, s: h / 10, ry };
   });
-  registerTreeMesh(map, mesh, spots.map(([x, z, h, ry]) => ({ x, z, sx: h / 10, sy: h / 10, sz: h / 10, ry })));
-  mesh.instanceMatrix.needsUpdate = true;
-  mesh.updateMatrix();
+  registerTreeMesh(map, mesh, applyTreeVariation(map, mesh, items, { seedOffset: 751, leanMax: 0.06, keepBaseScale: true }));
   map.root.add(mesh);
   map.addContactShadows(spots.map(([x, z, h]) => [x, z, h * 0.28, h * 0.28]), 'palms');
+  addTrunkGroundRing(map, items, { trunkRadius: 0.85, perTree: 4, seedOffset: 757 });
 }
 
 function makeSaguaro() {
