@@ -1,0 +1,124 @@
+{
+  "assets": [
+    {
+      "name": "banyan",
+      "category": "trees",
+      "path": "trees/banyan.glb",
+      "tris": 2388,
+      "height": 12,
+      "collisionRadius": 1.356
+    },
+    {
+      "name": "peepal",
+      "category": "trees",
+      "path": "trees/peepal.glb",
+      "tris": 1816,
+      "height": 9,
+      "collisionRadius": 0.403
+    },
+    {
+      "name": "neem",
+      "category": "trees",
+      "path": "trees/neem.glb",
+      "tris": 2136,
+      "height": 9,
+      "collisionRadius": 0.359
+    },
+    {
+      "name": "gulmohar",
+      "category": "trees",
+      "path": "trees/gulmohar.glb",
+      "tris": 1796,
+      "height": 8,
+      "collisionRadius": 0.415
+    },
+    {
+      "name": "acacia",
+      "category": "trees",
+      "path": "trees/acacia.glb",
+      "tris": 1804,
+      "height": 8,
+      "collisionRadius": 0.299
+    },
+    {
+      "name": "banana_clump",
+      "category": "trees",
+      "path": "trees/banana_clump.glb",
+      "tris": 1646,
+      "height": 4,
+      "collisionRadius": 0.218
+    },
+    {
+      "name": "bamboo_clump",
+      "category": "trees",
+      "path": "trees/bamboo_clump.glb",
+      "tris": 1638,
+      "height": 8,
+      "collisionRadius": 0.243
+    },
+    {
+      "name": "palm_coconut",
+      "category": "trees",
+      "path": "trees/palm_coconut.glb",
+      "tris": 1936,
+      "height": 9,
+      "collisionRadius": 0.268
+    },
+    {
+      "name": "palm_date",
+      "category": "trees",
+      "path": "trees/palm_date.glb",
+      "tris": 1844,
+      "height": 7,
+      "collisionRadius": 0.232
+    },
+    {
+      "name": "pine_snow",
+      "category": "trees",
+      "path": "trees/pine_snow.glb",
+      "tris": 1560,
+      "height": 10,
+      "collisionRadius": 0.579
+    },
+    {
+      "name": "banyan_snow",
+      "category": "trees",
+      "path": "trees/banyan_snow.glb",
+      "tris": 2868,
+      "height": 12,
+      "collisionRadius": 1.349
+    },
+    {
+      "name": "tree_autumn",
+      "category": "trees",
+      "path": "trees/tree_autumn.glb",
+      "tris": 1790,
+      "height": 8,
+      "collisionRadius": 0.353
+    },
+    {
+      "name": "tree_dead",
+      "category": "trees",
+      "path": "trees/tree_dead.glb",
+      "tris": 2498,
+      "height": 7,
+      "collisionRadius": 0.406
+    },
+    {
+      "name": "mango",
+      "category": "trees",
+      "path": "trees/mango.glb",
+      "tris": 2016,
+      "height": 8,
+      "collisionRadius": 0.371
+    },
+    {
+      "name": "tamarind",
+      "category": "trees",
+      "path": "trees/tamarind.glb",
+      "tris": 2104,
+      "height": 8,
+      "collisionRadius": 0.423
+    }
+  ]
+}

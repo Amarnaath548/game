@@ -107,6 +107,28 @@
 - **Upgrades, Level-Select & End-Game Modal Polish**: Enlarged medallions, aligned ribbons/buy buttons, level-select card layout (`gameui-layout.css`), and fixed end-game modal ribbon overlap (`endModal.css`).
 - **Painted UI Icons2**: Mapped `/ui/icons2/*.png` in `gameIcons.js` with SVG/PNG fallbacks across lobby tabs/plaques, stars, locks, end-game stats, new/ready markers, and selected/equipped/claimed checks.
 
+- `divyastra/public/models/manifest.json`: Generated catalog of stylized low-poly `.glb` models with triangle counts, heights, and collision radii.
+
+## 3D Model Assets & Manifest
+- **Folder layout**: `divyastra/public/models/<category>/<name>.glb` across `heroes/`, `trees/`, `plants/`, `rocks/`, `structures/`, and `props/`, indexed by `divyastra/public/models/manifest.json`.
+- **Conventions**: 1 Blender unit = 1 game meter, bottom-center origin on the ground, exported as glTF Binary (`.glb`) with `+Y` up, single merged mesh, flat shading, vertex colors only (no textures/UVs), and one shared matte material (`roughness: 1`, `metallic: 0`).
+- **Manifest format**:
+  ```json
+  {
+    "assets": [
+      {
+        "name": "banyan",
+        "category": "trees",
+        "path": "trees/banyan.glb",
+        "tris": 2388,
+        "height": 12,
+        "collisionRadius": 1.356
+      }
+    ]
+  }
+  ```
+  - `height`: asset height in meters; `collisionRadius`: `0.4 *` widest footprint radius (trunk base for trees, plinth/base for statues).
+
 ## Gotchas
 - Vite CSS `url()` resolves relative to the CSS file, whereas `public/` assets must use absolute `/ui/...` paths.
 - Browser pointer lock only succeeds when triggered directly inside a user click/gesture handler.
