@@ -3,6 +3,8 @@ import { part, withColor, partColor, merge, mulberry32 } from './geo.js';
 import { registerTreeMesh, updateTreeOcclusion } from './treeOcclusion.js';
 import { applyWindSway } from './vegWind.js';
 import { applyTreeVariation, addTrunkGroundRing } from './vegGround.js';
+import { buildTreeInstances } from './vegGlb.js';
+import { assetLoader } from '../../core/AssetLoader.js';
 import {
   withVerticalGradient, withBarkStripes, jitterGeo,
   buildBranches, makeLeafVariants, buildCanopyBlobs
@@ -109,12 +111,14 @@ function makeBanyanModel(pal, { isLow = false, withRoots = true } = {}) {
   return merge(parts);
 }
 
-export function banyans(map, { palettes, feature = [], scatter = 0, scatterPalettes = [0], scatterRange = [34, 112] }) {
+export function banyans(map, { palettes, feature = [], scatter = 0, scatterPalettes = [0], scatterRange = [34, 112], model = null }) {
   const isLow = map.qualityTier === 'LOW';
+  const species = model ?? (map.theme?.id === 'snow' ? 'banyan_snow' : 'banyan');
+  const colR = assetLoader.getTreeRadius(species, 0.9);
   const trees = feature.map(([x, z, s, p = 0]) => ({ x, z, s, p, landmark: true }));
   trees.forEach((t) => {
     map.placed.push([t.x, t.z, 3.6 * t.s]);
-    (map.treeSpots ??= []).push([t.x, t.z, 3.6 * t.s, 0.9 * t.s]);
+    (map.treeSpots ??= []).push([t.x, t.z, 3.6 * t.s, colR * t.s]);
   });
 
   let guard = 0, added = 0;
@@ -125,35 +129,42 @@ export function banyans(map, { palettes, feature = [], scatter = 0, scatterPalet
     const p = scatterPalettes[Math.floor(map.rng() * scatterPalettes.length)];
     trees.push({ x: spot[0], z: spot[1], s, p, landmark: false });
     map.placed.push([spot[0], spot[1], 3.6 * s]);
-    (map.treeSpots ??= []).push([spot[0], spot[1], 3.6 * s, 0.9 * s]);
+    (map.treeSpots ??= []).push([spot[0], spot[1], 3.6 * s, colR * s]);
     added++;
   }
   map.banyanData = trees;
 
-  const buildGroup = (group, pal, withRoots, seedOff) => {
-    if (!group.length) return;
-    const mat = applyWindSway(
-      new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-      map, { minY: 1.5, maxY: 6.5, amp: 0.08, freq: 1.5, key: 'banyan', foliageMinY: 3.1 }
-    );
-    const mesh = new THREE.InstancedMesh(makeBanyanModel(pal, { isLow, withRoots }), mat, group.length);
-    mesh.castShadow = !isLow;
-    mesh.matrixAutoUpdate = false;
-    const occ = applyTreeVariation(map, mesh, group, { seedOffset: seedOff, scaleVar: [0.85, 1.2] });
-    registerTreeMesh(map, mesh, occ);
-    map.root.add(mesh);
-  };
+  const glbGeo = assetLoader.getTreeGeometry(species);
+  if (glbGeo) {
+    buildTreeInstances(map, glbGeo, trees, {
+      key: species,
+      variation: { seedOffset: 901, scaleVar: [0.85, 1.2] }
+    });
+  } else {
+    const buildGroup = (group, pal, withRoots, seedOff) => {
+      if (!group.length) return;
+      const mat = applyWindSway(
+        new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
+        map, { minY: 1.5, maxY: 6.5, amp: 0.08, freq: 1.5, key: 'banyan', foliageMinY: 3.1 }
+      );
+      const mesh = new THREE.InstancedMesh(makeBanyanModel(pal, { isLow, withRoots }), mat, group.length);
+      mesh.castShadow = !isLow;
+      mesh.matrixAutoUpdate = false;
+      registerTreeMesh(map, mesh, applyTreeVariation(map, mesh, group, { seedOffset: seedOff, scaleVar: [0.85, 1.2] }));
+      map.root.add(mesh);
+    };
 
-  palettes.forEach((pal, pi) => {
-    const group = trees.filter((t) => t.p === pi);
-    if (!group.length) return;
-    if (isLow) {
-      buildGroup(group.filter((t) => t.landmark), pal, true, 901 + pi * 17);
-      buildGroup(group.filter((t) => !t.landmark), pal, false, 951 + pi * 17);
-    } else {
-      buildGroup(group, pal, true, 901 + pi * 17);
-    }
-  });
+    palettes.forEach((pal, pi) => {
+      const group = trees.filter((t) => t.p === pi);
+      if (!group.length) return;
+      if (isLow) {
+        buildGroup(group.filter((t) => t.landmark), pal, true, 901 + pi * 17);
+        buildGroup(group.filter((t) => !t.landmark), pal, false, 951 + pi * 17);
+      } else {
+        buildGroup(group, pal, true, 901 + pi * 17);
+      }
+    });
+  }
 
   map.addContactShadows(trees.map(({ x, z, s }) => [x, z, s * 3.4, s * 3.4]), 'trees');
   addTrunkGroundRing(map, trees, { trunkRadius: 1.65, perTree: 7, seedOffset: 401 });
@@ -170,7 +181,7 @@ function makePineModel(green, white, trunk, tiers) {
   return merge(parts);
 }
 
-export function pines(map, { groves, green, white, trunk, solo = 0, tiers = 4, scale = [0.95, 1.55] }) {
+export function pines(map, { groves, green, white, trunk, solo = 0, tiers = 4, scale = [0.95, 1.55], model = 'pine_snow' }) {
   const trees = [];
   groves.forEach(([cx, cz, n, spread]) => {
     let tries = 0, added = 0;
@@ -191,20 +202,26 @@ export function pines(map, { groves, green, white, trunk, solo = 0, tiers = 4, s
   }
   if (!trees.length) return;
 
-  const mat = applyWindSway(
-    new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-    map, { minY: 1.5, maxY: 7.5, amp: 0.08, freq: 1.5, key: 'pine', foliageMinY: 2.2 }
-  );
-  const mesh = new THREE.InstancedMesh(makePineModel(green, white, trunk, tiers), mat, trees.length);
-  mesh.castShadow = map.qualityTier !== 'LOW';
-  mesh.matrixAutoUpdate = false;
+  const colR = assetLoader.getTreeRadius(model, 0.5);
   const items = trees.map(([x, z, s]) => {
     map.placed.push([x, z, 2.4 * s]);
-    (map.treeSpots ??= []).push([x, z, 2.4 * s, 0.5]);
+    (map.treeSpots ??= []).push([x, z, 2.4 * s, colR * s]);
     return { x, z, s };
   });
-  registerTreeMesh(map, mesh, applyTreeVariation(map, mesh, items, { seedOffset: 701, leanMax: 0.05 }));
-  map.root.add(mesh);
+  const glbGeo = assetLoader.getTreeGeometry(model);
+  if (glbGeo) {
+    buildTreeInstances(map, glbGeo, items, { key: model, variation: { seedOffset: 701, leanMax: 0.05 } });
+  } else {
+    const mat = applyWindSway(
+      new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
+      map, { minY: 1.5, maxY: 7.5, amp: 0.08, freq: 1.5, key: 'pine', foliageMinY: 2.2 }
+    );
+    const mesh = new THREE.InstancedMesh(makePineModel(green, white, trunk, tiers), mat, trees.length);
+    mesh.castShadow = map.qualityTier !== 'LOW';
+    mesh.matrixAutoUpdate = false;
+    registerTreeMesh(map, mesh, applyTreeVariation(map, mesh, items, { seedOffset: 701, leanMax: 0.05 }));
+    map.root.add(mesh);
+  }
   map.addContactShadows(trees.map(([x, z, s]) => [x, z, s * 2.4, s * 2.4]), 'pines');
   addTrunkGroundRing(map, items, { trunkRadius: 0.9, perTree: 5, seedOffset: 709 });
 }

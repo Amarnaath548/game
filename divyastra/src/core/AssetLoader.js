@@ -1,6 +1,7 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { ASSET_PATHS } from '../config/assets.js';
+import { extractTreeGeometry, loadTreeManifest, getTreeRadius } from '../maps/kit/vegGlb.js';
 
 function toWebPath(path) {
   if (!path) return '';
@@ -26,6 +27,8 @@ export class AssetLoader {
     this.iconUrls = new Map();
     this.models = new Map();
     this.modelAnimations = new Map();
+    this._modelPromises = new Map();
+    this.treeGeometries = new Map();
     this.audioBuffers = new Map();
     this.rawAudio = new Map();
     this.audioCtx = null;
@@ -42,34 +45,12 @@ export class AssetLoader {
     if (this._readyPromise) return this._readyPromise;
     if (audioCtx) this.audioCtx = audioCtx;
     const tasks = [];
-
-    // 1. Spell Icons
-    if (ASSET_PATHS.spells) {
-      Object.entries(ASSET_PATHS.spells).forEach(([id, rawPath]) => {
-        tasks.push(this.loadIcon(id, rawPath));
-      });
-    }
-
-    // 2. Hero Models (.glb)
-    if (ASSET_PATHS.heroes) {
-      Object.entries(ASSET_PATHS.heroes).forEach(([id, rawPath]) => {
-        tasks.push(this.loadModel(`hero_${id}`, rawPath));
-      });
-    }
-
-    // 3. Prop Models (.glb)
-    if (ASSET_PATHS.props) {
-      Object.entries(ASSET_PATHS.props).forEach(([id, rawPath]) => {
-        tasks.push(this.loadModel(`prop_${id}`, rawPath));
-      });
-    }
-
-    // 4. SFX (.ogg)
-    if (ASSET_PATHS.sfx) {
-      Object.entries(ASSET_PATHS.sfx).forEach(([key, rawPath]) => {
-        tasks.push(this.loadAudio(key, rawPath));
-      });
-    }
+    const queue = (group, fn) => Object.entries(group || {}).forEach(([k, p]) => tasks.push(fn(k, p)));
+    queue(ASSET_PATHS.spells, (id, p) => this.loadIcon(id, p));
+    queue(ASSET_PATHS.heroes, (id, p) => this.loadModel(`hero_${id}`, p));
+    queue(ASSET_PATHS.props, (id, p) => this.loadModel(`prop_${id}`, p));
+    queue(ASSET_PATHS.sfx, (k, p) => this.loadAudio(k, p));
+    if (ASSET_PATHS.trees) tasks.push(this.loadTreeModels(Object.keys(ASSET_PATHS.trees)));
 
     this._readyPromise = Promise.allSettled(tasks).then(() => {
       this.loaded = true;
@@ -105,7 +86,8 @@ export class AssetLoader {
   }
 
   loadModel(key, rawPath) {
-    return new Promise((resolve) => {
+    if (this._modelPromises.has(key)) return this._modelPromises.get(key);
+    const p = new Promise((resolve) => {
       const url = toWebPath(rawPath);
       this.gltfLoader.load(
         url,
@@ -125,6 +107,17 @@ export class AssetLoader {
         () => resolve(null) // Silently fall back to procedural
       );
     });
+    this._modelPromises.set(key, p);
+    return p;
+  }
+
+  async loadTreeModels(treeIds = []) {
+    const tasks = [loadTreeManifest()];
+    for (const id of treeIds) {
+      const rawPath = ASSET_PATHS.trees?.[id];
+      if (rawPath) tasks.push(this.loadModel(`tree_${id}`, rawPath));
+    }
+    await Promise.allSettled(tasks);
   }
 
   async loadAudio(key, rawPath) {
@@ -197,6 +190,21 @@ export class AssetLoader {
 
   hasPropModel(propKey) {
     return this.models.has(`prop_${propKey}`);
+  }
+
+  getTreeGeometry(treeId) {
+    let geo = this.treeGeometries.get(treeId);
+    if (!geo) {
+      const scene = this.models.get(`tree_${treeId}`);
+      if (!scene) return null;
+      geo = extractTreeGeometry(scene);
+      if (geo) this.treeGeometries.set(treeId, geo);
+    }
+    return geo ? geo.clone() : null;
+  }
+
+  getTreeRadius(treeId, fallback = 0.5) {
+    return getTreeRadius(treeId, fallback);
   }
 
   getAudioBuffer(soundKey) {

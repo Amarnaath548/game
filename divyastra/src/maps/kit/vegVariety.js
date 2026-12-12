@@ -7,8 +7,22 @@ import {
 } from './vegTreeHelpers.js';
 import { applyWindSway } from './vegWind.js';
 import { applyTreeVariation, addTrunkGroundRing } from './vegGround.js';
+import { buildTreeInstances, groupBySpecies } from './vegGlb.js';
+import { assetLoader } from '../../core/AssetLoader.js';
 
 export { bananas, bamboos } from './vegClumps.js';
+
+const PEEPAL_BY_BIOME = {
+  grass: ['peepal', 'neem', 'mango', 'tamarind'],
+  autumn: ['peepal', 'tree_autumn', 'tree_dead'],
+  snow: ['tree_dead'],
+  desert: ['neem', 'tree_dead']
+};
+
+const GULMOHAR_BY_BIOME = {
+  grass: ['gulmohar', 'acacia'],
+  autumn: ['gulmohar', 'tree_autumn']
+};
 
 function makePeepalModel(isLow, pal = {}) {
   const trunkBot = pal.trunkBot ?? 0x6E4E32;
@@ -56,28 +70,40 @@ function makePeepalModel(isLow, pal = {}) {
   return merge(parts);
 }
 
-export function peepalNeem(map, { count = 6, range = [32, 110], palette = {} } = {}) {
+export function peepalNeem(map, { count = 6, range = [32, 110], palette = {}, models = null } = {}) {
   const isLow = map.qualityTier === 'LOW';
+  const speciesList = models?.length ? models : (PEEPAL_BY_BIOME[map.theme?.id] ?? ['peepal']);
   const list = [];
   for (let i = 0; i < count; i++) {
     const s = 0.85 + map.rng() * 0.4;
     const spot = map.findSpot(range[0], range[1], 2.8 * s, 24);
     if (!spot) continue;
-    list.push({ x: spot[0], z: spot[1], s });
+    const species = speciesList[list.length % speciesList.length];
+    const colR = assetLoader.getTreeRadius(species, 0.55);
+    list.push({ x: spot[0], z: spot[1], s, species });
     map.placed.push([spot[0], spot[1], 2.8 * s]);
-    (map.treeSpots ??= []).push([spot[0], spot[1], 2.8 * s, 0.55 * s]);
+    (map.treeSpots ??= []).push([spot[0], spot[1], 2.8 * s, colR * s]);
   }
   if (!list.length) return;
 
-  const mat = applyWindSway(
-    new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-    map, { minY: 1.5, maxY: 7.5, amp: 0.08, freq: 1.5, key: 'peepal', foliageMinY: 3.0 }
-  );
-  const mesh = new THREE.InstancedMesh(makePeepalModel(isLow, palette), mat, list.length);
-  mesh.castShadow = !isLow;
-  mesh.matrixAutoUpdate = false;
-  registerTreeMesh(map, mesh, applyTreeVariation(map, mesh, list, { seedOffset: 503 }));
-  map.root.add(mesh);
+  let gi = 0;
+  for (const [species, group] of groupBySpecies(list)) {
+    const glbGeo = assetLoader.getTreeGeometry(species);
+    if (glbGeo) {
+      buildTreeInstances(map, glbGeo, group, { key: species, variation: { seedOffset: 503 + gi * 13 } });
+    } else {
+      const mat = applyWindSway(
+        new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
+        map, { minY: 1.5, maxY: 7.5, amp: 0.08, freq: 1.5, key: 'peepal', foliageMinY: 3.0 }
+      );
+      const mesh = new THREE.InstancedMesh(makePeepalModel(isLow, palette), mat, group.length);
+      mesh.castShadow = !isLow;
+      mesh.matrixAutoUpdate = false;
+      registerTreeMesh(map, mesh, applyTreeVariation(map, mesh, group, { seedOffset: 503 + gi * 13 }));
+      map.root.add(mesh);
+    }
+    gi++;
+  }
   map.addContactShadows(list.map((t) => [t.x, t.z, t.s * 2.5, t.s * 2.5]), 'peepal');
   addTrunkGroundRing(map, list, { trunkRadius: 1.0, perTree: 5, seedOffset: 509 });
 }
@@ -135,65 +161,78 @@ function makeGulmoharModel(isLow, pal = {}) {
   return merge(parts);
 }
 
-export function gulmohars(map, { count = 5, range = [34, 108], palette = {} } = {}) {
+export function gulmohars(map, { count = 5, range = [34, 108], palette = {}, models = null } = {}) {
   const isLow = map.qualityTier === 'LOW';
+  const speciesList = models?.length ? models : (GULMOHAR_BY_BIOME[map.theme?.id] ?? ['gulmohar']);
   const list = [];
   for (let i = 0; i < count; i++) {
     const s = 0.9 + map.rng() * 0.35;
     const spot = map.findSpot(range[0], range[1], 3.2 * s, 24);
     if (!spot) continue;
-    list.push({ x: spot[0], z: spot[1], s });
+    const species = speciesList[list.length % speciesList.length];
+    const colR = assetLoader.getTreeRadius(species, 0.55);
+    list.push({ x: spot[0], z: spot[1], s, species });
     map.placed.push([spot[0], spot[1], 3.2 * s]);
-    (map.treeSpots ??= []).push([spot[0], spot[1], 3.2 * s, 0.55 * s]);
+    (map.treeSpots ??= []).push([spot[0], spot[1], 3.2 * s, colR * s]);
   }
   if (!list.length) return;
 
-  const mat = applyWindSway(
-    new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-    map, { minY: 1.5, maxY: 5.5, amp: 0.08, freq: 1.5, key: 'gulmohar', foliageMinY: 3.4 }
-  );
-  const mesh = new THREE.InstancedMesh(makeGulmoharModel(isLow, palette), mat, list.length);
-  mesh.castShadow = !isLow;
-  mesh.matrixAutoUpdate = false;
-  const occ = applyTreeVariation(map, mesh, list, { seedOffset: 607 });
-  registerTreeMesh(map, mesh, occ);
-  map.root.add(mesh);
+  let gi = 0;
+  for (const [species, group] of groupBySpecies(list)) {
+    const glbGeo = assetLoader.getTreeGeometry(species);
+    if (glbGeo) {
+      buildTreeInstances(map, glbGeo, group, { key: species, variation: { seedOffset: 607 + gi * 13 } });
+    } else {
+      const mat = applyWindSway(
+        new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
+        map, { minY: 1.5, maxY: 5.5, amp: 0.08, freq: 1.5, key: 'gulmohar', foliageMinY: 3.4 }
+      );
+      const mesh = new THREE.InstancedMesh(makeGulmoharModel(isLow, palette), mat, group.length);
+      mesh.castShadow = !isLow;
+      mesh.matrixAutoUpdate = false;
+      const occ = applyTreeVariation(map, mesh, group, { seedOffset: 607 + gi * 13 });
+      registerTreeMesh(map, mesh, occ);
+      map.root.add(mesh);
+      if (!isLow) addFallbackBlossoms(map, occ, palette);
+    }
+    gi++;
+  }
   map.addContactShadows(list.map((t) => [t.x, t.z, t.s * 3.0, t.s * 3.0]), 'gulmohar');
   addTrunkGroundRing(map, list, { trunkRadius: 1.1, perTree: 5, seedOffset: 613 });
+}
 
-  if (!isLow) {
-    const blossomCols = palette.blossoms ?? [0xE8451E, 0xFF6B2B, 0xFF8C24];
-    const blobsPerTree = 10;
-    const bMesh = new THREE.InstancedMesh(
-      new THREE.IcosahedronGeometry(0.4, 0),
-      applyWindSway(lambert(0xffffff), map, { minY: 0.0, maxY: 1.0, amp: 0.08, freq: 1.5, key: 'blossom', foliageMinY: -10.0 }),
-      list.length * blobsPerTree
-    );
-    bMesh.matrixAutoUpdate = false;
-    const col = new THREE.Color();
-    const occItems = [];
-    let idx = 0;
-    occ.forEach((t) => {
-      const cosR = Math.cos(t.ry), sinR = Math.sin(t.ry);
-      for (let k = 0; k < blobsPerTree; k++) {
-        const [a, r, y] = ACACIA_LAYERS[k % ACACIA_LAYERS.length];
-        const lx = Math.cos(a) * r + (map.rng() - 0.5) * 1.1;
-        const lz = Math.sin(a) * r + (map.rng() - 0.5) * 1.1;
-        const ly = (y + 0.42) * t.sy;
-        const wx = t.x + (lx * cosR + lz * sinR) * t.sx;
-        const wz = t.z + (-lx * sinR + lz * cosR) * t.sz;
-        const bs = (0.7 + map.rng() * 0.45) * t.sx;
-        put(map, bMesh, idx, wx, ly, wz, bs * 1.25, bs * 0.58, bs * 1.25, map.rng() * 3);
-        col.setHex(blossomCols[idx % blossomCols.length]);
-        bMesh.setColorAt(idx, col);
-        occItems.push({ x: wx, z: wz, ax: t.x, az: t.z, baseY: ly, sx: bs * 1.25, sy: bs * 0.58, sz: bs * 1.25, ry: 0 });
-        idx++;
-      }
-    });
-    registerTreeMesh(map, bMesh, occItems);
-    bMesh.instanceMatrix.needsUpdate = true;
-    if (bMesh.instanceColor) bMesh.instanceColor.needsUpdate = true;
-    bMesh.updateMatrix();
-    map.root.add(bMesh);
-  }
+function addFallbackBlossoms(map, occ, palette) {
+  const blossomCols = palette.blossoms ?? [0xE8451E, 0xFF6B2B, 0xFF8C24];
+  const blobsPerTree = 10;
+  const bMesh = new THREE.InstancedMesh(
+    new THREE.IcosahedronGeometry(0.4, 0),
+    applyWindSway(lambert(0xffffff), map, { minY: 0.0, maxY: 1.0, amp: 0.08, freq: 1.5, key: 'blossom', foliageMinY: -10.0 }),
+    occ.length * blobsPerTree
+  );
+  bMesh.matrixAutoUpdate = false;
+  const col = new THREE.Color();
+  const occItems = [];
+  let idx = 0;
+  occ.forEach((t) => {
+    const cosR = Math.cos(t.ry), sinR = Math.sin(t.ry);
+    for (let k = 0; k < blobsPerTree; k++) {
+      const [a, r, y] = ACACIA_LAYERS[k % ACACIA_LAYERS.length];
+      const lx = Math.cos(a) * r + (map.rng() - 0.5) * 1.1;
+      const lz = Math.sin(a) * r + (map.rng() - 0.5) * 1.1;
+      const ly = (y + 0.42) * t.sy;
+      const wx = t.x + (lx * cosR + lz * sinR) * t.sx;
+      const wz = t.z + (-lx * sinR + lz * cosR) * t.sz;
+      const bs = (0.7 + map.rng() * 0.45) * t.sx;
+      put(map, bMesh, idx, wx, ly, wz, bs * 1.25, bs * 0.58, bs * 1.25, map.rng() * 3);
+      col.setHex(blossomCols[idx % blossomCols.length]);
+      bMesh.setColorAt(idx, col);
+      occItems.push({ x: wx, z: wz, ax: t.x, az: t.z, baseY: ly, sx: bs * 1.25, sy: bs * 0.58, sz: bs * 1.25, ry: 0 });
+      idx++;
+    }
+  });
+  registerTreeMesh(map, bMesh, occItems);
+  bMesh.instanceMatrix.needsUpdate = true;
+  if (bMesh.instanceColor) bMesh.instanceColor.needsUpdate = true;
+  bMesh.updateMatrix();
+  map.root.add(bMesh);
 }

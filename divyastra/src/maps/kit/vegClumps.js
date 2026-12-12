@@ -3,6 +3,8 @@ import { part, partQ, merge } from './geo.js';
 import { registerTreeMesh, withVerticalGradient } from './vegTrees.js';
 import { applyWindSway } from './vegWind.js';
 import { applyTreeVariation, addTrunkGroundRing } from './vegGround.js';
+import { buildTreeInstances } from './vegGlb.js';
+import { assetLoader } from '../../core/AssetLoader.js';
 
 function makeBananaModel(isLow) {
   const stems = isLow ? 3 : 4;
@@ -49,14 +51,24 @@ export function bananas(map, { count = 8, range = [26, 110] } = {}) {
     map.placed.push([spot[0], spot[1], 1.4 * s]);
   }
   if (!list.length) return;
-  const mat = applyWindSway(
-    new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-    map, { minY: 0.4, maxY: 2.5, amp: 0.08, freq: 1.5, key: 'banana', foliageMinY: 0.8 }
-  );
-  const mesh = new THREE.InstancedMesh(makeBananaModel(isLow), mat, list.length);
-  mesh.matrixAutoUpdate = false;
-  applyTreeVariation(map, mesh, list, { seedOffset: 809, leanMax: 0.05 });
-  map.root.add(mesh);
+  const glbGeo = assetLoader.getTreeGeometry('banana');
+  if (glbGeo) {
+    buildTreeInstances(map, glbGeo, list, {
+      key: 'banana',
+      castShadow: false,
+      registerOcclusion: false,
+      variation: { seedOffset: 809, leanMax: 0.05 }
+    });
+  } else {
+    const mat = applyWindSway(
+      new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
+      map, { minY: 0.4, maxY: 2.5, amp: 0.08, freq: 1.5, key: 'banana', foliageMinY: 0.8 }
+    );
+    const mesh = new THREE.InstancedMesh(makeBananaModel(isLow), mat, list.length);
+    mesh.matrixAutoUpdate = false;
+    applyTreeVariation(map, mesh, list, { seedOffset: 809, leanMax: 0.05 });
+    map.root.add(mesh);
+  }
   map.addContactShadows(list.map((t) => [t.x, t.z, t.s * 1.5, t.s * 1.5]), 'banana');
   addTrunkGroundRing(map, list, { trunkRadius: 0.75, perTree: 4, seedOffset: 811 });
 }
@@ -97,15 +109,25 @@ export function bamboos(map, { count = 6 } = {}) {
     map.placed.push([x, z, 1.3 * s]);
   }
   if (!list.length) return;
-  const mat = applyWindSway(
-    new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-    map, { minY: 1.0, maxY: 6.5, amp: 0.08, freq: 1.5, key: 'bamboo', foliageMinY: 3.8 }
-  );
-  const mesh = new THREE.InstancedMesh(makeBambooModel(isLow), mat, list.length);
-  mesh.castShadow = !isLow;
-  mesh.matrixAutoUpdate = false;
-  registerTreeMesh(map, mesh, applyTreeVariation(map, mesh, list, { seedOffset: 823, leanMax: 0.04 }));
-  map.root.add(mesh);
+  const glbGeo = assetLoader.getTreeGeometry('bamboo');
+  if (glbGeo) {
+    buildTreeInstances(map, glbGeo, list, {
+      key: 'bamboo',
+      castShadow: true,
+      registerOcclusion: true,
+      variation: { seedOffset: 823, leanMax: 0.04 }
+    });
+  } else {
+    const mat = applyWindSway(
+      new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
+      map, { minY: 1.0, maxY: 6.5, amp: 0.08, freq: 1.5, key: 'bamboo', foliageMinY: 3.8 }
+    );
+    const mesh = new THREE.InstancedMesh(makeBambooModel(isLow), mat, list.length);
+    mesh.castShadow = !isLow;
+    mesh.matrixAutoUpdate = false;
+    registerTreeMesh(map, mesh, applyTreeVariation(map, mesh, list, { seedOffset: 823, leanMax: 0.04 }));
+    map.root.add(mesh);
+  }
   map.addContactShadows(list.map((t) => [t.x, t.z, t.s * 1.4, t.s * 1.4]), 'bamboo');
   addTrunkGroundRing(map, list, { trunkRadius: 0.7, perTree: 5, seedOffset: 829 });
 }

@@ -1,8 +1,8 @@
 # Project Context: Divyastra
 
 ## Code Files
-- `divyastra/src/config/assets.js`: Optional asset manifest slot mappings for spell icons, hero/prop `.glb` models, SFX (`.ogg`), and BGM.
-- `divyastra/src/core/AssetLoader.js`: Startup loader caching GLTF models, audio buffers, and Image/SVG icons with silent procedural fallback.
+- `divyastra/src/config/assets.js`: Optional asset manifest slot mappings for spell icons, hero/prop/tree `.glb` models (`BIOME_TREES`), SFX (`.ogg`), and BGM.
+- `divyastra/src/core/AssetLoader.js`: Startup loader caching GLTF models (one load per file), extracted tree geometries, audio buffers, and Image/SVG icons with silent procedural fallback.
 - `divyastra/public/CREDITS.md`: Asset attribution and license documentation table.
 - `divyastra/src/main.js`: Entry point, system/manager wiring, lightweight animate loop (under 150 lines).
 - `divyastra/src/core/SpawnManager.js`: Chest, crystal, bush, and bot spawning/cleanup, bot ring coordinates, loot drops.
@@ -22,10 +22,11 @@
 - `divyastra/src/maps/kit/vegWind.js`: `onBeforeCompile` vertex-shader wind sway (1.5 Hz, 0.08 amp) and 4x4 Bayer dithered foliage discard near camera/player ray (trunks stay solid) for MEDIUM/HIGH.
 - `divyastra/src/maps/kit/vegGround.js`: Deterministic per-instance tree variation (Y rotation, 0.85-1.2 scale, slight lean, +/-8% hue/brightness tint) and MEDIUM/HIGH trunk-base fallen-leaf/grass-tuft rings.
 - `divyastra/src/maps/kit/vegTreeHelpers.js`: Shared tree builders (`withVerticalGradient`, `withBarkStripes` with 0.84 bark stripe shading, `jitterGeo`, `buildBranches`, `makeLeafVariants`, `buildCanopyBlobs`) for 3-green+accent canopies, bark stripes, and 5-sided branches.
-- `divyastra/src/maps/kit/vegTrees.js`: Instanced banyans (3-4 fused lighter trunks `0x8E6238`/`0xB0804A`, buttress flares, 10-12 aerial roots, 6-8 branches, 14-18 fuller leaf-cluster blobs at 1.45-2.25 scale, flatY 0.8) and pines (re-exports `vegPalmsCacti.js`, `treeOcclusion.js`, and gradient/jitter helpers).
-- `divyastra/src/maps/kit/vegPalmsCacti.js`: Instanced palms and saguaro cacti split out from `vegTrees.js`.
-- `divyastra/src/maps/kit/vegVariety.js`: Instanced Peepal/Neem (round dome with fuller 1.25-1.9 blobs, drooping edge clusters, 5-6 branches) and Acacia/Gulmohar (3-4 ragged flat layers at 1.35-2.0 scale, flatY 0.6, forked branches, red-orange blossom accents); re-exports `vegClumps.js`.
-- `divyastra/src/maps/kit/vegClumps.js`: Instanced drooping-leaf banana clumps and tall thin water-side bamboo clusters split out from `vegVariety.js`.
+- `divyastra/src/maps/kit/vegGlb.js`: Shared GLB tree geometry extractor (`extractTreeGeometry`), `manifest.json` collision-radius cache (`loadTreeManifest`, `getTreeRadius`), and `InstancedMesh` builder (`buildTreeInstances`) with `vertexColors`, `flatShading`, `applyWindSway`, and dithered foliage fade.
+- `divyastra/src/maps/kit/vegTrees.js`: Instanced `banyans` (`banyan`/`banyan_snow` GLBs) and `pines` (`pine_snow` GLB) using `manifest.json` `collisionRadius * scale` for `treeSpots` with procedural fallback (re-exports `vegPalmsCacti.js`, `treeOcclusion.js`, and gradient/jitter helpers).
+- `divyastra/src/maps/kit/vegPalmsCacti.js`: Instanced `palms` (`palm_coconut`/`palm_date` GLBs with procedural fallback) and procedural saguaro `cacti`.
+- `divyastra/src/maps/kit/vegVariety.js`: Instanced biome-mapped `peepalNeem` (`peepal`, `neem`, `mango`, `tamarind`, `tree_autumn`, `tree_dead` GLBs) and `gulmohars` (`gulmohar`, `acacia`, `tree_autumn` GLBs) with procedural fallback; re-exports `vegClumps.js`.
+- `divyastra/src/maps/kit/vegClumps.js`: Instanced `bananas` (`banana_clump` GLB) and water-side `bamboos` (`bamboo_clump` GLB) with procedural fallback.
 - `divyastra/src/maps/kit/stoneMaterial.js`: Warm sandstone material (`#C9A877`) with weathered/moss vertex colors, shared 128px tiling noise texture, brass/gold (`#D9A441`), carved bands, and swaying banner materials.
 - `divyastra/src/maps/kit/templeParts.js`: Merged `BufferGeometry` builders for carved lotus-capital pillars, torana gateways, shikhara shrines, stepped platforms, deepastambha lamp pillars, and ~200-tri Nandi statues.
 - `divyastra/src/systems/ArenaInteractables.js`: Interactive arena objects (Prana Vayu wind pads, Surya Mirror pillars, Agni Kund braziers) with cooldowns and reflection.

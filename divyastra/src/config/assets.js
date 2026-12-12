@@ -59,6 +59,25 @@ export const ASSET_PATHS = {
     health_orb: 'public/models/props/health_orb.glb'
   },
 
+  // Tree 3D models per species key (.glb in public/models/trees/)
+  trees: {
+    banyan: 'public/models/trees/banyan.glb',
+    peepal: 'public/models/trees/peepal.glb',
+    neem: 'public/models/trees/neem.glb',
+    gulmohar: 'public/models/trees/gulmohar.glb',
+    acacia: 'public/models/trees/acacia.glb',
+    banana: 'public/models/trees/banana_clump.glb',
+    bamboo: 'public/models/trees/bamboo_clump.glb',
+    palm_coconut: 'public/models/trees/palm_coconut.glb',
+    palm_date: 'public/models/trees/palm_date.glb',
+    pine_snow: 'public/models/trees/pine_snow.glb',
+    banyan_snow: 'public/models/trees/banyan_snow.glb',
+    tree_autumn: 'public/models/trees/tree_autumn.glb',
+    tree_dead: 'public/models/trees/tree_dead.glb',
+    mango: 'public/models/trees/mango.glb',
+    tamarind: 'public/models/trees/tamarind.glb'
+  },
+
   // Sound effects per sound key (.mp3 in public/audio/)
   sfx: {
     cast_fire: 'public/audio/cast_fire.mp3',
@@ -105,4 +124,11 @@ export const HERO_FACING_OFFSET = {
   agni: 0,
   jala: 0,
   prithvi: 0
+};
+
+export const BIOME_TREES = {
+  grass: ['banyan', 'peepal', 'neem', 'gulmohar', 'acacia', 'banana', 'bamboo', 'mango', 'tamarind'],
+  autumn: ['banyan', 'peepal', 'gulmohar', 'tree_autumn', 'tree_dead'],
+  snow: ['pine_snow', 'banyan_snow', 'tree_dead'],
+  desert: ['palm_coconut', 'palm_date', 'neem', 'tree_dead']
 };

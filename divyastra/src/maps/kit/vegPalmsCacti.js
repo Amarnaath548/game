@@ -3,6 +3,8 @@ import { part, partQ, withColor, merge, lambert, put } from './geo.js';
 import { registerTreeMesh } from './treeOcclusion.js';
 import { applyWindSway } from './vegWind.js';
 import { applyTreeVariation, addTrunkGroundRing } from './vegGround.js';
+import { buildTreeInstances, groupBySpecies } from './vegGlb.js';
+import { assetLoader } from '../../core/AssetLoader.js';
 
 function makePalmModel(trunkCol, frondColors) {
   const trunkParts = [];
@@ -40,7 +42,7 @@ function makePalmModel(trunkCol, frondColors) {
   return merge([tGeo, ...frondParts]);
 }
 
-export function palms(map, { groves, trunk, fronds, minH = 8.5, maxH = 13 }) {
+export function palms(map, { groves, trunk, fronds, minH = 8.5, maxH = 13, models = ['palm_coconut', 'palm_date'] }) {
   const spots = [];
   groves.forEach(([cx, cz, n, spread]) => {
     let tries = 0, added = 0;
@@ -53,22 +55,39 @@ export function palms(map, { groves, trunk, fronds, minH = 8.5, maxH = 13 }) {
       added++;
     }
   });
-  const palmGeo = makePalmModel(trunk, fronds);
-  const mat = applyWindSway(
-    new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
-    map,
-    { minY: 2.0, maxY: 10.0, amp: 0.08, freq: 1.5, key: 'palm', foliageMinY: 8.2 }
-  );
-  const mesh = new THREE.InstancedMesh(palmGeo, mat, spots.length);
-  mesh.castShadow = map.qualityTier !== 'LOW';
-  mesh.matrixAutoUpdate = false;
-  const items = spots.map(([x, z, h, ry]) => {
+  if (!spots.length) return;
+
+  const items = spots.map(([x, z, h, ry], idx) => {
+    const species = models[idx % models.length];
+    const s = h / 10;
+    const colR = assetLoader.getTreeRadius(species, 0.5);
     map.placed.push([x, z, 1.8]);
-    (map.treeSpots ??= []).push([x, z, 1.8, 0.5]);
-    return { x, z, s: h / 10, ry };
+    (map.treeSpots ??= []).push([x, z, 1.8, colR * s]);
+    return { x, z, s, ry, species };
   });
-  registerTreeMesh(map, mesh, applyTreeVariation(map, mesh, items, { seedOffset: 751, leanMax: 0.06, keepBaseScale: true }));
-  map.root.add(mesh);
+
+  let gi = 0;
+  for (const [species, group] of groupBySpecies(items)) {
+    const glbGeo = assetLoader.getTreeGeometry(species);
+    if (glbGeo) {
+      buildTreeInstances(map, glbGeo, group, {
+        key: species,
+        variation: { seedOffset: 751 + gi * 13, leanMax: 0.06, keepBaseScale: true }
+      });
+    } else {
+      const mat = applyWindSway(
+        new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, flatShading: true }),
+        map,
+        { minY: 2.0, maxY: 10.0, amp: 0.08, freq: 1.5, key: 'palm', foliageMinY: 8.2 }
+      );
+      const mesh = new THREE.InstancedMesh(makePalmModel(trunk, fronds), mat, group.length);
+      mesh.castShadow = map.qualityTier !== 'LOW';
+      mesh.matrixAutoUpdate = false;
+      registerTreeMesh(map, mesh, applyTreeVariation(map, mesh, group, { seedOffset: 751 + gi * 13, leanMax: 0.06, keepBaseScale: true }));
+      map.root.add(mesh);
+    }
+    gi++;
+  }
   map.addContactShadows(spots.map(([x, z, h]) => [x, z, h * 0.28, h * 0.28]), 'palms');
   addTrunkGroundRing(map, items, { trunkRadius: 0.85, perTree: 4, seedOffset: 757 });
 }
