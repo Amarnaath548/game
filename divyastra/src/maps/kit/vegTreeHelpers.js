@@ -57,7 +57,7 @@ export function withBarkStripes(geo, botHex, topHex, yMin = 0, yMax = 5) {
   const colors = new Float32Array(count * 3);
   _cBot.setHex(botHex);
   _cTop.setHex(topHex);
-  _cDark.copy(_cBot).multiplyScalar(0.68);
+  _cDark.copy(_cBot).multiplyScalar(0.84);
   const invSpan = 1 / Math.max(0.001, yMax - yMin);
 
   for (let i = 0; i < count; i++) {

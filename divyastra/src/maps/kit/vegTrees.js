@@ -54,8 +54,8 @@ function makeAerialRoots(count, rootBot, rootTop, isLow) {
 }
 
 function makeBanyanModel(pal, { isLow = false, withRoots = true } = {}) {
-  const trunkBot = pal.trunkBot ?? pal.trunk ?? 0x7A5230;
-  const trunkTop = pal.trunkTop ?? 0x9A6B3C;
+  const trunkBot = pal.trunkBot ?? pal.trunk ?? 0x8E6238;
+  const trunkTop = pal.trunkTop ?? 0xB0804A;
   const parts = [makeBanyanTrunk(trunkBot, trunkTop, isLow)];
 
   if (withRoots) {
@@ -101,10 +101,10 @@ function makeBanyanModel(pal, { isLow = false, withRoots = true } = {}) {
 
   const innerCount = Math.min(clusters.length, isLow ? 0 : 10);
   if (innerCount > 0) {
-    parts.push(...buildCanopyBlobs(clusters.slice(0, innerCount), vHi, { seed: 501, scaleRange: [0.75, 1.18], flatY: 0.82 }));
+    parts.push(...buildCanopyBlobs(clusters.slice(0, innerCount), vHi, { seed: 501, scaleRange: [1.55, 2.25], flatY: 0.8 }));
   }
   if (innerCount < clusters.length) {
-    parts.push(...buildCanopyBlobs(clusters.slice(innerCount), vLo, { seed: 601, scaleRange: [0.68, 1.15], flatY: 0.82 }));
+    parts.push(...buildCanopyBlobs(clusters.slice(innerCount), vLo, { seed: 601, scaleRange: [1.45, 2.15], flatY: 0.8 }));
   }
   return merge(parts);
 }

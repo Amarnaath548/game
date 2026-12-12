@@ -51,8 +51,8 @@ function makePeepalModel(isLow, pal = {}) {
 
   const parts = [trunk, buildBranches(branchSpecs, trunkBot, trunkTop, 5.4)];
   const hiCount = isLow ? 0 : Math.min(10, clusters.length);
-  if (hiCount > 0) parts.push(...buildCanopyBlobs(clusters.slice(0, hiCount), vHi, { seed: 731, scaleRange: [0.68, 1.15] }));
-  if (hiCount < clusters.length) parts.push(...buildCanopyBlobs(clusters.slice(hiCount), vLo, { seed: 741, scaleRange: [0.65, 1.15] }));
+  if (hiCount > 0) parts.push(...buildCanopyBlobs(clusters.slice(0, hiCount), vHi, { seed: 731, scaleRange: [1.3, 1.9] }));
+  if (hiCount < clusters.length) parts.push(...buildCanopyBlobs(clusters.slice(hiCount), vLo, { seed: 741, scaleRange: [1.25, 1.85] }));
   return merge(parts);
 }
 
@@ -123,8 +123,8 @@ function makeGulmoharModel(isLow, pal = {}) {
   const clusters = layerList.map(([a, r, y]) => [Math.cos(a) * r, y, Math.sin(a) * r, 1.08, 0.56]);
   const parts = [trunk, buildBranches(branchSpecs, trunkBot, trunkTop, 5.2)];
   const hiCount = isLow ? 0 : 9;
-  if (hiCount > 0) parts.push(...buildCanopyBlobs(clusters.slice(0, hiCount), vHi, { seed: 811, scaleRange: [0.75, 1.2], flatY: 0.58 }));
-  if (hiCount < clusters.length) parts.push(...buildCanopyBlobs(clusters.slice(hiCount), vLo, { seed: 821, scaleRange: [0.7, 1.18], flatY: 0.58 }));
+  if (hiCount > 0) parts.push(...buildCanopyBlobs(clusters.slice(0, hiCount), vHi, { seed: 811, scaleRange: [1.4, 2.0], flatY: 0.6 }));
+  if (hiCount < clusters.length) parts.push(...buildCanopyBlobs(clusters.slice(hiCount), vLo, { seed: 821, scaleRange: [1.35, 1.95], flatY: 0.6 }));
 
   if (isLow) {
     const dotGeo = withVerticalGradient(new THREE.IcosahedronGeometry(0.4, 0), 0xD93814, 0xFF8C24, 0xFFB040, -0.4, 0.4, 0xFF6B2B);
