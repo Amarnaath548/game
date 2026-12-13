@@ -22,12 +22,12 @@ export class BannerManager {
     this.killHistory[killerName] = history;
 
     if (history.count >= 2) {
-      let title = 'DOUBLE KILL!';
-      if (history.count === 3) title = 'TRIPLE KILL!';
-      else if (history.count === 4) title = 'QUADRA KILL!';
-      else if (history.count >= 5) title = 'RAMPAGE!';
+      let title = 'DOUBLE VICTORY!';
+      if (history.count === 3) title = 'TRIPLE VICTORY!';
+      else if (history.count === 4) title = 'ASTRA STORM!';
+      else if (history.count >= 5) title = 'UNSTOPPABLE!';
 
-      const sub = isPlayer ? 'You are on a streak!' : `${killerName} is dominating!`;
+      const sub = isPlayer ? 'You are on a streak!' : `${killerName} is ascendant!`;
       this.showKillBanner(title, sub, isPlayer);
       if (isPlayer) window.__sound?.playMultiKill?.();
     }

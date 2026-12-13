@@ -71,7 +71,7 @@ export class SpellbookView {
         } else {
           const starCount = entry.stars || 0;
           const nextMs = this.spellbook.getNextMilestone(entry.kills);
-          const progressText = nextMs ? `${entry.kills} / ${nextMs} kills` : `${entry.kills} kills (MAX)`;
+          const progressText = nextMs ? `${entry.kills} / ${nextMs} Victories` : `${entry.kills} Victories (MAX)`;
           const isNewEntry = Boolean(entry.isNew || entry.kills === 0);
           if (isNewEntry) card.style.position = 'relative';
           const newBadge = isNewEntry

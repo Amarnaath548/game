@@ -17,7 +17,7 @@ export class TopRightHUD {
           <img src="./lobby/icon_gem.png" class="counter-currency-img" alt="Gems" />
           <span id="match-gems-count" class="counter-num">0</span>
         </div>
-        <div class="top-counter-pill dv-panel" id="counter-kills">
+        <div class="top-counter-pill dv-panel" id="counter-kills" title="Victories" aria-label="Victories">
           ${iconSkull(14)}
           <span id="match-kills-count" class="counter-num">0</span>
         </div>

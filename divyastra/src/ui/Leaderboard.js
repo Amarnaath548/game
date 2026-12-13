@@ -14,6 +14,7 @@ export class Leaderboard {
         <span class="leaderboard-title">${iconCrown(14)} LEADERS</span>
         <span class="leaderboard-alive">${iconPeople(13)} <span id="alive-count">12</span></span>
       </div>
+      <div class="leaderboard-cols"><span>RIVAL</span><span>WINS</span></div>
       <div id="leaderboard-rows" class="leaderboard-rows"></div>
     `;
     this.rowsContainer = this.container.querySelector('#leaderboard-rows');
@@ -50,7 +51,7 @@ export class Leaderboard {
     while (this.rowEls.length < top5.length) {
       const row = document.createElement('div');
       row.className = 'leaderboard-row';
-      row.innerHTML = `<span class="lb-name-col"><span class="lb-rank"></span><span class="lb-name"></span></span><span class="lb-score"></span>`;
+      row.innerHTML = `<span class="lb-name-col"><span class="lb-rank"></span><span class="lb-name"></span></span><span class="lb-score" title="Wins"></span>`;
       this.rowsContainer.appendChild(row);
       this.rowEls.push(row);
     }

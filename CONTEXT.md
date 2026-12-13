@@ -71,7 +71,7 @@
 - `divyastra/src/ui/UIManager.js`: Lobby tabs, HUD, pointer-lock coordination, and spell bar wiring.
 - `divyastra/src/ui/SettingsView.js`: Settings popover controller for quality, camera view, audio volume sliders, and live `Look sensitivity` slider (50%–250%, stored in `divyastra_look_sens`).
 - `divyastra/src/ui/PickFlow.js`: Sequential element and upgrade level-up pick flow coordinator.
-- `divyastra/src/ui/Banners.js`: Animated multi-kill banners (Double, Triple, Rampage) and zone transition toasts.
+- `divyastra/src/ui/Banners.js`: Animated multi-victory banners (Double Victory, Triple Victory, Astra Storm, Unstoppable) and zone transition toasts.
 - `divyastra/src/ui/HeroSelectView.js` & `divyastra/src/ui/HeroDetailView.js`: Redesigned 3-column Heroes modal with medallion roster, focused portrait, XP/gold level-up button, and 6 stat bars (including Cooldown).
 - `divyastra/src/ui/FloatingBarSystem.js`: 2D overhead projected health bars and Lv N tags for bots.
 - `divyastra/src/ui/DamageNumbers.js`: Pooled 2D floating combat damage numbers over targets.
@@ -90,7 +90,7 @@
 - `divyastra/src/systems/SpellEffects.js`: Pooled special spell shapes (Radials, Waves, Hazard Zones, and Lightning Beams) with hit checks and lifecycle management.
 - `divyastra/src/ui/ElementPicker.js`: In-match non-pausing 3-card elemental level-up picker with spell outcome previews and 5s auto-pick fallback.
 - `divyastra/src/core/SpellbookManager.js`: Spellbook mastery progression state in localStorage, unlock/milestone tracking, stars, and damage bonus lookup.
-- `divyastra/src/ui/SpellbookView.js`: Lobby GRANTH tab renderer displaying all 19 spells grouped by tier with mastery stars and kill progress.
+- `divyastra/src/ui/SpellbookView.js`: Lobby GRANTH tab renderer displaying all 19 spells grouped by tier with mastery stars and victory progress.
 
 ## Completed Features
 - 2.5D/3D Battle Royale on 120u arena with 11 bots, 19 mythological Mantra/Shastra/Astra spells, 4-phase storm, bushes stealth, chests, and barrels.
@@ -133,6 +133,20 @@
   }
   ```
   - `height`: asset height in meters; `collisionRadius`: `0.4 *` widest footprint radius (trunk base for trees, plinth/base for statues).
+
+## Combat Wording (Player-Visible Only)
+Internal variable/function/CSS/localStorage/event/sound/achievement IDs (`kills`, `killFeed`, `recordKill`, etc.) remain unchanged; only player-visible UI copy uses the mythological terminology below:
+
+| Old Copy | New Copy | Where Shown |
+|---|---|---|
+| `X KILLED Y` | `X DEFEATED Y` (red verb) | `KillFeed.js` |
+| `DOUBLE KILL!` | `DOUBLE VICTORY!` | `Banners.js` (2-streak) |
+| `TRIPLE KILL!` | `TRIPLE VICTORY!` | `Banners.js` (3-streak) |
+| `QUADRA KILL!` | `ASTRA STORM!` | `Banners.js` (4-streak) |
+| `RAMPAGE!` | `UNSTOPPABLE!` | `Banners.js` (5+ streak) |
+| `X is dominating!` | `X is ascendant!` | `Banners.js` |
+| `kills` | `Victories` (`Wins` in tight columns) | `TopRightHUD.js`, `Leaderboard.js`, `SpellbookView.js`, `EndGameModal.js` |
+| `Get N kills in total` / `eliminated` / `Enemies` | `Defeat N rivals` / `defeated` / `Rivals` | `QuestManager.js`, `EndGameModal.js`, `Leaderboard.js`, `levels.js`, `EndlessManager.js` |
 
 ## Gotchas
 - Vite CSS `url()` resolves relative to the CSS file, whereas `public/` assets must use absolute `/ui/...` paths.

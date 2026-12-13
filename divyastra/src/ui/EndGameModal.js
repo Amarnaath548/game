@@ -36,14 +36,14 @@ export function showEndGameModal(ctx) {
       : `<span class="title-loss">DEFEAT</span>`;
     endSubtitle.textContent = campRes.completed
       ? (campRes.won ? 'Sanctum Champion! All rivals fallen.' : `Mission complete! Achieved rank #${place}.`)
-      : `${heroName} eliminated at rank #${place}. Required: top ${campRes.completeRank}.`;
+      : `${heroName} defeated at rank #${place}. Required: top ${campRes.completeRank}.`;
   } else {
     endTitle.innerHTML = isVictory
       ? `<span class="title-win">VICTORY</span>`
       : `<span class="title-loss">DEFEAT</span>`;
     endSubtitle.textContent = isVictory
       ? `Glory to ${heroName}! Sanctum Champion.`
-      : `${heroName} eliminated at rank #${place} of 12.`;
+      : `${heroName} defeated at rank #${place} of 12.`;
   }
 
   const cardEl = endModal.querySelector('.end-modal-card');
@@ -96,9 +96,9 @@ export function showEndGameModal(ctx) {
 
   if (statsEl) {
     if (isEndless) {
-      statsEl.innerHTML = `${devHtml}${endlessPill}<div class="stat-pill">Score: <b>${endlessRes.score.toLocaleString()}</b></div><div class="stat-pill">Time: <b>${formatEndlessTime(endlessRes.survivalTime)}</b></div><div class="stat-pill">${paintIcon('skull', 13)} <b>${kills}</b></div><div class="stat-pill">Tier: <b>${endlessRes.tier}</b></div>${newSpellHtml}${starHtml}`;
+      statsEl.innerHTML = `${devHtml}${endlessPill}<div class="stat-pill">Score: <b>${endlessRes.score.toLocaleString()}</b></div><div class="stat-pill">Time: <b>${formatEndlessTime(endlessRes.survivalTime)}</b></div><div class="stat-pill" title="Victories">${paintIcon('skull', 13)} <b>${kills}</b> Victories</div><div class="stat-pill">Tier: <b>${endlessRes.tier}</b></div>${newSpellHtml}${starHtml}`;
     } else {
-      statsEl.innerHTML = `${devHtml}<div class="stat-pill">${paintIcon('crown', 13)} <b>#${place}</b></div><div class="stat-pill">${paintIcon('skull', 13)} <b>${kills}</b></div>${unlockedHtml}${questHtml}${newSpellHtml}${starHtml}`;
+      statsEl.innerHTML = `${devHtml}<div class="stat-pill">${paintIcon('crown', 13)} <b>#${place}</b></div><div class="stat-pill" title="Victories">${paintIcon('skull', 13)} <b>${kills}</b> Victories</div>${unlockedHtml}${questHtml}${newSpellHtml}${starHtml}`;
     }
   }
 

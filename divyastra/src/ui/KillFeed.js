@@ -30,7 +30,7 @@ export class KillFeed {
 
     const actionSpan = document.createElement('span');
     actionSpan.className = 'kill-feed-action-red';
-    actionSpan.textContent = ' KILLED ';
+    actionSpan.textContent = ' DEFEATED ';
 
     const vSpan = document.createElement('span');
     vSpan.className = isVictimPlayer ? 'kill-feed-player' : 'kill-feed-actor';

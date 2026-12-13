@@ -23,7 +23,7 @@ function generateDailyQuests(dateStr) {
   const pool = [
     () => {
       const target = Math.floor(rng() * 6) + 3;
-      return { type: 'kills', text: `Get ${target} kills in total`, target, goldReward: 30 + (target - 3) * 10 };
+      return { type: 'kills', text: `Defeat ${target} rivals`, target, goldReward: 30 + (target - 3) * 10 };
     },
     () => ({ type: 'win', text: 'Win a match', target: 1, goldReward: 100 }),
     () => ({ type: 'top3', text: 'Finish in the top 3', target: 1, goldReward: 60 }),
