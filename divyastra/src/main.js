@@ -144,7 +144,7 @@ const origShowPerkCards = ui.showPerkCards.bind(ui);
 ui.showPerkCards = (...args) => { input.releaseMouse(); origShowPerkCards(...args); };
 const origShowEndGame = ui.showEndGame.bind(ui);
 ui.showEndGame = (...args) => { input.releaseMouse(); tutorialHints.onMatchEnd(); origShowEndGame(...args); };
-const settingsView = new SettingsView(sceneManager, sound, lockMouseIfThirdPerson);
+const settingsView = new SettingsView(sceneManager, sound, lockMouseIfThirdPerson, input.look);
 document.addEventListener('click', (e) => {
   if (e.target.closest('.gm-btn, #lobby-screen button')) sound.playUiClick?.();
 });

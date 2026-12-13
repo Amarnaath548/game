@@ -68,6 +68,18 @@
 .settings-icon-btn.muted .dv-icon { opacity: 0.5; }
 
 /* CUSTOM RANGE SLIDERS */
+.slider-val-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.slider-val-label {
+  min-width: 36px;
+  text-align: right;
+  font-size: 11px;
+  font-weight: 700;
+  color: #E3B04B;
+}
 .vol-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -79,6 +91,9 @@
   outline: none;
   cursor: pointer;
   margin: 0;
+}
+.vol-slider.vol-slider--narrow {
+  width: 98px;
 }
 .vol-slider::-webkit-slider-thumb {
   -webkit-appearance: none;

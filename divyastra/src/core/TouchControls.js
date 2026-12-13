@@ -60,6 +60,7 @@ export function bindTouchControls(input) {
   let rightId = null;
   let rightOrigin = { x: 0, y: 0 };
   let rightLast = { x: 0, y: 0 };
+  let rightLastTime = 0;
   let castStartTime = 0;
   let castMaxMove = 0;
 
@@ -76,7 +77,8 @@ export function bindTouchControls(input) {
         rightId = touch.identifier;
         rightOrigin = { x: touch.clientX, y: touch.clientY };
         rightLast = { x: touch.clientX, y: touch.clientY };
-        castStartTime = performance.now();
+        rightLastTime = performance.now();
+        castStartTime = rightLastTime;
         castMaxMove = 0;
         rightBase.style.display = 'block';
         rightBase.style.left = `${rightOrigin.x}px`;
@@ -99,7 +101,10 @@ export function bindTouchControls(input) {
         if (dist > castMaxMove) castMaxMove = dist;
         if (input.chase) {
           // Third person: dragging while firing also turns the camera
-          input.look.addDelta(touch.clientX - rightLast.x, touch.clientY - rightLast.y);
+          const now = performance.now();
+          const dtMs = Math.max(now - rightLastTime, 1);
+          rightLastTime = now;
+          input.look.addDelta(touch.clientX - rightLast.x, touch.clientY - rightLast.y, true, dtMs);
           rightLast = { x: touch.clientX, y: touch.clientY };
         }
         rightKnob.style.transform = `translate(${Math.cos(angle) * clamped}px, ${Math.sin(angle) * clamped}px)`;

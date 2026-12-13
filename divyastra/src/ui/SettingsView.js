@@ -1,17 +1,21 @@
 import '../settings.css';
 import { QUALITY_PRESETS, saveQuality } from '../config/quality.js';
 import { getSavedCamDistance, saveCamDistance } from '../core/CameraZoom.js';
+import { getSavedLookSens, saveLookSens } from '../core/LookControl.js';
 import { iconFullscreen, iconClose } from './icons.js';
 
 export class SettingsView {
-  constructor(sceneManager, sound = null, onLockMouse = null) {
+  constructor(sceneManager, sound = null, onLockMouse = null, lookControl = null) {
     this.sceneManager = sceneManager;
     this.sound = sound;
     this.onLockMouse = onLockMouse;
+    this.lookControl = lookControl;
     this.selectEl = document.getElementById('quality-select');
     this.camSelectEl = document.getElementById('camera-select');
     this.sfxSlider = document.getElementById('sfx-vol-slider');
     this.musicSlider = document.getElementById('music-vol-slider');
+    this.lookSensSlider = document.getElementById('look-sens-slider');
+    this.lookSensValEl = document.getElementById('look-sens-val');
     this.restartNoticeEl = document.getElementById('quality-restart-notice');
     this.init();
   }
@@ -40,6 +44,15 @@ export class SettingsView {
     this.bindSlider(this.sfxSlider, this.sound ? this.sound.sfxVol : 0.8, (v) => this.sound?.setSfxVolume(v));
     this.bindSlider(this.musicSlider, this.sound ? this.sound.musicVol : 0.5, (v) => this.sound?.setMusicVolume(v));
 
+    const initialSensPct = Math.round((this.lookControl ? this.lookControl.sensitivity : getSavedLookSens()) * 100);
+    if (this.lookSensValEl) this.lookSensValEl.textContent = `${initialSensPct}%`;
+    this.bindSlider(this.lookSensSlider, initialSensPct, (pct) => {
+      const mult = pct / 100;
+      if (this.lookSensValEl) this.lookSensValEl.textContent = `${Math.round(pct)}%`;
+      saveLookSens(mult);
+      this.lookControl?.setSensitivity(mult);
+    });
+
     if (this.restartNoticeEl) {
       this.restartNoticeEl.addEventListener('click', () => window.location.reload());
     }
@@ -53,8 +66,12 @@ export class SettingsView {
 
   bindSlider(slider, initialVal, onUpdate) {
     if (!slider) return;
+    const min = parseFloat(slider.min || '0');
+    const max = parseFloat(slider.max || '1');
+    const span = max - min || 1;
     const updateFill = (val) => {
-      slider.style.setProperty('--pct', `${Math.round(val * 100)}%`);
+      const pct = Math.max(0, Math.min(100, Math.round(((val - min) / span) * 100)));
+      slider.style.setProperty('--pct', `${pct}%`);
     };
     slider.value = initialVal;
     updateFill(initialVal);

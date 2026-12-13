@@ -13,7 +13,7 @@
 - `divyastra/src/core/SceneManager.js`: Three.js scene, camera with trauma shake decay, lights, obelisks, biome support, `WorldLandmarks` wiring.
 - `divyastra/src/core/CameraCollision.js`: Third-person camera collision against obstacles, tree trunks, solid manifest-radius banyan trunk clusters (`collisionRadius * scale + MARGIN`, overriding `minDist` so camera never lands inside/against them), and 3D canopy spheres (`width/2 * scale * 0.85` at `height * 0.65 * scale`).
 - `divyastra/src/core/CameraZoom.js`: Camera mode controller (`TOP_DOWN`/`THIRD_PERSON`), chase camera, pitch orbit, dt-independent smoothing, and combat FOV/distance offsets.
-- `divyastra/src/core/LookControl.js`: Manual third-person look controller supporting touch drag, mouse drag/pointer-lock, and Q/E turning with aim assist.
+- `divyastra/src/core/LookControl.js`: Manual third-person look controller with separate touch sensitivity (`0.0085`/`0.0095`) + speed-based flick acceleration (`1 + min(speed, 1.2) * 0.5`), mouse drag/pointer-lock (`0.0042`/`0.005`), cached `divyastra_look_sens` multiplier, Q/E turning, and aim assist.
 - `divyastra/src/core/ShadowFollower.js`: Directional light shadow camera player follower with whole-texel step snapping and orthographic half-size.
 - `divyastra/src/core/BiomeRotation.js`: Biome history storage, rotation, and next biome selection helper.
 - `divyastra/src/core/WorldEnvironment.js`: Ponds with ghat rings and lotus pads, instanced Banyan trees (GRASS) and pines (SNOW), megalith/faceted rocks.
@@ -34,7 +34,7 @@
 - `divyastra/src/maps/kit/structures.js`: `buildAgni` (enclosure wall `r=0.45` collision circles with `blocksProjectiles: false`, `r=1.0` brazier pedestals, `r=1.2` Nandi plinth, `r=0.4` entrance lamps, and walkable entrance steps) and `buildStepwell`.
 - `divyastra/src/systems/ArenaInteractables.js`: Interactive arena objects (Prana Vayu wind pads, Surya Mirror pillars, Agni Kund braziers) with cooldowns and reflection.
 - `divyastra/src/core/InputManager.js`: WASD/mouse/pointer-lock input, camera-relative move/aim, aim assist, and look/touch delegation.
-- `divyastra/src/core/TouchControls.js`: Dual-zone touch joystick, cast/look split-zone, and dash button bindings split out from `InputManager.js`.
+- `divyastra/src/core/TouchControls.js`: Dual-zone touch joystick, cast/look split-zone (passing touch deltas and move timing to `LookControl` for fire-zone turn), and dash button bindings split out from `InputManager.js`.
 - `divyastra/src/core/SoundManager.js`: Audio manager supporting loaded Web Audio buffers with seamless procedural fallback.
 - `divyastra/src/core/MusicManager.js`: Looping BGM manager (`bgm_lobby`, `bgm_match`, `bgm_final`) streamed through media elements (`HTMLAudioElement`) with 1.2s crossfades, 0.35 master scale, 40%/1.5s stinger ducking, and tab-visibility pause.
 - `divyastra/src/core/SpatialAudio.js`: Distance-attenuated, stereo-panned, lowpass-filtered positional audio (`playAt`/`setListener`, 70ms throttle, max 8/frame) used by `SoundManager` and bot melee SFX (`CombatChain.js` with 120ms per-actor swing cooldown); `CameraZoom`/`SceneManager` `snapToTarget` snaps camera at match start before revealing canvas/HUD.
@@ -69,6 +69,7 @@
 - `divyastra/src/systems/ImpactVfx.js`: Elemental impact choreography (Agni/Jala/Prithvi), distance-scaled VFX (>25u), and pooled 0.6s Tier 3 Astra cast columns.
 - `divyastra/src/systems/ZoneSystem.js`: Shrinking storm cylinder, perimeter ring, tick damage.
 - `divyastra/src/ui/UIManager.js`: Lobby tabs, HUD, pointer-lock coordination, and spell bar wiring.
+- `divyastra/src/ui/SettingsView.js`: Settings popover controller for quality, camera view, audio volume sliders, and live `Look sensitivity` slider (50%–250%, stored in `divyastra_look_sens`).
 - `divyastra/src/ui/PickFlow.js`: Sequential element and upgrade level-up pick flow coordinator.
 - `divyastra/src/ui/Banners.js`: Animated multi-kill banners (Double, Triple, Rampage) and zone transition toasts.
 - `divyastra/src/ui/HeroSelectView.js` & `divyastra/src/ui/HeroDetailView.js`: Redesigned 3-column Heroes modal with medallion roster, focused portrait, XP/gold level-up button, and 6 stat bars (including Cooldown).
