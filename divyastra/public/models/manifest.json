@@ -5,120 +5,135 @@
       "category": "trees",
       "path": "trees/banyan.glb",
       "tris": 2388,
-      "height": 12.0,
-      "collisionRadius": 1.356
+      "height": 12,
+      "collisionRadius": 1.356,
+      "width": 12.421
     },
     {
       "name": "peepal",
       "category": "trees",
       "path": "trees/peepal.glb",
       "tris": 1816,
-      "height": 9.0,
-      "collisionRadius": 0.405
+      "height": 9,
+      "collisionRadius": 0.405,
+      "width": 7.426
     },
     {
       "name": "neem",
       "category": "trees",
       "path": "trees/neem.glb",
       "tris": 2136,
-      "height": 9.0,
-      "collisionRadius": 0.359
+      "height": 9,
+      "collisionRadius": 0.359,
+      "width": 7.383
     },
     {
       "name": "gulmohar",
       "category": "trees",
       "path": "trees/gulmohar.glb",
       "tris": 1796,
-      "height": 8.0,
-      "collisionRadius": 0.415
+      "height": 8,
+      "collisionRadius": 0.415,
+      "width": 10.4
     },
     {
       "name": "acacia",
       "category": "trees",
       "path": "trees/acacia.glb",
       "tris": 1804,
-      "height": 8.0,
-      "collisionRadius": 0.299
+      "height": 8,
+      "collisionRadius": 0.299,
+      "width": 9.759
     },
     {
       "name": "banana_clump",
       "category": "trees",
       "path": "trees/banana_clump.glb",
       "tris": 1646,
-      "height": 4.0,
-      "collisionRadius": 0.22
+      "height": 4,
+      "collisionRadius": 0.22,
+      "width": 4.766
     },
     {
       "name": "bamboo_clump",
       "category": "trees",
       "path": "trees/bamboo_clump.glb",
       "tris": 1638,
-      "height": 8.0,
-      "collisionRadius": 0.244
+      "height": 8,
+      "collisionRadius": 0.244,
+      "width": 3.883
     },
     {
       "name": "palm_coconut",
       "category": "trees",
       "path": "trees/palm_coconut.glb",
       "tris": 1936,
-      "height": 9.0,
-      "collisionRadius": 0.268
+      "height": 9,
+      "collisionRadius": 0.268,
+      "width": 5.118
     },
     {
       "name": "palm_date",
       "category": "trees",
       "path": "trees/palm_date.glb",
       "tris": 1844,
-      "height": 7.0,
-      "collisionRadius": 0.236
+      "height": 7,
+      "collisionRadius": 0.236,
+      "width": 3.754
     },
     {
       "name": "pine_snow",
       "category": "trees",
       "path": "trees/pine_snow.glb",
       "tris": 1056,
-      "height": 10.0,
-      "collisionRadius": 0.56
+      "height": 10,
+      "collisionRadius": 0.56,
+      "width": 5.561
     },
     {
       "name": "banyan_snow",
       "category": "trees",
       "path": "trees/banyan_snow.glb",
       "tris": 2868,
-      "height": 12.0,
-      "collisionRadius": 1.349
+      "height": 12,
+      "collisionRadius": 1.349,
+      "width": 12.003
     },
     {
       "name": "tree_autumn",
       "category": "trees",
       "path": "trees/tree_autumn.glb",
       "tris": 1790,
-      "height": 8.0,
-      "collisionRadius": 0.355
+      "height": 8,
+      "collisionRadius": 0.355,
+      "width": 6.808
     },
     {
       "name": "tree_dead",
       "category": "trees",
       "path": "trees/tree_dead.glb",
       "tris": 2498,
-      "height": 7.0,
-      "collisionRadius": 0.407
+      "height": 7,
+      "collisionRadius": 0.407,
+      "width": 3.926
     },
     {
       "name": "mango",
       "category": "trees",
       "path": "trees/mango.glb",
       "tris": 2016,
-      "height": 8.0,
-      "collisionRadius": 0.378
+      "height": 8,
+      "collisionRadius": 0.378,
+      "width": 6.504
     },
     {
       "name": "tamarind",
       "category": "trees",
       "path": "trees/tamarind.glb",
       "tris": 2104,
-      "height": 8.0,
-      "collisionRadius": 0.429
+      "height": 8,
+      "collisionRadius": 0.429,
+      "width": 8.144
     }
   ]
 }

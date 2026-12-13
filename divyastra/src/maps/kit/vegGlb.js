@@ -84,7 +84,7 @@ export function buildTreeInstances(map, geo, items, {
   mesh.castShadow = castShadow && map.qualityTier !== 'LOW';
   mesh.matrixAutoUpdate = false;
   const occ = applyTreeVariation(map, mesh, items, variation);
-  if (registerOcclusion) registerTreeMesh(map, mesh, occ);
+  if (registerOcclusion) registerTreeMesh(map, mesh, occ, getTreeMeta(key));
   map.root.add(mesh);
   return occ;
 }
@@ -123,4 +123,8 @@ export function loadTreeManifest() {
 
 export function getTreeRadius(treeId, fallback = 0.5) {
   return _treeMeta.get(treeId)?.collisionRadius ?? fallback;
+}
+
+export function getTreeMeta(treeId) {
+  return _treeMeta.get(treeId) ?? null;
 }

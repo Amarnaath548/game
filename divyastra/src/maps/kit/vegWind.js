@@ -98,7 +98,7 @@ float bayer4x4(vec2 p) {
           `#include <clipping_planes_fragment>
 if (uTreeFadeEnabled > 0.5 && vTreeLocalY >= ${folY}) {
   float camDist = distance(uCamPos, vTreeWorldPos);
-  float fadeCam = smoothstep(1.5, 5.0, camDist);
+  float fadeCam = smoothstep(1.5, 7.0, camDist);
 
   vec3 camToPlayer = uPlayerPos - uCamPos;
   float segLenSq = dot(camToPlayer, camToPlayer);

@@ -1,5 +1,6 @@
 const MAX_CHECK_DIST_SQ = 14 * 14;
 const TREE_SEG_SKIP_DIST_SQ = 3 * 3;
+const PIVOT_Y = 1.5;
 const MARGIN = 0.5;
 
 function testCircle(cx, cz, r, px, pz, vx, vz, segLenSq, segLen, bestT, maxSegDistSq) {
@@ -24,18 +25,54 @@ function testCircle(cx, cz, r, px, pz, vx, vz, segLenSq, segLen, bestT, maxSegDi
   return tHit < bestT ? tHit : bestT;
 }
 
+function testCanopySphere(cx, cy, cz, r, px, py, pz, vx, vy, vz, segLenSq, segLen, bestT, rayBlock) {
+  if (r <= 0.1) return bestT;
+  const ox = cx - px;
+  const oy = cy - py;
+  const oz = cz - pz;
+  const maxCheck = 14 + r;
+  if (ox * ox + oz * oz > maxCheck * maxCheck) return bestT;
+
+  if (!rayBlock) {
+    const ex = ox - vx;
+    const ey = oy - vy;
+    const ez = oz - vz;
+    if (ex * ex + ey * ey + ez * ez > r * r) return bestT;
+  }
+
+  const tClosest = (ox * vx + oy * vy + oz * vz) / segLenSq;
+  const tClamped = tClosest < 0 ? 0 : (tClosest > 1 ? 1 : tClosest);
+  const nearX = ox - tClamped * vx;
+  const nearY = oy - tClamped * vy;
+  const nearZ = oz - tClamped * vz;
+  if (nearX * nearX + nearY * nearY + nearZ * nearZ > r * r) return bestT;
+
+  const lx = ox - tClosest * vx;
+  const ly = oy - tClosest * vy;
+  const lz = oz - tClosest * vz;
+  const halfChord = Math.sqrt(Math.max(0, r * r - (lx * lx + ly * ly + lz * lz))) / segLen;
+  const tHit = Math.max(0, tClosest - halfChord);
+  return tHit < bestT ? tHit : bestT;
+}
+
 export function resolveCameraDistance(map, playerPos, desiredPos, minDist = 2.6) {
   if (!map || !playerPos || !desiredPos) return 1;
 
   const px = playerPos.x;
+  const py = (playerPos.y ?? 0) + PIVOT_Y;
   const pz = playerPos.z;
   const vx = desiredPos.x - px;
+  const vy = desiredPos.y - py;
   const vz = desiredPos.z - pz;
   const segLenSq = vx * vx + vz * vz;
   if (segLenSq < 1e-6) return 1;
 
+  const isLow = map.qualityTier === 'LOW';
+  const effMinDist = isLow ? Math.min(minDist, 2.5) : minDist;
   const segLen = Math.sqrt(segLenSq);
-  const minFrac = Math.min(1, minDist / segLen);
+  const segLenSq3 = segLenSq + vy * vy;
+  const segLen3 = Math.sqrt(segLenSq3);
+  const minFrac = Math.min(1, effMinDist / segLen);
   let bestT = 1;
 
   const obstacles = map.obstacles;
@@ -50,12 +87,17 @@ export function resolveCameraDistance(map, playerPos, desiredPos, minDist = 2.6)
   if (groups) {
     for (let g = 0; g < groups.length; g++) {
       const grp = groups[g];
-      const count = grp.count;
-      const xs = grp.xs;
-      const zs = grp.zs;
-      const sxs = grp.sxs;
+      const { count, xs, zs, sxs, sys, canopyRadiusFactor, canopyYFactor } = grp;
       for (let i = 0; i < count; i++) {
         bestT = testCircle(xs[i], zs[i], 0.6 * sxs[i], px, pz, vx, vz, segLenSq, segLen, bestT, TREE_SEG_SKIP_DIST_SQ);
+        if (canopyRadiusFactor > 0) {
+          const sx = sxs[i];
+          const sy = sys ? sys[i] : sx;
+          bestT = testCanopySphere(
+            xs[i], canopyYFactor * sy, zs[i], canopyRadiusFactor * sx,
+            px, py, pz, vx, vy, vz, segLenSq3, segLen3, bestT, isLow
+          );
+        }
       }
     }
   }

@@ -230,7 +230,6 @@ function addFallbackBlossoms(map, occ, palette) {
       idx++;
     }
   });
-  registerTreeMesh(map, bMesh, occItems);
   bMesh.instanceMatrix.needsUpdate = true;
   if (bMesh.instanceColor) bMesh.instanceColor.needsUpdate = true;
   bMesh.updateMatrix();
