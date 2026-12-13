@@ -76,9 +76,9 @@
       "name": "pine_snow",
       "category": "trees",
       "path": "trees/pine_snow.glb",
-      "tris": 1560,
+      "tris": 1056,
       "height": 10.0,
-      "collisionRadius": 0.579
+      "collisionRadius": 0.56
     },
     {
       "name": "banyan_snow",

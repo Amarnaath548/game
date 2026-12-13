@@ -34,7 +34,7 @@ export const snowTheme = {
   vegetation(map) {
     pines(map, {
       groves: [[-54, -52, 13, 17], [-20, -78, 5, 8]],
-      green: 0x1E4E3D, white: 0xEFE6D2, trunk: 0x3E3024, solo: 12, scale: [1.2, 1.9]
+      green: 0x3E8A5C, white: 0xF2F7FB, trunk: 0x4A3322, solo: 12, scale: [1.2, 1.9]
     });
     banyans(map, {
       palettes: [{ dark: 0x1E4E3D, mid: 0x2B5E4C, hi: 0x3E6E5E, cap: 0xEFE6D2, trunk: 0x35281E, root: 0x35281E }],

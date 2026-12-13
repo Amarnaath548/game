@@ -34,6 +34,10 @@ export const desertTheme = {
       groves: [[-56, -50, 10, 15], [57, 50, 7, 12]],
       trunk: 0x8F6E42, fronds: [0x6B7A3A, 0x5E6D30, 0x7A8A44]
     });
+    peepalNeem(map, {
+      count: 5,
+      palette: { dark: 0x3D5A2A, hi: 0x6E8A3E, tip: 0x9BB058, trunkBot: 0x7A5A36, trunkTop: 0x9B7648 }
+    });
     rocks(map, {
       clusters: [[-60, -30, 13, 4.6, 6], [48, 62, 13, 4.6, 6], [-30, -80, 5], [72, 48, 6], [84, -34, 6], [-82, 22, 5], [14, 92, 5], [-92, -30, 5], [30, -92, 5], [-26, 96, 5]],
       solo: 22,
@@ -41,10 +45,6 @@ export const desertTheme = {
       accent: { color: 0xB0663C, spots: [[-8, -55], [8, 58], [-55, 8], [56, -8], [-8, 68], [9, -68], [-68, -8], [68, 9]] }
     });
     cacti(map, { color: 0x587834, spots: [[-72, 20], [76, -10], [-44, -64], [-78, 58], [64, -48]], solo: 4 });
-    peepalNeem(map, {
-      count: 5,
-      palette: { dark: 0x3D5A2A, hi: 0x6E8A3E, tip: 0x9BB058, trunkBot: 0x7A5A36, trunkTop: 0x9B7648 }
-    });
     ringWalls(map, { color: 0xB87E52, darkColor: 0x9E6840 });
     agaves(map, { color: 0x7A8A44, tint: 0x5E6D38, solo: 30 });
     tufts(map, { count: 80, colors: [0x9A8E44, 0x827E38, 0xA89B48] });

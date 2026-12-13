@@ -4,6 +4,7 @@ import { registerTreeMesh, updateTreeOcclusion } from './treeOcclusion.js';
 import { applyWindSway } from './vegWind.js';
 import { applyTreeVariation, addTrunkGroundRing } from './vegGround.js';
 import { buildTreeInstances } from './vegGlb.js';
+import { buildPineSnowGeometry } from './pineSnowGeo.js';
 import { assetLoader } from '../../core/AssetLoader.js';
 import {
   withVerticalGradient, withBarkStripes, jitterGeo,
@@ -170,15 +171,12 @@ export function banyans(map, { palettes, feature = [], scatter = 0, scatterPalet
   addTrunkGroundRing(map, trees, { trunkRadius: 1.65, perTree: 7, seedOffset: 401 });
 }
 
-function makePineModel(green, white, trunk, tiers) {
-  const parts = [withColor(new THREE.CylinderGeometry(0.32, 0.52, 2.2, 6, 1, true).translate(0, 1.1, 0), trunk)];
-  const coneGeo = new THREE.ConeGeometry(1.9, 3.1, 8);
-  for (let k = 0; k < tiers; k++) {
-    const r = 1 - k * 0.2, y = 2.5 + k * 2.2, sy = 1 - k * 0.05, rot = k * 0.7;
-    parts.push(partColor(coneGeo, green, [0, y, 0], [0, rot, 0], [r, sy, r]));
-    parts.push(partColor(coneGeo, white, [0, y + 0.34, 0], [0, rot, 0], [r * 0.86, 0.92 - k * 0.05, r * 0.86]));
-  }
-  return merge(parts);
+function makePineModel(green, white, trunk) {
+  return buildPineSnowGeometry({
+    mid: green ?? 0x3E8A5C,
+    snow: white ?? 0xF2F7FB,
+    trunkBot: trunk ?? 0x4A3322
+  });
 }
 
 export function pines(map, { groves, green, white, trunk, solo = 0, tiers = 4, scale = [0.95, 1.55], model = 'pine_snow' }) {
