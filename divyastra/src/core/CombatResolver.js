@@ -198,7 +198,7 @@ export class CombatResolver {
       }
       if (!p.active) return;
       if (p.lobHeight <= 0 && this.arenaInteractables && this.arenaInteractables.reflectProjectile(p)) return;
-      if (p.lobHeight <= 0 && this.sceneManager.obelisks.some((o) => CollisionSystem.checkCircle(p.x, p.z, p.radius, o.x, o.z, o.radius))) {
+      if (p.lobHeight <= 0 && this.sceneManager.obelisks.some((o) => o.blocksProjectiles !== false && CollisionSystem.checkCircle(p.x, p.z, p.radius, o.x, o.z, o.radius))) {
         this.particleSys.spawnImpact(p.x, p.z, 0x888899, 1.2); p.despawn(); return;
       }
       for (const c of chests) {

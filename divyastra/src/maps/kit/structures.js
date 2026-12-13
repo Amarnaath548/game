@@ -55,6 +55,9 @@ export function buildAgni(map) {
     gTileSh.push(part(tile, [cx + 1, 0.347, cz + 1]));
   });
 
+  const c = Math.cos(L.agni.rot), s = Math.sin(L.agni.rot);
+  const toWorld = (lx, lz) => [L.agni.x + lx * c + lz * s, L.agni.z - lx * s + lz * c];
+
   const half = 8.35;
   const addWall = (cx, cz, len, ry) => {
     gStone.push(part(new THREE.BoxGeometry(len, 0.6, 0.7), [cx, 0.5, cz], [0, ry, 0]));
@@ -63,8 +66,17 @@ export function buildAgni(map) {
       gBands.push(part(new THREE.BoxGeometry(len + 0.04, 0.1, 0.76), [cx, 0.74, cz], [0, ry, 0]));
     }
     if (snow) {
-      const c = Math.cos(ry), s = Math.sin(ry);
-      gSnow.push(part(new THREE.BoxGeometry(len * 0.8, 0.14, 0.62), [cx + len * 0.05 * c, 0.87, cz + len * 0.05 * s], [0, ry, 0]));
+      const wc = Math.cos(ry), ws = Math.sin(ry);
+      gSnow.push(part(new THREE.BoxGeometry(len * 0.8, 0.14, 0.62), [cx + len * 0.05 * wc, 0.87, cz + len * 0.05 * ws], [0, ry, 0]));
+    }
+    // Register walkable low-wall collision circles (<=1.0u spacing) without blocking projectiles
+    const ax = Math.cos(ry), az = -Math.sin(ry);
+    const span = Math.max(0, len - 0.9);
+    const steps = Math.max(1, Math.ceil(span));
+    for (let i = 0; i <= steps; i++) {
+      const t = -span * 0.5 + (span * i) / steps;
+      const [wx, wz] = toWorld(cx + ax * t, cz + az * t);
+      map.obstacles.push({ x: wx, z: wz, radius: 0.45, blocksProjectiles: false });
     }
   };
   addWall(0, -half, 17.3, 0); addWall(half, 0, 17.3, Math.PI / 2); addWall(-half, 0, 17.3, Math.PI / 2);
@@ -91,11 +103,11 @@ export function buildAgni(map) {
     gF1.push(part(fg1, [bx, 2.25, bz]));
     gF2.push(part(fg2, [bx, 2.6, bz]));
     gF1.push(part(fg3, [bx + 0.3, 2.35, bz - 0.2], [0, 0, -0.25]));
+    const [wx, wz] = toWorld(bx, bz);
+    map.obstacles.push({ x: wx, z: wz, radius: 1.0 });
   });
 
   // 2 Deepastambha lamp pillars flanking the entrance
-  const c = Math.cos(L.agni.rot), s = Math.sin(L.agni.rot);
-  const toWorld = (lx, lz) => [L.agni.x + lx * c + lz * s, L.agni.z - lx * s + lz * c];
   const lamp = buildDeepastambhaGeo({ height: 2.8, lowDetail });
   [[-3.25, half + 0.1], [3.25, half + 0.1]].forEach(([lx, lz]) => {
     gStone.push(part(lamp.stone, [lx, 0.34, lz]));
@@ -107,7 +119,7 @@ export function buildAgni(map) {
   // Nandi-style resting bull statue facing the entrance
   gStone.push(part(buildNandiGeo({ scale: 1.05 }), [0, 0.34, -6.2]));
   const [nx, nz] = toWorld(0, -6.2);
-  map.obstacles.push({ x: nx, z: nz, radius: 0.8 });
+  map.obstacles.push({ x: nx, z: nz, radius: 1.2 });
 
   if (!lowDetail) {
     const bGeo = new THREE.PlaneGeometry(0.5, 1.25).translate(0, 0.625, 0);

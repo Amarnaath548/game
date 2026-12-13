@@ -6,7 +6,7 @@
 - `divyastra/public/CREDITS.md`: Asset attribution and license documentation table.
 - `divyastra/src/main.js`: Entry point, system/manager wiring, lightweight animate loop (under 150 lines).
 - `divyastra/src/core/SpawnManager.js`: Chest, crystal, bush, and bot spawning/cleanup, bot ring coordinates, loot drops.
-- `divyastra/src/core/CombatResolver.js`: Spell casting, projectile updates, hit resolution, status effects, Electro chain, explosions, kill feed & banners.
+- `divyastra/src/core/CombatResolver.js`: Spell casting, projectile updates (respecting obstacle `blocksProjectiles !== false`), hit resolution, status effects, Electro chain, explosions, kill feed & banners.
 - `divyastra/src/core/MatchManager.js`: Match lifecycle (start/reset), loadout application, gem/orb collection, storm zone updates, win/loss triggers, HUD sync.
 - `divyastra/src/config/constants.js`: Spells (8 elements), levels, storm phases (110s fast pacing), arena radius (120u), colors, `HERO_VISUAL_SCALE`, per-hero base stats & passives (`getHeroStats`).
 - `divyastra/src/config/economy.js`: Centralized gold costs for staves (`STAFF_COST`), hero unlocks (`HERO_UNLOCK_COST`), hero level-ups (`HERO_LEVEL_GOLD`), scaling meta-upgrade levels (`UPGRADE_COST`), hero level XP/bonus constants (`HERO_MAX_LEVEL`, `HERO_MATCH_XP`), and stat bar maximums (`HERO_BAR_MAX`).
@@ -29,6 +29,7 @@
 - `divyastra/src/maps/kit/vegClumps.js`: Instanced `bananas` (`banana_clump` GLB) and water-side `bamboos` (`bamboo_clump` GLB) with procedural fallback.
 - `divyastra/src/maps/kit/stoneMaterial.js`: Warm sandstone material (`#C9A877`) with weathered/moss vertex colors, shared 128px tiling noise texture, brass/gold (`#D9A441`), carved bands, and swaying banner materials.
 - `divyastra/src/maps/kit/templeParts.js`: Merged `BufferGeometry` builders for carved lotus-capital pillars, torana gateways, shikhara shrines, stepped platforms, deepastambha lamp pillars, and ~200-tri Nandi statues.
+- `divyastra/src/maps/kit/structures.js`: `buildAgni` (enclosure wall `r=0.45` collision circles with `blocksProjectiles: false`, `r=1.0` brazier pedestals, `r=1.2` Nandi plinth, `r=0.4` entrance lamps, and walkable entrance steps) and `buildStepwell`.
 - `divyastra/src/systems/ArenaInteractables.js`: Interactive arena objects (Prana Vayu wind pads, Surya Mirror pillars, Agni Kund braziers) with cooldowns and reflection.
 - `divyastra/src/core/InputManager.js`: WASD/mouse/pointer-lock input, camera-relative move/aim, aim assist, and look/touch delegation.
 - `divyastra/src/core/TouchControls.js`: Dual-zone touch joystick, cast/look split-zone, and dash button bindings split out from `InputManager.js`.
