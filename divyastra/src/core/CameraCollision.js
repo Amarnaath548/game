@@ -25,6 +25,29 @@ function testCircle(cx, cz, r, px, pz, vx, vz, segLenSq, segLen, bestT, maxSegDi
   return tHit < bestT ? tHit : bestT;
 }
 
+function testSolidCircle(cx, cz, r, px, pz, vx, vz, segLenSq, segLen, bestT) {
+  const ox = cx - px;
+  const oz = cz - pz;
+  const maxCheck = 14 + r;
+  if (ox * ox + oz * oz > maxCheck * maxCheck) return bestT;
+
+  const tClosest = (ox * vx + oz * vz) / segLenSq;
+  const tClamped = tClosest < 0 ? 0 : (tClosest > 1 ? 1 : tClosest);
+  const nearX = ox - tClamped * vx;
+  const nearZ = oz - tClamped * vz;
+  if (nearX * nearX + nearZ * nearZ > r * r) return bestT;
+
+  const lx = ox - tClosest * vx;
+  const lz = oz - tClosest * vz;
+  const halfChord = Math.sqrt(Math.max(0, r * r - (lx * lx + lz * lz))) / segLen;
+  const tEnter = tClosest - halfChord;
+  const tExit = tClosest + halfChord;
+  if (tExit <= 0) return bestT;
+  if (tEnter < 0 && tClosest < 0) return bestT;
+  const tHit = tEnter > 0 ? tEnter : 0;
+  return tHit < bestT ? tHit : bestT;
+}
+
 function testCanopySphere(cx, cy, cz, r, px, py, pz, vx, vy, vz, segLenSq, segLen, bestT, rayBlock) {
   if (r <= 0.1) return bestT;
   const ox = cx - px;
@@ -74,6 +97,7 @@ export function resolveCameraDistance(map, playerPos, desiredPos, minDist = 2.6)
   const segLen3 = Math.sqrt(segLenSq3);
   const minFrac = Math.min(1, effMinDist / segLen);
   let bestT = 1;
+  let solidBestT = 1;
 
   const obstacles = map.obstacles;
   if (obstacles) {
@@ -87,9 +111,19 @@ export function resolveCameraDistance(map, playerPos, desiredPos, minDist = 2.6)
   if (groups) {
     for (let g = 0; g < groups.length; g++) {
       const grp = groups[g];
-      const { count, xs, zs, sxs, sys, canopyRadiusFactor, canopyYFactor } = grp;
+      const {
+        count, xs, zs, sxs, sys, canopyRadiusFactor, canopyYFactor,
+        trunkRadiusFactor = 0.6, solidTrunk = false
+      } = grp;
       for (let i = 0; i < count; i++) {
-        bestT = testCircle(xs[i], zs[i], 0.6 * sxs[i], px, pz, vx, vz, segLenSq, segLen, bestT, TREE_SEG_SKIP_DIST_SQ);
+        if (solidTrunk) {
+          solidBestT = testSolidCircle(
+            xs[i], zs[i], trunkRadiusFactor * sxs[i] + MARGIN,
+            px, pz, vx, vz, segLenSq, segLen, solidBestT
+          );
+        } else {
+          bestT = testCircle(xs[i], zs[i], trunkRadiusFactor * sxs[i], px, pz, vx, vz, segLenSq, segLen, bestT, TREE_SEG_SKIP_DIST_SQ);
+        }
         if (canopyRadiusFactor > 0) {
           const sx = sxs[i];
           const sy = sys ? sys[i] : sx;
@@ -102,6 +136,7 @@ export function resolveCameraDistance(map, playerPos, desiredPos, minDist = 2.6)
     }
   }
 
-  if (bestT >= 1) return 1;
-  return Math.max(minFrac, bestT - MARGIN / segLen);
+  let finalT = bestT < 1 ? Math.max(minFrac, bestT - MARGIN / segLen) : 1;
+  if (solidBestT < finalT) finalT = solidBestT;
+  return finalT;
 }

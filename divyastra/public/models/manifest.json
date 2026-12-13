@@ -4,7 +4,7 @@
       "name": "banyan",
       "category": "trees",
       "path": "trees/banyan.glb",
-      "tris": 2388,
+      "tris": 2364,
       "height": 12,
       "collisionRadius": 1.356,
       "width": 12.421
@@ -94,7 +94,7 @@
       "name": "banyan_snow",
       "category": "trees",
       "path": "trees/banyan_snow.glb",
-      "tris": 2868,
+      "tris": 2844,
       "height": 12,
       "collisionRadius": 1.349,
       "width": 12.003

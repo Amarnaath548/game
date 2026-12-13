@@ -11,14 +11,14 @@
 - `divyastra/src/config/constants.js`: Spells (8 elements), levels, storm phases (110s fast pacing), arena radius (120u), colors, `HERO_VISUAL_SCALE`, per-hero base stats & passives (`getHeroStats`).
 - `divyastra/src/config/economy.js`: Centralized gold costs for staves (`STAFF_COST`), hero unlocks (`HERO_UNLOCK_COST`), hero level-ups (`HERO_LEVEL_GOLD`), scaling meta-upgrade levels (`UPGRADE_COST`), hero level XP/bonus constants (`HERO_MAX_LEVEL`, `HERO_MATCH_XP`), and stat bar maximums (`HERO_BAR_MAX`).
 - `divyastra/src/core/SceneManager.js`: Three.js scene, camera with trauma shake decay, lights, obelisks, biome support, `WorldLandmarks` wiring.
-- `divyastra/src/core/CameraCollision.js`: Third-person camera collision against obstacles, tree trunks, and 3D canopy spheres (`width/2 * scale * 0.85` at `height * 0.65 * scale`), pulling in front of canopies on HIGH/MEDIUM when camera lands inside and shortening rays through canopies on LOW (min distance `2.5`).
+- `divyastra/src/core/CameraCollision.js`: Third-person camera collision against obstacles, tree trunks, solid manifest-radius banyan trunk clusters (`collisionRadius * scale + MARGIN`, overriding `minDist` so camera never lands inside/against them), and 3D canopy spheres (`width/2 * scale * 0.85` at `height * 0.65 * scale`).
 - `divyastra/src/core/CameraZoom.js`: Camera mode controller (`TOP_DOWN`/`THIRD_PERSON`), chase camera, pitch orbit, dt-independent smoothing, and combat FOV/distance offsets.
 - `divyastra/src/core/LookControl.js`: Manual third-person look controller supporting touch drag, mouse drag/pointer-lock, and Q/E turning with aim assist.
 - `divyastra/src/core/ShadowFollower.js`: Directional light shadow camera player follower with whole-texel step snapping and orthographic half-size.
 - `divyastra/src/core/BiomeRotation.js`: Biome history storage, rotation, and next biome selection helper.
 - `divyastra/src/core/WorldEnvironment.js`: Ponds with ghat rings and lotus pads, instanced Banyan trees (GRASS) and pines (SNOW), megalith/faceted rocks.
 - `divyastra/src/core/WorldLandmarks.js`: Central Mandapa courtyard, 8 Torana archways, and Agni Yajna-Shala sector ground circle.
-- `divyastra/src/maps/kit/treeOcclusion.js`: Registers tree trunk/canopy bounds (`width`, `height`) for `CameraCollision` and updates MEDIUM/HIGH camera/player fade uniforms once per frame (trees always keep full size).
+- `divyastra/src/maps/kit/treeOcclusion.js`: Registers tree trunk/canopy bounds (`width`, `height`, and manifest `collisionRadius` solid-trunk flag for `banyan`/`banyan_snow`) for `CameraCollision` and updates MEDIUM/HIGH camera/player fade uniforms once per frame (trees always keep full size).
 - `divyastra/src/maps/kit/vegWind.js`: `onBeforeCompile` vertex-shader wind sway (1.5 Hz, 0.08 amp) and 4x4 Bayer dithered foliage discard within 7 units of camera or along camera/player ray (trunks stay solid) for MEDIUM/HIGH.
 - `divyastra/src/maps/kit/vegGround.js`: Deterministic per-instance tree variation (Y rotation, 0.85-1.2 scale, slight lean, +/-8% hue/brightness tint) and MEDIUM/HIGH trunk-base fallen-leaf/grass-tuft rings.
 - `divyastra/src/maps/kit/vegTreeHelpers.js`: Shared tree builders (`withVerticalGradient`, `withBarkStripes` with 0.84 bark stripe shading, `jitterGeo`, `buildBranches`, `makeLeafVariants`, `buildCanopyBlobs`) for 3-green+accent canopies, bark stripes, and 5-sided branches.
@@ -124,7 +124,7 @@
         "name": "banyan",
         "category": "trees",
         "path": "trees/banyan.glb",
-        "tris": 2388,
+        "tris": 2364,
         "height": 12,
         "collisionRadius": 1.356
       }

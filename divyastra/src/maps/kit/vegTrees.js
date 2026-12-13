@@ -151,7 +151,12 @@ export function banyans(map, { palettes, feature = [], scatter = 0, scatterPalet
       const mesh = new THREE.InstancedMesh(makeBanyanModel(pal, { isLow, withRoots }), mat, group.length);
       mesh.castShadow = !isLow;
       mesh.matrixAutoUpdate = false;
-      registerTreeMesh(map, mesh, applyTreeVariation(map, mesh, group, { seedOffset: seedOff, scaleVar: [0.85, 1.2] }));
+      registerTreeMesh(
+        map,
+        mesh,
+        applyTreeVariation(map, mesh, group, { seedOffset: seedOff, scaleVar: [0.85, 1.2] }),
+        { name: species, collisionRadius: colR }
+      );
       map.root.add(mesh);
     };
 

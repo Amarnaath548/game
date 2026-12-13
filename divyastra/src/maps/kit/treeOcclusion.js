@@ -21,12 +21,15 @@ export function registerTreeMesh(map, mesh, items, meta = null) {
     sys[i] = it.sy ?? it.sx;
   }
 
+  const isBanyan = meta?.name === 'banyan' || meta?.name === 'banyan_snow';
   map.treeOcclusionGroups.push({
     count,
     xs,
     zs,
     sxs,
     sys,
+    trunkRadiusFactor: isBanyan ? (meta?.collisionRadius ?? 1.35) : 0.6,
+    solidTrunk: isBanyan,
     canopyRadiusFactor: (width * 0.5) * 0.85,
     canopyYFactor: height * 0.65
   });
