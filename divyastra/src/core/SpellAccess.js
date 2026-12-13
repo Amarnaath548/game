@@ -40,7 +40,7 @@ export const PERK_POOL = [
   {
     id: 'EXECUTIONER',
     title: 'Executioner',
-    desc: '+35% Damage to enemies below 40% HP',
+    desc: '+35% Damage to rivals below 40% HP',
     fits: () => true
   }
 ];

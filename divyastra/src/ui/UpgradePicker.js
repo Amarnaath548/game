@@ -4,7 +4,7 @@ import { PALETTE } from '../config/palette.js';
 
 const UPGRADE_DESCRIPTIONS = {
   JWALA: 'Arrow explodes in a small area',
-  DAHA: 'Burning spreads to nearby enemies',
+  DAHA: 'Burning spreads to nearby rivals',
   PRAVAHA: 'Wide wave pushes everyone back',
   HIMKANA: 'Slows the target by 40%',
   PARVAT: 'Bigger rock that stuns 0.5s',
