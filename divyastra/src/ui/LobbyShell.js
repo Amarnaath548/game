@@ -9,7 +9,7 @@ const HERO_IMG = { tapasvi: 'hero_tapasvi.webp', jala: 'hero_jala.webp', prithvi
 export class LobbyShell {
   constructor(uiManager, campaignManager, meta) {
     this.ui = uiManager; this.campaign = campaignManager; this.meta = meta;
-    this.toastTimer = null; this.animTimer = null; this.isAnimating = false;
+    this.toastTimer = null; this.animTimer = null; this.metaFadeTimer = null; this.isAnimating = false;
     this.queuedDir = null; this.activeLayerIdx = 0;
 
     const get = (id) => document.getElementById(id);
@@ -168,7 +168,8 @@ export class LobbyShell {
     if (this.heroLockBadge) this.heroLockBadge.style.display = isUnlocked ? 'none' : 'block';
     if (this.heroMeta) {
       this.heroMeta.classList.add('fading');
-      setTimeout(() => {
+      clearTimeout(this.metaFadeTimer);
+      this.metaFadeTimer = setTimeout(() => {
         if (this.heroName) {
           const lvl = this.meta?.getHeroLevel?.(nextHero.id) || 1;
           this.heroName.innerHTML = `${nextHero.name} <span class="lobby-hero-lvl">Lv ${lvl}</span>`;
@@ -215,6 +216,23 @@ export class LobbyShell {
     } else {
       this.showToast('Need 150 Gold to unlock');
     }
+  }
+
+  syncHero(heroId) {
+    const resolvedId = VALID_HERO_IDS.includes(heroId) ? heroId : this.getSelectedHeroId();
+    clearTimeout(this.animTimer);
+    clearTimeout(this.metaFadeTimer);
+    this.animTimer = null;
+    this.metaFadeTimer = null;
+    this.isAnimating = false;
+    this.queuedDir = null;
+    this.heroMeta?.classList.remove('fading');
+    this.heroLayers.forEach((layer) => {
+      if (layer) layer.className = 'lobby-hero-img';
+    });
+    this.displayedHeroId = resolvedId;
+    this.lastUnlockedHeroId = resolvedId;
+    this.updateHeroDisplay();
   }
 
   updateHeroDisplay() {
@@ -272,6 +290,7 @@ export class LobbyShell {
   closePanel() {
     this.ui?.sound?.playUiBack?.();
     if (this.sheetOverlay) this.sheetOverlay.style.display = 'none';
+    this.syncHero(this.getSelectedHeroId());
     this.render();
   }
 

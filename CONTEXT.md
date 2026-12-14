@@ -69,6 +69,7 @@
 - `divyastra/src/systems/ImpactVfx.js`: Elemental impact choreography (Agni/Jala/Prithvi), distance-scaled VFX (>25u), and pooled 0.6s Tier 3 Astra cast columns.
 - `divyastra/src/systems/ZoneSystem.js`: Shrinking storm cylinder, perimeter ring, tick damage.
 - `divyastra/src/ui/UIManager.js`: Lobby tabs, HUD, pointer-lock coordination, and spell bar wiring.
+- `divyastra/src/ui/LobbyShell.js`: Fixed-stage lobby hero pedestal cycling/preview, `syncHero(heroId)` synchronization with `HeroSelectView` and panel close, staff chip, mode toggle, and modal sheet tabs.
 - `divyastra/src/ui/SettingsView.js`: Settings popover controller for quality, camera view, audio volume sliders, and live `Look sensitivity` slider (50%–250%, stored in `divyastra_look_sens`).
 - `divyastra/src/ui/PickFlow.js`: Sequential element and upgrade level-up pick flow coordinator.
 - `divyastra/src/ui/Banners.js`: Animated multi-victory banners (Double Victory, Triple Victory, Astra Storm, Unstoppable) and zone transition toasts.

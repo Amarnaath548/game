@@ -41,7 +41,7 @@ export class UIManager {
       if (this.lobbyGold) this.lobbyGold.textContent = this.meta.data.gold;
       const sheetGold = document.getElementById('sheet-gold-val');
       if (sheetGold) sheetGold.textContent = this.meta.data.gold;
-      this.lobbyShell?.updateHeroDisplay();
+      this.lobbyShell?.syncHero(h?.id ?? this.lobbyShell.getSelectedHeroId());
       this.lobbyShell?.updateHeroesBadge();
       this.onHeroChange?.(h);
     });
