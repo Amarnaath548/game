@@ -1,15 +1,15 @@
 const STORAGE_KEY = 'MAGICA_ROYALE_PROGRESSION_V1';
 
 export const RANKS = [
-  { minTrophies: 0, title: 'Novice Seeker', color: '#94a3b8' },
-  { minTrophies: 100, title: 'Sadhaka', color: '#38bdf8' },
-  { minTrophies: 300, title: 'Tapasvi', color: '#10b981' },
-  { minTrophies: 600, title: 'Rishi', color: '#f59e0b' },
-  { minTrophies: 1000, title: 'Maharishi', color: '#b700ff' }
+  { id: 'novice', minTrophies: 0, title: 'Novice Seeker', color: '#94a3b8' },
+  { id: 'sadhaka', minTrophies: 100, title: 'Sadhaka', color: '#38bdf8' },
+  { id: 'tapasvi', minTrophies: 300, title: 'Tapasvi', color: '#10b981' },
+  { id: 'rishi', minTrophies: 600, title: 'Rishi', color: '#f59e0b' },
+  { id: 'maharishi', minTrophies: 1000, title: 'Maharishi', color: '#b700ff' }
 ];
 
 import { PALETTE } from '../config/palette.js';
-import { STAFF_COST, UPGRADE_COST, HERO_MAX_LEVEL } from '../config/economy.js';
+import { STAFF_COST, UPGRADE_COST, HERO_MAX_LEVEL, RANK_REWARDS } from '../config/economy.js';
 import { heroLevelFromXp, getHeroProgressFromXp, getHeroLevelProgress, heroLevelGoldCost, calcMatchHeroXp } from './HeroLevels.js';
 
 export { heroLevelFromXp };
@@ -112,6 +112,7 @@ export class MetaProgression {
       trophies: 0,
       gold: 100,
       gems: 0,
+      claimedRanks: [],
       matchesPlayed: 0,
       wins: 0,
       selectedStaffId: 'PYRO_STAFF',
@@ -155,6 +156,7 @@ export class MetaProgression {
         const data = {
           ...defaults,
           ...parsed,
+          claimedRanks: Array.isArray(parsed.claimedRanks) ? [...parsed.claimedRanks] : [],
           upgradeLevels: { ...defaults.upgradeLevels, ...(parsed.upgradeLevels || {}) },
           heroLevels: { ...defaults.heroLevels, ...(parsed.heroLevels || {}) },
           heroXp: { ...defaults.heroXp, ...(parsed.heroXp || {}) }
@@ -191,6 +193,30 @@ export class MetaProgression {
       if (this.data.trophies >= r.minTrophies) currentRank = r;
     }
     return currentRank;
+  }
+
+  canClaimRank(rankId) {
+    const rank = RANKS.find((r) => r.id === rankId);
+    const reward = RANK_REWARDS[rankId];
+    if (!rank || !reward) return false;
+    const claimed = Array.isArray(this.data.claimedRanks) ? this.data.claimedRanks : [];
+    return !claimed.includes(rankId) && (this.data.trophies || 0) >= rank.minTrophies;
+  }
+
+  hasClaimableRanks() {
+    return RANKS.some((r) => this.canClaimRank(r.id));
+  }
+
+  claimRankReward(rankId) {
+    if (!this.canClaimRank(rankId)) return null;
+    const rank = RANKS.find((r) => r.id === rankId);
+    const reward = RANK_REWARDS[rankId];
+    if (!Array.isArray(this.data.claimedRanks)) this.data.claimedRanks = [];
+    this.data.claimedRanks.push(rankId);
+    this.data.gold = (this.data.gold || 0) + (reward.gold || 0);
+    this.data.gems = (this.data.gems || 0) + (reward.gems || 0);
+    this.save();
+    return { rank, gold: reward.gold || 0, gems: reward.gems || 0 };
   }
 
   getSelectedStaff() {
@@ -304,7 +330,10 @@ export class MetaProgression {
     const bonuses = this.getMetaBonuses();
     goldEarned = Math.round(goldEarned * (bonuses.goldMultiplier ?? 1.0));
 
+    const prevRank = this.getRank();
     this.data.trophies = Math.max(0, this.data.trophies + trophyChange);
+    const newRank = this.getRank();
+    const rankUp = newRank.minTrophies > prevRank.minTrophies ? newRank : null;
     this.data.gold += goldEarned;
     const resolvedHeroId = heroId || localStorage.getItem('magica_selected_hero') || 'tapasvi';
     const heroXp = this.addHeroXp(resolvedHeroId, calcMatchHeroXp(placement, kills));
@@ -316,7 +345,8 @@ export class MetaProgression {
       goldEarned,
       newTrophies: this.data.trophies,
       newGold: this.data.gold,
-      rank: this.getRank(),
+      rank: newRank,
+      rankUp,
       heroXp
     };
   }

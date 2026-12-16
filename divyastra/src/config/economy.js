@@ -52,3 +52,10 @@ export const HERO_MATCH_XP = {
   TOP_6: 15,
   OTHER: 0
 };
+
+export const RANK_REWARDS = {
+  sadhaka: { gold: 150, gems: 0 },
+  tapasvi: { gold: 300, gems: 10 },
+  rishi: { gold: 600, gems: 25 },
+  maharishi: { gold: 1200, gems: 50 }
+};

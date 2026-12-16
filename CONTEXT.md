@@ -9,7 +9,7 @@
 - `divyastra/src/core/CombatResolver.js`: Spell casting, projectile updates (respecting obstacle `blocksProjectiles !== false`), hit resolution, status effects, Electro chain, explosions, kill feed & banners.
 - `divyastra/src/core/MatchManager.js`: Match lifecycle (start/reset), loadout application, gem/orb collection, storm zone updates, win/loss triggers, HUD sync.
 - `divyastra/src/config/constants.js`: Spells (8 elements), levels, storm phases (110s fast pacing), arena radius (120u), colors, `HERO_VISUAL_SCALE`, per-hero base stats & passives (`getHeroStats`).
-- `divyastra/src/config/economy.js`: Centralized gold costs for staves (`STAFF_COST`), hero unlocks (`HERO_UNLOCK_COST`), hero level-ups (`HERO_LEVEL_GOLD`), scaling meta-upgrade levels (`UPGRADE_COST`), hero level XP/bonus constants (`HERO_MAX_LEVEL`, `HERO_MATCH_XP`), and stat bar maximums (`HERO_BAR_MAX`).
+- `divyastra/src/config/economy.js`: Centralized gold costs for staves (`STAFF_COST`), hero unlocks (`HERO_UNLOCK_COST`), hero level-ups (`HERO_LEVEL_GOLD`), scaling meta-upgrade levels (`UPGRADE_COST`), one-time rank milestone rewards (`RANK_REWARDS`), hero level XP/bonus constants (`HERO_MAX_LEVEL`, `HERO_MATCH_XP`), and stat bar maximums (`HERO_BAR_MAX`).
 - `divyastra/src/core/SceneManager.js`: Three.js scene, camera with trauma shake decay, lights, obelisks, biome support, `WorldLandmarks` wiring.
 - `divyastra/src/core/CameraCollision.js`: Third-person camera collision against obstacles, tree trunks, solid manifest-radius banyan trunk clusters (`collisionRadius * scale + MARGIN`, overriding `minDist` so camera never lands inside/against them), and 3D canopy spheres (`width/2 * scale * 0.85` at `height * 0.65 * scale`).
 - `divyastra/src/core/CameraZoom.js`: Camera mode controller (`TOP_DOWN`/`THIRD_PERSON`), chase camera, pitch orbit, dt-independent smoothing, and combat FOV/distance offsets.
@@ -39,10 +39,11 @@
 - `divyastra/src/core/MusicManager.js`: Looping BGM manager (`bgm_lobby`, `bgm_match`, `bgm_final`) streamed through media elements (`HTMLAudioElement`) with 1.2s crossfades, 0.35 master scale, 40%/1.5s stinger ducking, and tab-visibility pause.
 - `divyastra/src/core/SpatialAudio.js`: Distance-attenuated, stereo-panned, lowpass-filtered positional audio (`playAt`/`setListener`, 70ms throttle, max 8/frame) used by `SoundManager` and bot melee SFX (`CombatChain.js` with 120ms per-actor swing cooldown); `CameraZoom`/`SceneManager` `snapToTarget` snaps camera at match start before revealing canvas/HUD.
 - `divyastra/src/core/SoundExtras.js` & `divyastra/tools/generate-sfx.mjs`: Extra UI/combat/match SFX methods on `SoundManager` and ElevenLabs SFX generator CLI (`npm run sfx`).
-- `divyastra/src/core/MetaProgression.js`: LocalStorage trophies, ranks, 8 staff loadouts, meta upgrades, and gold+XP hero progression (`heroLevels`, `heroXp`, `heroMigrated`, `canLevelUpHero`, `levelUpHero`).
+- `divyastra/src/core/MetaProgression.js`: LocalStorage trophies, ranks (`RANKS` with `claimedRanks` reward claims and `rankUp` tracking in `applyMatchResults`), 8 staff loadouts, meta upgrades, and gold+XP hero progression (`heroLevels`, `heroXp`, `heroMigrated`, `canLevelUpHero`, `levelUpHero`).
 - `divyastra/src/core/HeroLevels.js`: Hero level (1-10) XP curve (`80 + 40*L`), gold cost curve (`100 * 1.6^(L-1)`), progress calculation, per-level HP/damage bonuses (+3% HP, +1.5% spell dmg), and match XP formula.
 - `divyastra/src/core/QuestManager.js`: Daily quest state in localStorage, seeded deterministic quest generator (3 daily quests), progression, and claim handler.
 - `divyastra/src/ui/QuestView.js`: Lobby quests tab list renderer, quest progress bars, claim buttons, and uncollected quest badge indicator.
+- `divyastra/src/ui/RankView.js`: Tab-less `RANKS` lobby panel showing rank progress bar, 5-tier ladder with lock/check states and one-time gold+gem claim buttons, and trophy earning rules.
 - `divyastra/src/ui/questIcons.js`: Maps daily `questType` values (`kills`, `win`, `top3`, `damage`, `gems`, `survive`, `casts`, `level`, `reachT3`) to painted PNG icons via `paintIcon` and clean fallback/custom SVGs in `icons.js`.
 - `divyastra/src/core/SpellAccess.js`: Spell ownership validation, lock shake animation helper, perk selection modal renderer.
 - `divyastra/src/core/ObjectPool.js`: Generic reusable object pool (projectiles, gems, orbs).
@@ -70,7 +71,7 @@
 - `divyastra/src/systems/ImpactVfx.js`: Elemental impact choreography (Agni/Jala/Prithvi), distance-scaled VFX (>25u), and pooled 0.6s Tier 3 Astra cast columns.
 - `divyastra/src/systems/ZoneSystem.js`: Shrinking storm cylinder, perimeter ring, tick damage.
 - `divyastra/src/ui/UIManager.js`: Lobby tabs, HUD, pointer-lock coordination, and spell bar wiring.
-- `divyastra/src/ui/LobbyShell.js`: Fixed-stage lobby hero pedestal cycling/preview, `syncHero(heroId)` synchronization with `HeroSelectView` and panel close, staff chip, mode toggle, and modal sheet tabs.
+- `divyastra/src/ui/LobbyShell.js`: Fixed-stage lobby hero pedestal cycling/preview, `syncHero(heroId)` synchronization with `HeroSelectView` and panel close, staff chip, mode toggle, rank badge claim dot (`updateRanksBadge`), and modal sheet tabs (including `ranks`).
 - `divyastra/src/ui/SettingsView.js`: Settings popover controller for quality, camera view, audio volume sliders, and live `Look sensitivity` slider (50%–250%, stored in `divyastra_look_sens`).
 - `divyastra/src/ui/PickFlow.js`: Sequential element and upgrade level-up pick flow coordinator.
 - `divyastra/src/ui/Banners.js`: Animated multi-victory banners (Double Victory, Triple Victory, Astra Storm, Unstoppable) and zone transition toasts.

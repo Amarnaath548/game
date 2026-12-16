@@ -82,6 +82,14 @@ export class LobbyShell {
     }
     document.querySelectorAll('[data-panel]').forEach((btn) => {
       btn.addEventListener('click', () => this.openPanel(btn.dataset.panel));
+      if (btn.getAttribute('role') === 'button') {
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.openPanel(btn.dataset.panel);
+          }
+        });
+      }
     });
     document.getElementById('lobby-sheet-close')?.addEventListener('click', () => this.closePanel());
     if (this.sheetOverlay) {
@@ -279,7 +287,7 @@ export class LobbyShell {
 
   openPanel(panelKey) {
     this.ui?.sound?.playUiOpen?.();
-    const titleMap = { heroes: 'HEROES', staves: 'STAVES', upgrades: 'UPGRADES', quests: 'DAILY QUESTS', spellbook: 'THE GRANTH' };
+    const titleMap = { heroes: 'HEROES', staves: 'STAVES', upgrades: 'UPGRADES', quests: 'DAILY QUESTS', spellbook: 'THE GRANTH', ranks: 'RANKS' };
     if (this.sheetTitle) this.sheetTitle.textContent = titleMap[panelKey] || 'MENU';
     document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
     document.getElementById(`tab-${panelKey}`)?.classList.add('active');
@@ -314,5 +322,10 @@ export class LobbyShell {
     dot.style.display = anyReady ? 'block' : 'none';
   }
 
-  render() { this.updateHeroDisplay(); this.staffChip?.update(); this.updateNextLevelDisplay(); this.updateHeroesBadge(); }
+  updateRanksBadge() {
+    const dot = document.getElementById('ranks-badge');
+    if (dot) dot.style.display = this.meta?.hasClaimableRanks?.() ? 'block' : 'none';
+  }
+
+  render() { this.updateHeroDisplay(); this.staffChip?.update(); this.updateNextLevelDisplay(); this.updateHeroesBadge(); this.updateRanksBadge(); }
 }

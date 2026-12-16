@@ -44,12 +44,13 @@
     <div id="lobby-stage" class="lobby-stage">
       <header class="lobby-top-bar">
         <div class="lobby-logo">DIVYASTRA</div>
-        <div class="lobby-trophy-badge">
+        <div class="lobby-trophy-badge" data-panel="ranks" role="button" tabindex="0" aria-label="Ranks">
           <div class="rank-shield-wrap">
             <img src="./lobby/icon_trophy.png" class="bar-icon" alt="Trophies" />
           </div>
           <div class="rank-ribbon"><span id="lobby-rank-title">Novice Seeker</span></div>
           <span id="lobby-trophies" class="rank-trophy-count">0</span>
+          <span id="ranks-badge" class="badge-red-dot" style="display:none;" aria-hidden="true"><img src="/ui/icons2/badge_new.png" width="16" height="16" alt="" draggable="false" style="width:16px;height:16px;display:block;object-fit:contain;" onerror="this.style.display='none';this.parentElement.style.backgroundImage='url(/ui/lobby/gem_red.png)';" /></span>
         </div>
         <div class="lobby-pill lobby-gold-pill">
           <img src="./lobby/icon_gold.png" class="bar-icon" alt="Gold" />
@@ -185,6 +186,7 @@
           <div id="tab-staves" class="tab-panel"><div id="staves-container" class="staves-grid"></div></div>
           <div id="tab-upgrades" class="tab-panel"><div id="upgrades-container" class="upgrade-list"></div></div>
           <div id="tab-quests" class="tab-panel"><div id="quests-container" class="quests-list"></div></div>
+          <div id="tab-ranks" class="tab-panel"><div id="ranks-container" class="ranks-panel"></div></div>
         </div>
       </div>
     </div>

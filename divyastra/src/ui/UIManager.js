@@ -3,6 +3,7 @@ import { HeroSelectView } from './HeroSelectView.js';
 import { StavesView } from './StavesView.js';
 import { UpgradesView } from './UpgradesView.js';
 import { QuestView } from './QuestView.js';
+import { RankView } from './RankView.js';
 import { renderPerkSelection } from '../core/SpellAccess.js';
 import { ELEMENT_NAMES, ELEMENT_COLORS } from '../config/spellRegistry.js';
 import { PickFlow } from './PickFlow.js';
@@ -25,7 +26,7 @@ export class UIManager {
 
     const get = (id) => document.getElementById(id);
     this.lobbyScreen = get('lobby-screen'); this.lobbyTrophies = get('lobby-trophies'); this.lobbyGold = get('lobby-gold'); this.lobbyRankTitle = get('lobby-rank-title'); this.lobbyArenaLabel = get('lobby-arena-label');
-    this.stavesContainer = get('staves-container'); this.upgradesContainer = get('upgrades-container'); this.heroesContainer = get('heroes-container'); this.questsContainer = get('quests-container');
+    this.stavesContainer = get('staves-container'); this.upgradesContainer = get('upgrades-container'); this.heroesContainer = get('heroes-container'); this.questsContainer = get('quests-container'); this.ranksContainer = get('ranks-container');
     this.spellbookContainer = get('spellbook-container'); this.questsBadgeEl = get('quests-badge'); this.playMatchBtn = get('play-match-btn'); this.hud = get('hud');
     this.aliveCountEl = get('alive-count'); this.zoneStatusEl = get('zone-status'); this.hpFillEl = get('hp-fill'); this.xpFillEl = get('xp-fill'); this.lvlTextEl = get('player-lvl-text'); this.hpTextEl = get('player-hp-text');
     this.perkOverlay = get('perk-overlay'); this.endModal = get('end-modal'); this.endTitle = get('end-title'); this.endSubtitle = get('end-subtitle'); this.rewardTrophy = get('reward-trophy'); this.rewardGold = get('reward-gold'); this.modalLobbyBtn = get('modal-lobby-btn'); this.modalPlayAgainBtn = get('modal-play-again-btn');
@@ -54,6 +55,14 @@ export class UIManager {
       this.renderLobby(boughtId);
     });
     if (this.questManager) this.questView = new QuestView(this.questsContainer, this.questsBadgeEl, this.questManager, this.meta, () => { this.lobbyGold.textContent = this.meta.data.gold; });
+    if (this.ranksContainer) {
+      this.rankView = new RankView(this.ranksContainer, this.meta, (claimed) => {
+        this.sound?.playBuySuccess?.();
+        this.renderLobby();
+        const gemTxt = claimed.gems ? ` + ${claimed.gems} Gems` : '';
+        this.lobbyShell?.showToast?.(`Claimed ${claimed.rank.title}: +${claimed.gold} Gold${gemTxt}`);
+      });
+    }
     if (this.spellbookContainer && this.spellbookManager) this.spellbookView = new SpellbookView(this.spellbookContainer, this.spellbookManager);
     if (this.campaignManager) this.levelSelectView = new LevelSelectView(this.campaignManager, {
       onLevelSelected: () => {
@@ -156,6 +165,7 @@ export class UIManager {
     const sheetGold = document.getElementById('sheet-gold-val');
     if (sheetGold) sheetGold.textContent = this.meta.data.gold;
     if (this.questView) this.questView.render();
+    if (this.rankView) this.rankView.render();
     if (this.spellbookView) this.spellbookView.render();
     if (this.lobbyArenaLabel && this.sceneManager) this.lobbyArenaLabel.textContent = `ARENA: ${this.sceneManager.getNextBiomeName()}`;
     this.lobbyShell?.render();

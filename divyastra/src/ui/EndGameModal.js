@@ -19,7 +19,7 @@ export function showEndGameModal(ctx) {
   const kills = player?.kills || 0;
   const isEndless = Boolean(endlessRes);
   const results = (devCheated || isEndless)
-    ? { trophyChange: 0, newTrophies: meta.data.trophies, goldEarned: 0, newGold: meta.data.gold, heroXp: null }
+    ? { trophyChange: 0, newTrophies: meta.data.trophies, goldEarned: 0, newGold: meta.data.gold, heroXp: null, rankUp: null }
     : meta.applyMatchResults(place, kills, heroId);
 
   endModal.style.display = 'flex';
@@ -93,12 +93,14 @@ export function showEndGameModal(ctx) {
     ? `<div class="quest-done-pill pill-sindoor">DEV MATCH - no rewards</div>` : '';
   const endlessPill = isEndless && endlessRes.isNewBest
     ? `<div class="quest-done-pill pill-gold">${paintIcon('crown', 12)} Personal Best!</div>` : '';
+  const rankUpHtml = results.rankUp
+    ? `<div class="quest-done-pill pill-gold" style="border-color:${results.rankUp.color};color:${results.rankUp.color};">${paintIcon('crown', 12)} Rank up! ${results.rankUp.title}</div>` : '';
 
   if (statsEl) {
     if (isEndless) {
       statsEl.innerHTML = `${devHtml}${endlessPill}<div class="stat-pill">Score: <b>${endlessRes.score.toLocaleString()}</b></div><div class="stat-pill">Time: <b>${formatEndlessTime(endlessRes.survivalTime)}</b></div><div class="stat-pill" title="Victories">${paintIcon('skull', 13)} <b>${kills}</b> Victories</div><div class="stat-pill">Tier: <b>${endlessRes.tier}</b></div>${newSpellHtml}${starHtml}`;
     } else {
-      statsEl.innerHTML = `${devHtml}<div class="stat-pill">${paintIcon('crown', 13)} <b>#${place}</b></div><div class="stat-pill" title="Victories">${paintIcon('skull', 13)} <b>${kills}</b> Victories</div>${unlockedHtml}${questHtml}${newSpellHtml}${starHtml}`;
+      statsEl.innerHTML = `${devHtml}<div class="stat-pill">${paintIcon('crown', 13)} <b>#${place}</b></div><div class="stat-pill" title="Victories">${paintIcon('skull', 13)} <b>${kills}</b> Victories</div>${rankUpHtml}${unlockedHtml}${questHtml}${newSpellHtml}${starHtml}`;
     }
   }
 
