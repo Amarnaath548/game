@@ -1,5 +1,6 @@
-import { iconGold, iconSwords } from './icons.js';
+import { iconGold } from './icons.js';
 import { paintIcon } from './gameIcons.js';
+import { getQuestIcon } from './questIcons.js';
 
 export class QuestView {
   constructor(container, tabBadgeEl, questManager, metaProgression, onClaim) {
@@ -41,7 +42,7 @@ export class QuestView {
 
       card.innerHTML = `
         ${cornerBadge}
-        <div class="gm-medallion quest-medallion">${iconSwords(36)}</div>
+        <div class="gm-medallion quest-medallion">${getQuestIcon(q.type, 34)}</div>
         <div class="quest-info">
           <div class="quest-title">${q.text}</div>
           <div class="quest-bar-wrap gm-bar">

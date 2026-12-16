@@ -43,6 +43,7 @@
 - `divyastra/src/core/HeroLevels.js`: Hero level (1-10) XP curve (`80 + 40*L`), gold cost curve (`100 * 1.6^(L-1)`), progress calculation, per-level HP/damage bonuses (+3% HP, +1.5% spell dmg), and match XP formula.
 - `divyastra/src/core/QuestManager.js`: Daily quest state in localStorage, seeded deterministic quest generator (3 daily quests), progression, and claim handler.
 - `divyastra/src/ui/QuestView.js`: Lobby quests tab list renderer, quest progress bars, claim buttons, and uncollected quest badge indicator.
+- `divyastra/src/ui/questIcons.js`: Maps daily `questType` values (`kills`, `win`, `top3`, `damage`, `gems`, `survive`, `casts`, `level`, `reachT3`) to painted PNG icons via `paintIcon` and clean fallback/custom SVGs in `icons.js`.
 - `divyastra/src/core/SpellAccess.js`: Spell ownership validation, lock shake animation helper, perk selection modal renderer.
 - `divyastra/src/core/ObjectPool.js`: Generic reusable object pool (projectiles, gems, orbs).
 - `divyastra/src/entities/Actor.js`: Base wizard entity, scaled visual mesh, hero silhouettes, knockback, shields, DoT/chill statuses, power tier visuals.

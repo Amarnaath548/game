@@ -96,6 +96,24 @@ export const iconDashArrows = (size = 20, cls = '') =>
 export const iconCoin = (size = 20, cls = '') =>
   svg('<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 1.5 2 2 2.5 2.5s2.5 1 2.5 2.5a2.5 2.5 0 0 1-5 0"/><line x1="12" y1="6" x2="12" y2="7.5"/><line x1="12" y1="16.5" x2="12" y2="18"/>', size, cls);
 
+export const iconTop3Medal = (size = 34, cls = '') =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" class="dv-icon ${cls}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18c-3-2-4.5-6-3-10m13 10c3-2 4.5-6 3-10" stroke="#F6C85A" stroke-width="2"/><path d="M5 12l-1.8-1m1.5 4.2-2-.2M19 12l1.8-1m-1.5 4.2 2-.2M9 19.5c1.9.7 4.1.7 6 0" stroke="#E3A12B" stroke-width="1.8"/><circle cx="12" cy="11.5" r="5.5" fill="#F6C85A" stroke="#1a1226" stroke-width="1.5"/><text x="12" y="14.5" text-anchor="middle" font-size="9" font-weight="900" font-family="sans-serif" fill="#1a1226">3</text></svg>`;
+
+export const iconDamageBurst = (size = 34, cls = '') =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" class="dv-icon ${cls}" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2c1.2 4.2 6.5 6.4 6.5 12.2A6.5 6.5 0 0 1 5.5 14.2c0-2.6 1.7-4.2 2.6-6.2 1.4 1.8 2.4 1.8 2.8 0 .4-2.1.4-3.7 1.1-6Z" fill="#FF6B1A" stroke="#1a1226" stroke-width="1.5"/><path d="M12 10.5c.8 2.2 3.2 3.3 3.2 6a3.2 3.2 0 1 1-6.4 0c0-1.4 1-2.2 1.5-3.3.7 1 1.3 1 1.7-.7Z" fill="#FFD166" stroke="#D9480F" stroke-width=".9"/></svg>`;
+
+export const iconBlueGem = (size = 34, cls = '') =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" class="dv-icon ${cls}" fill="none" stroke-linejoin="round" stroke-linecap="round"><polygon points="7 4 17 4 21 9.5 12 21 3 9.5" fill="#2563EB" stroke="#1a1226" stroke-width="1.6"/><polygon points="7 4 17 4 15 9.5 9 9.5" fill="#7DD3FC"/><polygon points="9 9.5 15 9.5 12 21" fill="#38BDF8" opacity=".85"/><line x1="3" y1="9.5" x2="21" y2="9.5" stroke="#BAE6FD" stroke-width="1.1"/></svg>`;
+
+export const iconHourglass = (size = 34, cls = '') =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" class="dv-icon ${cls}" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v2.5c0 2.6-2.2 4.4-5 5.5-2.8-1.1-5-2.9-5-5.5V4Z" fill="#BAE6FD" fill-opacity=".35" stroke="#E2E8F0" stroke-width="1.6"/><path d="M7 20h10v-2.5c0-2.6-2.2-4.4-5-5.5-2.8 1.1-5 2.9-5 5.5V20Z" fill="#FFE070" fill-opacity=".85" stroke="#E2E8F0" stroke-width="1.6"/><path d="M9.2 6.8h5.6L12 10.2Z" fill="#FFE070"/><line x1="5.5" y1="3.5" x2="18.5" y2="3.5" stroke="#F6C85A" stroke-width="2.4"/><line x1="5.5" y1="20.5" x2="18.5" y2="20.5" stroke="#F6C85A" stroke-width="2.4"/></svg>`;
+
+export const iconWand = (size = 34, cls = '') =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" class="dv-icon ${cls}" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="15" y2="9" stroke="#C084FC" stroke-width="3"/><line x1="4" y1="20" x2="15" y2="9" stroke="#F5D0FE" stroke-width="1.2"/><path d="M16.5 3l1.1 2.9L20.5 7l-2.9 1.1L16.5 11l-1.1-2.9L12.5 7l2.9-1.1Z" fill="#FFE070" stroke="#1a1226" stroke-width="1.1"/><path d="M9.5 4.5v2M8.5 5.5h2M19.5 13.5v2M18.5 14.5h2" stroke="#7FE3F0" stroke-width="1.6"/></svg>`;
+
+export const iconAstra = (size = 34, cls = '') =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" class="dv-icon ${cls}" style="filter:drop-shadow(0 0 4px rgba(255,209,102,.85));" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" stroke="#F6C85A" stroke-width="1.3" stroke-dasharray="3 2.5" opacity=".8"/><polygon points="13.5 2.5 6 13 11.5 13 10.5 21.5 18 11 12.5 11" fill="#FFE070" stroke="#1a1226" stroke-width="1.4"/></svg>`;
+
 export const iconGold = (size = 15, cls = '') =>
   `<img src="./lobby/icon_gold.png" class="currency-coin ${cls}" style="width:${size}px;height:${size}px;vertical-align:middle;object-fit:contain;display:inline-block;" alt="Gold" />`;
 

@@ -1,4 +1,4 @@
-import { iconCrown, iconSkull, iconLock, iconStar, iconCheck, iconSparkle, iconSwords } from './icons.js';
+import { iconCrown, iconSkull, iconLock, iconStar, iconCheck, iconSparkle, iconSwords, iconTop3Medal, iconBlueGem } from './icons.js';
 
 // Painted game-style icons (filled gradients, dark outline, highlight). 64x64 viewBox.
 let uid = 0;
@@ -128,8 +128,18 @@ const PNG2_FALLBACK = {
   badgeCheck: (s) => iconCheck(s)
 };
 
+const LOBBY_PNG = {
+  medal: { file: 'medal_sm', fb: (s) => iconTop3Medal(s) },
+  gemBlue: { file: 'gem_red', style: 'filter:hue-rotate(210deg) saturate(1.25);', fb: (s) => iconBlueGem(s) }
+};
+
 export const paintIcon = (name, size = 40, cls = '') => {
   const imgCls = cls ? `dv-icon dv-icon-paint ${cls}` : 'dv-icon dv-icon-paint';
+  if (LOBBY_PNG[name]) {
+    const { file, style = '', fb } = LOBBY_PNG[name];
+    const src = `/ui/lobby/${file}.png`;
+    return `<span style="display:contents"><img class="${imgCls}" src="${src}" width="${size}" height="${size}" style="${style}" alt="" draggable="false" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='inline-flex';"><span style="display:none;align-items:center;justify-content:center;">${fb(size)}</span></span>`;
+  }
   if (PNG2[name]) {
     const fb = PNG2_FALLBACK[name]?.(size) || '';
     const src = `/ui/icons2/${PNG2[name]}.png`;
