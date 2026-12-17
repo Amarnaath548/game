@@ -455,3 +455,9 @@
   #kill-feed { bottom: calc(105px + env(safe-area-inset-bottom, 0px)); max-width: 196px; }
   .kill-feed-row { font-size: 10px; padding: 2px 6px; max-width: 100%; overflow: hidden; }
 }
+@media (hover: none) and (pointer: coarse) {
+  #spell-bar { display: none; }
+}
+body.using-touch #spell-bar {
+  display: none;
+}

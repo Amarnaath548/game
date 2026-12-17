@@ -160,7 +160,7 @@
 
 /* 8. BOTTOM TABS */
 .lobby-bottom-tabs {
-  left: 24px; top: auto; bottom: 12px; width: 666px; height: 46px; gap: 8px; z-index: 12;
+  left: 24px; top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: 666px; height: 46px; gap: 8px; z-index: 12;
 }
 .bottom-tab-btn {
   position: relative; flex: 1; height: 46px; padding: 0 8px; overflow: visible; box-sizing: border-box;
@@ -227,3 +227,24 @@
 #lobby-stage button:not(:disabled):active,
 #lobby-stage .lobby-staff-chip:active { transform: scale(0.94); }
 #lobby-stage .hero-lock-badge:active { transform: translateX(-50%) scale(0.94); }
+
+@media (max-height: 400px) {
+  .lobby-play-panel {
+    min-height: 0;
+    padding: 8px 18px calc(12px + env(safe-area-inset-bottom, 0px)) 18px;
+  }
+  .mode-toggle-bar {
+    height: 28px;
+    margin-bottom: 5px;
+  }
+  .play-btn-large {
+    height: 68px;
+    font-size: 34px;
+  }
+  .next-level-row {
+    margin-top: 6px;
+  }
+  .lobby-bottom-tabs {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}

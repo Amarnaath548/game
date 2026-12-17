@@ -115,11 +115,15 @@ export class UIManager {
       this.onLockMouse?.();
     });
     this.modalLobbyBtn.addEventListener('click', () => {
-      this.pickFlow.reset(); this.leaderboard?.reset(); this.topRightHUD?.reset(); this.spellIndicator?.reset();
-      document.body.classList.remove('in-match'); this.endModal.style.display = 'none'; this.hud.style.display = 'none';
-      this.lobbyScreen.style.display = 'flex'; this.renderLobby();
-      this.onReturnToLobby?.();
+      this.returnToLobby();
     });
+  }
+
+  returnToLobby() {
+    this.pickFlow.reset(); this.leaderboard?.reset(); this.topRightHUD?.reset(); this.spellIndicator?.reset();
+    document.body.classList.remove('in-match'); this.endModal.style.display = 'none'; this.hud.style.display = 'none';
+    this.lobbyScreen.style.display = 'flex'; this.renderLobby();
+    this.onReturnToLobby?.();
   }
 
   initSpellPanel() {

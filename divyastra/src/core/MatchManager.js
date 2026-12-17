@@ -180,6 +180,7 @@ export class MatchManager {
     if (this.questManager) this.questManager.onMatchStart();
     if (this.spellbookManager) this.spellbookManager.onMatchStart();
     this.isGameOver = false;
+    this.isPaused = false;
     this.isStarting = false;
     this.matchActive = true;
   }
@@ -187,6 +188,7 @@ export class MatchManager {
   resetToLobby() {
     this.isStarting = false;
     this.matchActive = false;
+    this.isPaused = false;
     this._needsPostTickSnap = false;
     this._pendingBanner = null;
     const canvas = this.sceneManager?.renderer?.domElement;

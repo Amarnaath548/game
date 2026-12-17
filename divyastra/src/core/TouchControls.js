@@ -7,6 +7,9 @@ export function bindTouchControls(input) {
   const rightKnob = document.getElementById('right-knob');
   const dashBtn = document.getElementById('dash-btn');
   const maxRadius = 45;
+  if (window.matchMedia?.('(pointer: coarse)')?.matches) {
+    document.body.classList.add('using-touch');
+  }
 
   let leftId = null;
   let leftOrigin = { x: 0, y: 0 };
@@ -14,6 +17,7 @@ export function bindTouchControls(input) {
   leftZone.addEventListener('touchstart', (e) => {
     e.preventDefault();
     input.usingTouch = true;
+    document.body.classList.add('using-touch');
     const touch = e.changedTouches[0];
     leftId = touch.identifier;
     leftOrigin = { x: touch.clientX, y: touch.clientY };
@@ -67,6 +71,7 @@ export function bindTouchControls(input) {
   rightZone.addEventListener('touchstart', (e) => {
     e.preventDefault();
     input.usingTouch = true;
+    document.body.classList.add('using-touch');
     const h = window.innerHeight || 1;
     for (const touch of e.changedTouches) {
       if (input.chase && touch.clientY < h * 0.5) {

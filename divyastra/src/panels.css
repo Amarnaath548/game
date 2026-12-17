@@ -16,7 +16,7 @@
   width: 100%;
   max-width: 900px;
   height: 100%;
-  max-height: min(440px, calc(100vh - 30px));
+  max-height: min(440px, var(--vh-compact));
   display: flex;
   flex-direction: column;
   box-sizing: border-box;

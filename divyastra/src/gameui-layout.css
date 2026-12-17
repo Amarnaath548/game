@@ -1,6 +1,6 @@
 /* LAYOUT FIXES FOR PAINTED-FRAME MODALS (landscape phones first, then larger screens) */
 .lobby-sheet-overlay { padding: 22px 10px 8px; align-items: center; }
-.lobby-sheet-card.gm-frame { width: 100%; max-width: 940px; height: auto; max-height: calc(100dvh - 30px); min-height: 0; padding: 24px 16px 14px; }
+.lobby-sheet-card.gm-frame { width: 100%; max-width: 940px; height: auto; max-height: min(440px, var(--vh-compact)); min-height: 0; padding: 24px 16px 14px; }
 .lobby-sheet-header { position: absolute; top: -12px; right: 40px; padding: 0; z-index: 11; }
 .lobby-sheet-content { flex: 1 1 auto; min-height: 0; padding: 8px 6px 20px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent 100%); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent 100%); }
 #heroes-container.heroes-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 18px 2px 20px; }
@@ -24,11 +24,18 @@
 .spellbook-card .sb-chip, .spellbook-card .sb-stars { white-space: nowrap; flex: 0 0 auto; }
 .spellbook-card .sb-name { white-space: normal; overflow-wrap: normal; word-break: normal; min-width: 0; }
 @media (max-height: 400px) {
-  .lobby-sheet-overlay { padding: 20px 8px 4px; }
-  .lobby-sheet-card.gm-frame { padding: 22px 14px 10px; max-height: calc(100dvh - 24px); }
-  .gm-ribbon { font-size: 22px; min-height: 44px; }
-  .gm-close-btn { width: 38px; height: 38px; min-width: 38px; min-height: 38px; top: -12px; right: -10px; }
-  .lobby-sheet-header { right: 34px; }
+  .lobby-sheet-overlay { padding: calc(18px + env(safe-area-inset-top, 0px)) 8px calc(4px + env(safe-area-inset-bottom, 0px)); }
+  .lobby-sheet-card.gm-frame { padding: 20px 12px 10px; max-height: min(440px, var(--vh-compact)); }
+  .lobby-sheet-content { padding: 4px 6px 10px; }
+  .lobby-sheet-content:has(#tab-heroes.active) {
+    overflow-y: hidden;
+    padding-bottom: 4px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .gm-ribbon { font-size: 20px; min-height: 40px; padding-bottom: 7px; }
+  .gm-close-btn { width: 36px; height: 36px; min-width: 36px; min-height: 36px; top: -12px; right: -10px; }
+  .lobby-sheet-header { right: 32px; }
 }
 @media (max-width: 719px) {
   #heroes-container.heroes-grid, #staves-container.staves-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -40,7 +47,6 @@
 /* Ribbon text sits in the band (upper ~40% of the art), not the box centre */
 .gm-ribbon { padding: 0 6px 9px; font-size: 23px; }
 .gm-ribbon--sm { padding: 0 6px 8px; }
-@media (max-height: 400px) { .gm-ribbon { padding-bottom: 7px; font-size: 20px; } }
 .upg-card-desc { white-space: normal; overflow: visible; text-overflow: clip; }
 /* Coin visibility: outlined coin + readable price on buy buttons */
 .gm-btn .currency-coin, .gm-btn .btn-coin { filter: drop-shadow(0 0 1.5px #2a1206) drop-shadow(0 1px 1px #2a1206); }
@@ -73,21 +79,23 @@
 .sb-sub-0 { right: -16%; } .sb-sub-1 { left: -16%; }
 
 /* Campaign level cards: ribbon sits on the art, name/chip/text fit below, cards stay inside the frame */
-.level-card { height: min(270px, calc(100dvh - 130px)); min-height: 0; }
+.level-card { height: min(270px, calc(var(--vh-compact) - 96px)); min-height: 0; }
 .level-card-banner { height: 40%; }
 .level-card-inner { justify-content: flex-start; }
 .level-card .level-num-ribbon.gm-ribbon { position: absolute; top: auto; bottom: 4px; left: 50%; transform: translateX(-50%); margin: 0; }
 .level-card-body { padding: 6px 10px 2px; flex: 1 1 auto; min-height: 0; overflow: hidden; }
 .level-card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
-.level-card-footer { flex: 0 0 auto; padding-bottom: 6px; }
+.level-card-footer { flex: 0 0 auto; padding: 5px 10px 12px; }
 .level-diff-chip { margin-bottom: 3px; }
-@media (max-height: 430px) {
-  #level-select-overlay { padding: 6px 16px; }
-  .level-select-frame { max-height: calc(100dvh - 12px); padding: 30px 22px 14px; }
+@media (max-height: 400px) {
+  #level-select-overlay { padding: calc(6px + env(safe-area-inset-top, 0px)) 16px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  .level-select-frame { max-height: var(--vh-compact); padding: 26px 20px 16px; }
   .level-select-header { margin-bottom: 0; }
-  .level-back-btn { min-height: 38px; height: 38px; font-size: 11px; padding: 0 12px; }
-  .level-cards-row { padding: 6px 34px 8px; }
-  .level-card { height: calc(100dvh - 112px); }
+  .level-back-btn { min-height: 36px; height: 36px; font-size: 11px; padding: 0 12px; }
+  .level-cards-row { padding: 6px 34px 10px; }
+  .level-card { height: min(270px, calc(var(--vh-compact) - 88px)); }
+  .level-card-banner { height: 34%; }
+  .level-card-footer { padding: 4px 10px 12px; }
 }
 .level-card .level-lock-badge { padding-bottom: 34px; }
 

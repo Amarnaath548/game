@@ -1,6 +1,7 @@
 /* HEROES MODAL REDESIGN: 3-COLUMN LAYOUT (NO SCROLLING ON LANDSCAPE PHONES) */
 #tab-heroes {
   height: 100%;
+  min-height: 0;
   padding: 0;
   overflow: visible;
   box-sizing: border-box;
@@ -17,6 +18,7 @@
   justify-content: space-between;
   gap: 10px;
   width: 100%;
+  height: 100%;
   min-height: 0;
   box-sizing: border-box;
 }
@@ -141,7 +143,7 @@
 .hc-portrait {
   position: relative;
   z-index: 2;
-  max-height: 280px;
+  max-height: min(280px, calc(var(--vh-compact) * 0.55));
   max-width: 100%;
   width: auto;
   height: auto;
@@ -312,48 +314,103 @@
 }
 
 @media (max-height: 400px) {
+  #tab-heroes {
+    overflow: hidden;
+  }
+  .heroes-layout {
+    gap: 8px;
+  }
   .heroes-left-col {
-    gap: 3px;
+    justify-content: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: 6px;
+    padding: 6px 4px 8px;
+    min-height: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #c8963e transparent;
   }
   .hero-med-circle.gm-medallion {
-    width: 54px;
-    height: 54px;
-    min-width: 54px;
-    min-height: 54px;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
   }
   .hero-med-lvl.gm-ribbon--sm {
-    min-height: 16px;
+    min-height: 15px;
     font-size: 8.5px;
     padding: 0 2px 3px;
   }
+  .heroes-center-col {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .hc-glow {
+    width: 150px;
+    height: 150px;
+  }
   .hc-portrait {
-    max-height: 235px;
+    max-height: calc(var(--vh-compact) * 0.55);
   }
   .heroes-right-col.gm-card {
+    height: 100%;
+    min-height: 0;
     padding: 6px 10px !important;
-    gap: 2px;
+    gap: 3px;
+    justify-content: flex-start;
+    overflow: hidden;
   }
   .hd-name {
-    font-size: 17px;
+    font-size: 16px;
+  }
+  .hd-archetype {
+    font-size: 9px;
+    padding: 1px 6px;
   }
   .hd-passive {
+    font-size: 9.5px;
+    line-height: 1.15;
+  }
+  .hd-level-row {
+    gap: 6px;
+  }
+  .hd-lvl-label {
     font-size: 10px;
-    line-height: 1.2;
   }
   .gm-bar.hd-xp-bar {
-    height: 17px;
-    min-height: 17px;
+    height: 16px;
+    min-height: 16px;
+  }
+  .hd-xp-bar .gm-bar-text {
+    font-size: 9px;
   }
   .hd-lvlup-btn.gm-btn,
   .hd-action-btn.gm-btn {
-    min-height: 27px;
-    height: 27px;
+    min-height: 26px;
+    height: 26px;
     font-size: 11px;
+    flex-shrink: 0;
   }
   .hd-stats-list {
     gap: 2px;
+    flex: 1 1 auto;
+    min-height: 0;
+    justify-content: center;
+  }
+  .hd-stat-row {
+    height: 8px;
+    line-height: 8px;
+    gap: 5px;
+  }
+  .hd-stat-label,
+  .hd-stat-val {
+    font-size: 9px;
   }
   .hd-stat-track {
-    height: 7px;
+    height: 5px;
+  }
+  .hd-bottom-row {
+    margin-top: auto;
+    flex-shrink: 0;
   }
 }

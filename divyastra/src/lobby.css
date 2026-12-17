@@ -191,12 +191,12 @@
 
 /* PLAY PANEL (Bottom-Right, x: 750-1024, y: 396-572) */
 .lobby-play-panel {
-  position: absolute; left: 750px; top: 396px; width: 274px; height: 176px;
+  position: absolute; left: 750px; top: auto; bottom: 0; width: 274px; height: auto; min-height: 176px;
   background: linear-gradient(180deg, #14213d 0%, #0d1630 100%);
   border-top: 2px solid #c8963e; border-left: 2px solid #c8963e; border-top-left-radius: 20px;
   box-shadow: -4px -4px 16px rgba(0,0,0,0.7), inset 0 0 10px rgba(200, 150, 62, 0.2);
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  padding: 10px 20px 8px 20px; box-sizing: border-box; z-index: 25;
+  padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px)) 20px; box-sizing: border-box; z-index: 25;
 }
 .mode-toggle-bar {
   display: flex; width: 230px; gap: 4px; margin-bottom: 6px; padding: 2px;
@@ -259,5 +259,5 @@
 .sheet-close-btn { background: #14213d; border: 1.5px solid #c8963e; color: #fff; border-radius: 8px; width: 44px; height: 44px; font-size: 20px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .lobby-sheet-content { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; }
 .tab-panel { display: none; height: 100%; } .tab-panel.active { display: block; }
-.lobby-toast { position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%) translateY(20px); background: #0d1630; border: 2px solid #c8963e; color: #fdf4dc; padding: 8px 24px; border-radius: 999px; font-size: 13px; font-weight: 900; opacity: 0; pointer-events: none; transition: all 0.25s ease-out; z-index: 300; box-shadow: 0 6px 18px rgba(0,0,0,0.8); }
+.lobby-toast { position: fixed; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%) translateY(20px); background: #0d1630; border: 2px solid #c8963e; color: #fdf4dc; padding: 8px 24px; border-radius: 999px; font-size: 13px; font-weight: 900; opacity: 0; pointer-events: none; transition: all 0.25s ease-out; z-index: 300; box-shadow: 0 6px 18px rgba(0,0,0,0.8); }
 .lobby-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }

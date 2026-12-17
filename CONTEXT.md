@@ -82,11 +82,11 @@
 - `divyastra/src/ui/OffscreenIndicators.js`: Pooled off-screen enemy edge arrows and directional damage arc indicator for third-person combat.
 - `divyastra/src/ui/TutorialHints.js`: Ordered in-match tutorial hint banner (`move`, `cast`, `tapas`, `levelUp`, `dash`) and third-person look hint.
 - `divyastra/src/ui/gameIcons.js`: Painted SVG and `/ui/icons/*.png` icon helpers for upgrades, Granth elements, and HUD badges.
-- `divyastra/src/style.css` & `index.html`: Core UI styling, lobby layout, responsive touch overlay, and HUD structure.
-- `divyastra/src/indicators.css`: Styling for off-screen enemy chevrons and directional damage arc overlay.
+- `divyastra/src/style.css` & `index.html`: Core UI styling, shared `--vh-compact` custom property (`@media (max-height: 400px)`), lobby layout, responsive touch overlay, and HUD structure.
+- `divyastra/src/indicators.css`: Styling for off-screen enemy chevrons and directional damage arc overlay (`z-index: 11` beneath HUD).
 - `divyastra/src/endModal.css`: End-game modal layout, ribbon header, rewards grid, and action button styling.
-- `divyastra/src/gameui-layout.css`: Painted `.gm-*` nine-slice UI kit, `.sb-*` Granth spell cards, upgrades, and level-select card layout.
-- `divyastra/src/lobby-chrome.css`: Painted mobile-game lobby chrome using `/ui/lobby/*.png` and 9-slice frames/buttons.
+- `divyastra/src/gameui-layout.css`: Painted `.gm-*` nine-slice UI kit, `.sb-*` Granth spell cards, upgrades, and `--vh-compact`-driven level-select card layout.
+- `divyastra/src/lobby-chrome.css`: Painted mobile-game lobby chrome using `/ui/lobby/*.png`, 9-slice frames/buttons, and safe-area-padded compact lobby play/tab bars.
 - `divyastra/src/config/spellRegistry.js`: Elemental enum (E/F/W), trajectory enum, T1 & T2 spell definitions, and sorted combo lookup `getSpell()`.
 - `divyastra/src/config/spellRegistryT3.js`: Tier 3 Astra spell definitions (10 mythological spells including Samudra Manthan `E_F_W`).
 - `divyastra/src/entities/SpellSlotController.js`: Player spell controller with 3-element sorted multiset key lookup, cooldown tracking, and cast payload generation.
@@ -94,6 +94,8 @@
 - `divyastra/src/ui/ElementPicker.js`: In-match non-pausing 3-card elemental level-up picker with spell outcome previews and 5s auto-pick fallback.
 - `divyastra/src/core/SpellbookManager.js`: Spellbook mastery progression state in localStorage, unlock/milestone tracking, stars, and damage bonus lookup.
 - `divyastra/src/ui/SpellbookView.js`: Lobby GRANTH tab renderer displaying all 19 spells grouped by tier with mastery stars and victory progress.
+- `divyastra/src/core/BackButton.js`: Android `divyastra:back` handler closing lobby overlays, showing in-match "Leave match?" confirm, and double-back-to-exit toast on mobile.
+- `divyastra/android/app/src/main/java/com/amarnaath/divyastra/MainActivity.java`: Capacitor Android activity configuring sticky immersive fullscreen, `FLAG_KEEP_SCREEN_ON`, short-edges display cutout, and `divyastra:back` hardware back dispatch.
 
 ## Completed Features
 - 2.5D/3D Battle Royale on 120u arena with 11 bots, 19 mythological Mantra/Shastra/Astra spells, 4-phase storm, bushes stealth, chests, and barrels.
@@ -150,6 +152,13 @@ Internal variable/function/CSS/localStorage/event/sound/achievement IDs (`kills`
 | `X is dominating!` | `X is ascendant!` | `Banners.js` |
 | `kills` | `Victories` (`Wins` in tight columns) | `TopRightHUD.js`, `Leaderboard.js`, `SpellbookView.js`, `EndGameModal.js` |
 | `Get N kills in total` / `eliminated` / `Enemies` | `Defeat N rivals` / `defeated` / `Rivals` | `QuestManager.js`, `EndGameModal.js`, `Leaderboard.js`, `levels.js`, `EndlessManager.js` |
+
+## Android Build
+From `divyastra/`:
+1. `npm run build`
+2. `npx cap sync android`
+3. `cd android`
+4. `gradlew assembleDebug` (or `./gradlew assembleDebug` on macOS/Linux)
 
 ## Gotchas
 - Vite CSS `url()` resolves relative to the CSS file, whereas `public/` assets must use absolute `/ui/...` paths.

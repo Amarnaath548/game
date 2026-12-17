@@ -18,7 +18,7 @@
 
 .level-select-frame {
   width: min(980px, 96vw);
-  max-height: calc(100vh - 36px);
+  max-height: var(--vh-compact);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -109,7 +109,7 @@
   flex: 0 0 212px;
   width: 212px;
   min-width: 212px;
-  height: min(260px, calc(100vh - 138px));
+  height: min(260px, calc(var(--vh-compact) - 96px));
   min-height: 226px;
   padding: 0 !important;
   scroll-snap-align: center;
@@ -207,6 +207,6 @@
 .level-card-footer {
   width: 100%;
   border-top: 1px solid rgba(227, 176, 75, 0.2);
-  padding: 8px 12px 10px;
+  padding: 6px 12px 12px;
   box-sizing: border-box;
 }

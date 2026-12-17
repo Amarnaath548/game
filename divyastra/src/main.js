@@ -34,6 +34,7 @@ import { SettingsView } from './ui/SettingsView.js';
 import { updateVisibilityCulling } from './systems/VisibilityCulling.js';
 import { assetLoader } from './core/AssetLoader.js';
 import { OffscreenIndicators } from './ui/OffscreenIndicators.js';
+import { BackButton } from './core/BackButton.js';
 
 // Core Systems
 const sceneManager = new SceneManager();
@@ -145,6 +146,7 @@ ui.showPerkCards = (...args) => { input.releaseMouse(); origShowPerkCards(...arg
 const origShowEndGame = ui.showEndGame.bind(ui);
 ui.showEndGame = (...args) => { input.releaseMouse(); tutorialHints.onMatchEnd(); origShowEndGame(...args); };
 const settingsView = new SettingsView(sceneManager, sound, lockMouseIfThirdPerson, input.look);
+const backButton = new BackButton({ ui, matchManager, input, onLockMouse: lockMouseIfThirdPerson });
 document.addEventListener('click', (e) => {
   if (e.target.closest('.gm-btn, #lobby-screen button')) sound.playUiClick?.();
 });
@@ -197,8 +199,8 @@ function animate() {
     devInspectView.update(dt); sceneManager.render(dt); return;
   }
 
-  input.matchActive = matchManager.matchActive;
-  if (matchManager.matchActive) {
+  input.matchActive = matchManager.matchActive && !matchManager.isPaused;
+  if (matchManager.matchActive && !matchManager.isPaused) {
     sound.updateHeartbeat(dt, player.hp, player.maxHp, true);
     sound.setListener(player.x, player.z, input.chase ? sceneManager.zoom.yaw : 0);
 
@@ -264,6 +266,8 @@ function animate() {
     if (frameCount % 3 === 0) updateVisibilityCulling(sceneManager, spawnManager, arenaInteractables, player);
   } else if (matchManager.isStarting) {
     return;
+  } else if (matchManager.isPaused) {
+    if (document.pointerLockElement) input.releaseMouse();
   } else {
     input.chase = false;
     if (document.pointerLockElement) input.releaseMouse();
