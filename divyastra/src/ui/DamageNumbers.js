@@ -42,6 +42,12 @@ export class DamageNumbers {
     }
   }
 
+  shouldShow(x, z, involvesPlayer, player) {
+    if (involvesPlayer) return true;
+    if (!player) return false;
+    return Math.hypot(x - player.x, z - player.z) <= 14;
+  }
+
   spawn(worldX, worldZ, amount, opts = {}) {
     if (amount <= 0 || worldX === undefined || worldZ === undefined || Number.isNaN(worldX)) return;
     let item = this.pool.find((p) => !p.active);

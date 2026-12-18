@@ -167,7 +167,10 @@ export class SideEffectZones {
               if (resolver) actor.onDeath = (killer, spellId) => resolver.handleKill(killer, actor, spellId);
               const dealt = actor.takeDamage(tickDmg);
               if (resolver?.damageNumbers && dealt > 0) {
-                resolver.damageNumbers.spawn(actor.x, actor.z, dealt, { color: dmgCol });
+                const involvesPlayer = zone.owner === resolver.player || actor === resolver.player;
+                if (resolver.damageNumbers.shouldShow(actor.x, actor.z, involvesPlayer, resolver.player)) {
+                  resolver.damageNumbers.spawn(actor.x, actor.z, dealt, { color: dmgCol });
+                }
               }
               if (actor.isDead && !actor._killCredited) {
                 actor._killCredited = true;
