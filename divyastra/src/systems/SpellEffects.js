@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import { projectileDeflect, destroyProjectilesInRotatedRect } from './ProjectileDeflect.js';
 import { damageObjectsInCircle, damageObjectsInWave } from '../core/EnvironmentDamage.js';
 import { PALETTE } from '../config/palette.js';
+import {
+  getSpellVisual, getSpellVisualQuality, getSpellTextures, getSpellGeos,
+  buildRadialAstraPoolSlot, setupRadialAstraVisual, updateRadialAstraVisual, emitWaveFoamParticles
+} from './SpellVisuals.js';
 
 export class SpellEffects {
   constructor(scene, particleSys, astraVisuals = null) {
@@ -10,7 +14,8 @@ export class SpellEffects {
     this.astraVisuals = astraVisuals;
     this.resolver = null;
 
-    // 1. Radials (HDR additive shock rings)
+    // 1. Radials (HDR additive shock rings + pooled T3 Astra visuals)
+    const GEO = getSpellGeos(), TEX = getSpellTextures();
     this.maxRadials = 4;
     this.radials = [];
     const radGeo = new THREE.RingGeometry(0.82, 1.0, 32);
@@ -24,23 +29,31 @@ export class SpellEffects {
       const mesh = new THREE.Mesh(radGeo, mat);
       mesh.position.y = 0.08; mesh.visible = false;
       this.scene.add(mesh);
-      this.radials.push({ mesh, mat, active: false, x: 0, z: 0, curRadius: 0, maxRadius: 6, duration: 0.4, elapsed: 0, config: null, owner: null, hitTargets: new Set() });
+      const astraSlot = buildRadialAstraPoolSlot(this.scene, GEO);
+      this.radials.push({ mesh, mat, astraSlot, visual: null, active: false, x: 0, z: 0, curRadius: 0, maxRadius: 6, duration: 0.4, elapsed: 0, config: null, owner: null, hitTargets: new Set() });
     }
 
-    // 2. Waves (sculpted crescent arc instead of a flat box)
+    // 2. Waves (sculpted crescent arc + flat foam-edge crescent mesh)
     this.maxWaves = 4;
     this.waves = [];
     const waveGeo = new THREE.CylinderGeometry(0.5, 0.56, 0.9, 12, 1, false, -Math.PI * 0.38, Math.PI * 0.76);
     for (let i = 0; i < this.maxWaves; i++) {
       const mat = new THREE.MeshBasicMaterial({
-        color: PALETTE.elements.JALA, transparent: true, opacity: 0.85,
+        color: PALETTE.elements.JALA, map: TEX.foam(), transparent: true, opacity: 0.85,
         blending: THREE.AdditiveBlending, toneMapped: false,
         side: THREE.DoubleSide, depthWrite: false
       });
       const mesh = new THREE.Mesh(waveGeo, mat);
+      const foamArc = new THREE.Mesh(GEO.crescentFlat, new THREE.MeshBasicMaterial({
+        color: 0xe0f2fe, map: TEX.foam(), transparent: true, opacity: 0.9,
+        blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide, depthWrite: false
+      }));
+      foamArc.position.y = -0.15;
+      foamArc.scale.set(1.15, 1, 1.15);
+      mesh.add(foamArc);
       mesh.position.y = 0.48; mesh.visible = false;
       this.scene.add(mesh);
-      this.waves.push({ mesh, mat, active: false, x: 0, z: 0, dirX: 0, dirZ: 1, angle: 0, speed: 20, distanceTraveled: 0, maxRange: 24, width: 8, depth: 2, config: null, owner: null, hitTargets: new Set() });
+      this.waves.push({ mesh, mat, active: false, x: 0, z: 0, dirX: 0, dirZ: 1, angle: 0, speed: 20, distanceTraveled: 0, maxRange: 24, width: 8, depth: 2, config: null, owner: null, hitTargets: new Set(), particleTimer: 0 });
     }
 
     // 3. Hazard Zones
@@ -86,6 +99,8 @@ export class SpellEffects {
     r.duration = 0.42; r.elapsed = 0; r.config = config; r.owner = owner;
     r.hitTargets.clear(); r.mat.color.setHex(config.color || PALETTE.gold);
     r.mesh.position.set(x, 0.08, z); r.mesh.scale.set(0.1, 1, 0.1); r.mesh.visible = true;
+    r.visual = getSpellVisual(config);
+    setupRadialAstraVisual(r.astraSlot, x, z, r.visual, getSpellVisualQuality(), getSpellGeos());
     if (this.particleSys) this.particleSys.spawnBurst(x, 0.5, z, config.color, 12, 6);
     if (config.deflectsProjectiles) projectileDeflect.addBarrier(x, z, config, owner, r);
   }
@@ -136,11 +151,16 @@ export class SpellEffects {
       if (!r.active) return;
       r.elapsed += dt;
       const expandDur = r.duration, holdDur = r.config?.deflectHold || 0, totalDur = expandDur + holdDur;
-      if (r.elapsed >= totalDur) { r.active = false; r.mesh.visible = false; return; }
+      if (r.elapsed >= totalDur) {
+        r.active = false; r.mesh.visible = false;
+        if (r.astraSlot) r.astraSlot.group.visible = false;
+        return;
+      }
       const progress = Math.min(1.0, r.elapsed / expandDur);
       r.curRadius = progress < 1.0 ? THREE.MathUtils.lerp(0.5, r.maxRadius, Math.sqrt(progress)) : r.maxRadius;
       r.mesh.scale.set(r.curRadius, 1, r.curRadius);
       r.mat.opacity = 0.85 * (1.0 - r.elapsed / totalDur);
+      updateRadialAstraVisual(r.astraSlot, r, dt, this.particleSys, r.visual, getSpellVisualQuality());
       targets.forEach((t) => {
         if (t.isDead || t === r.owner || r.hitTargets.has(t)) return;
         const d = Math.hypot(t.x - r.x, t.z - r.z);
@@ -157,6 +177,7 @@ export class SpellEffects {
       const dist = w.speed * dt;
       w.x += w.dirX * dist; w.z += w.dirZ * dist; w.distanceTraveled += dist;
       w.mesh.position.set(w.x, 0.45, w.z);
+      emitWaveFoamParticles(w, dt, this.particleSys, getSpellVisualQuality());
       if (w.config?.deflectsProjectiles && this.resolver) destroyProjectilesInRotatedRect(w.x, w.z, w.angle, w.width, w.depth, w.owner, w.config, this.resolver.projectiles, this.particleSys, this.resolver.sound);
       const cos = Math.cos(-w.angle), sin = Math.sin(-w.angle);
       const halfW = w.width * 0.5, halfD = w.depth * 0.5;
@@ -217,6 +238,7 @@ export class SpellEffects {
     [...this.radials, ...this.waves, ...this.hazards, ...this.beams].forEach((e) => {
       e.active = false;
       if (e.mesh) e.mesh.visible = false;
+      if (e.astraSlot) e.astraSlot.group.visible = false;
     });
   }
 }

@@ -211,6 +211,29 @@ export class ParticleSystem {
     if (spawned > 0 && this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
   }
 
+  spawnTrailParticle(x, y, z, vx, vy, vz, colorHex = PALETTE.elements.AGNI, scale = 0.65, style = 'EMBER', maxLife = 0.28) {
+    if (this.activeCount >= this.maxParticles) return false;
+    this.tempColor.setHex(colorHex);
+    for (let i = 0; i < this.maxParticles; i++) {
+      const p = this.particles[i];
+      if (p.active) continue;
+      p.active = true;
+      this.activeCount++;
+      p.x = x; p.y = y; p.z = z;
+      p.vx = vx; p.vy = vy; p.vz = vz;
+      p.type = style;
+      p.scale = scale;
+      p.life = 0;
+      p.maxLife = maxLife;
+      p.color.copy(this.tempColor);
+      if (style === 'EMBER') p.color.multiplyScalar(1.35);
+      this.mesh.setColorAt(i, p.color);
+      if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+      return true;
+    }
+    return false;
+  }
+
   spawnSpiralParticle(actorX, actorZ, tipX, tipY, tipZ, colorHex = PALETTE.elements.AGNI) {
     if (this.qualityTier === 'LOW' || this.activeCount >= this.maxParticles) return;
     this.tempColor.setHex(colorHex);

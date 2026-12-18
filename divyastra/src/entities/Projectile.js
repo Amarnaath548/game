@@ -1,16 +1,16 @@
 import * as THREE from 'three';
 import { PALETTE } from '../config/palette.js';
+import {
+  applyProjectileVisual, updateProjectileVisual, getSpellTextures, getSpellGeos
+} from '../systems/SpellVisuals.js';
 
-const GEO_SPHERE = new THREE.SphereGeometry(0.5, 8, 8);
-const GEO_OCTA = new THREE.OctahedronGeometry(0.5);
-const GEO_TETRA = new THREE.TetrahedronGeometry(0.55);
-const GEO_TRAIL = new THREE.BoxGeometry(0.32, 0.32, 0.32);
 const ELEM_TO_STYLE = { F: 'EMBER', W: 'DROPLET', E: 'SHARD' };
 
 export class Projectile {
-  constructor(mesh, pool) {
+  constructor(mesh, pool, particleSys = null) {
     this.mesh = mesh;
     this.pool = pool;
+    this.particleSys = particleSys;
     this.active = false;
     this.x = 0; this.y = 1.2; this.z = 0;
     this.vx = 0; this.vz = 0;
@@ -20,35 +20,61 @@ export class Projectile {
     this.lobHeight = 0; this.owner = null;
     this.hitTargets = new Set();
     this.animTime = 0; this.reachedMaxRange = false;
+    this.visualSpec = null;
+    this.particlesEmitted = 0; this.particleEmitTimer = 0;
+    this.tmpColorA = new THREE.Color();
+    this.tmpColorB = new THREE.Color();
     this.buildMeshes();
   }
 
   buildMeshes() {
+    const GEO = getSpellGeos();
+    const TEX = getSpellTextures();
+
     this.coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
-    this.coreMesh = new THREE.Mesh(GEO_SPHERE, this.coreMat);
-    this.coreMesh.scale.setScalar(0.65);
+    this.coreMesh = new THREE.Mesh(GEO.sphere, this.coreMat);
     this.mesh.add(this.coreMesh);
 
     this.shellMat = new THREE.MeshBasicMaterial({
       color: PALETTE.elements.AGNI, transparent: true, opacity: 0.55,
       blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false
     });
-    this.shellMesh = new THREE.Mesh(GEO_SPHERE, this.shellMat);
-    this.shellMesh.scale.setScalar(1.25);
+    this.shellMesh = new THREE.Mesh(GEO.sphere, this.shellMat);
     this.mesh.add(this.shellMesh);
 
-    this.trailCount = 5;
-    this.trailNodes = []; this.trailHistory = [];
+    this.satellites = [];
+    for (let i = 0; i < 5; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0xffffff, transparent: true, opacity: 0.9,
+        blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false
+      });
+      const satMesh = new THREE.Mesh(GEO.glint, mat);
+      satMesh.visible = false;
+      this.mesh.add(satMesh);
+      this.satellites.push({ mesh: satMesh, mat });
+    }
+
+    const glowMat = new THREE.SpriteMaterial({
+      map: TEX.glow(), color: 0xffffff, transparent: true, opacity: 0.72,
+      blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false
+    });
+    this.glowSprite = new THREE.Sprite(glowMat);
+    this.glowSprite.visible = false;
+    this.mesh.add(this.glowSprite);
+
+    this.trailCount = 6;
+    this.trailNodes = [];
+    this.trailHistory = [];
     for (let i = 0; i < this.trailCount; i++) {
       const trailMat = new THREE.MeshBasicMaterial({
         color: 0xffffff, transparent: true, opacity: 0.5,
         blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false
       });
-      const trailMesh = new THREE.Mesh(GEO_TRAIL, trailMat);
+      const trailMesh = new THREE.Mesh(GEO.trailBox, trailMat);
       trailMesh.visible = false;
-      this.mesh.parent ? this.mesh.parent.add(trailMesh) : null;
+      if (this.mesh.parent) this.mesh.parent.add(trailMesh);
       this.trailNodes.push({ mesh: trailMesh, mat: trailMat });
-      this.trailHistory.push({ x: 0, y: -99, z: 0 });
+      this.trailHistory.push({ x: 0, y: -99, z: 0, yaw: 0 });
     }
   }
 
@@ -75,47 +101,26 @@ export class Projectile {
       this.trailNodes.forEach((t) => { if (!t.mesh.parent) this.mesh.parent.add(t.mesh); });
     }
 
-    const sid = spellConfig.id || '';
-    const isWater = sid.includes('W') || sid === 'CRYO';
-    const isLightning = sid === 'ELECTRO';
-
-    if (isWater) {
-      this.coreMesh.geometry = GEO_OCTA; this.shellMesh.geometry = GEO_OCTA;
-    } else if (isLightning) {
-      this.coreMesh.geometry = GEO_TETRA; this.shellMesh.geometry = GEO_TETRA;
-    } else {
-      this.coreMesh.geometry = GEO_SPHERE; this.shellMesh.geometry = GEO_SPHERE;
-    }
-
-    const col = spellConfig.color !== undefined ? spellConfig.color : PALETTE.elements.AGNI;
-    this.coreMat.color.setHex(0xffffff);
-    this.shellMat.color.setHex(col);
-
-    // Glow and particle styles follow element mix
     this.elements = spellConfig.elements || [];
-    this.particleStyles = this.elements.map((e) => ELEM_TO_STYLE[e] || e).filter((s) => s === 'EMBER' || s === 'DROPLET' || s === 'SHARD');
-    if (this.elements.length > 0) {
-      let r = 0, g = 0, b = 0;
-      const elCols = { E: [0.50, 0.65, 0.31], F: [0.89, 0.34, 0.18], W: [0.18, 0.71, 0.79] };
-      this.elements.forEach((e) => {
-        const rgb = elCols[e] || [1, 1, 1];
-        r += rgb[0]; g += rgb[1]; b += rgb[2];
-      });
-      const len = this.elements.length;
-      this.shellMat.color.setRGB(r / len, g / len, b / len);
-    }
+    this.particleStyles = this.elements
+      .map((e) => ELEM_TO_STYLE[e] || e)
+      .filter((s) => s === 'EMBER' || s === 'DROPLET' || s === 'SHARD');
+
+    this.coreMesh.rotation.set(0, 0, 0);
+    this.shellMesh.rotation.set(0, 0, 0);
+    this.mesh.rotation.set(0, 0, 0);
+    applyProjectileVisual(this, spellConfig);
 
     const baseScale = Math.max(0.7, (this.radius / 0.5) * 1.15);
     this.mesh.scale.setScalar(baseScale);
     this.mesh.position.set(this.x, this.y, this.z);
     this.mesh.visible = true;
 
+    const yaw = Math.atan2(this.vx, this.vz);
     for (let i = 0; i < this.trailCount; i++) {
-      this.trailHistory[i].x = this.x; this.trailHistory[i].y = this.y; this.trailHistory[i].z = this.z;
-      const t = this.trailNodes[i];
-      t.mat.color.setHex(col);
-      t.mesh.position.set(this.x, this.y, this.z);
-      t.mesh.visible = true;
+      const h = this.trailHistory[i];
+      h.x = this.x; h.y = this.y; h.z = this.z; h.yaw = yaw;
+      this.trailNodes[i].mesh.position.set(this.x, this.y, this.z);
     }
   }
 
@@ -158,29 +163,12 @@ export class Projectile {
     }
     this.mesh.position.set(this.x, this.y, this.z);
 
-    const sid = this.spellConfig?.id || '';
-    if (sid.includes('F') || sid === 'PYRO') {
-      const pulse = 1.0 + Math.sin(this.animTime * 24) * 0.14;
-      this.shellMesh.scale.setScalar(1.2 * pulse);
-    } else if (sid.includes('W') || sid === 'CRYO') {
-      this.coreMesh.rotation.y += 12 * dt;
-      this.shellMesh.rotation.y -= 10 * dt;
-    } else if (sid.includes('E')) {
-      this.coreMesh.rotation.x += 6 * dt;
-      this.shellMesh.rotation.z += 6 * dt;
-    }
+    const h = this.trailHistory.pop();
+    h.x = this.x; h.y = this.y; h.z = this.z;
+    h.yaw = Math.atan2(this.vx, this.vz);
+    this.trailHistory.unshift(h);
 
-    this.trailHistory.pop();
-    this.trailHistory.unshift({ x: this.x, y: this.y, z: this.z });
-
-    for (let i = 0; i < this.trailCount; i++) {
-      const t = this.trailNodes[i], h = this.trailHistory[i];
-      t.mesh.position.set(h.x, h.y, h.z);
-      const factor = 1.0 - (i / this.trailCount);
-      t.mat.opacity = 0.55 * factor;
-      t.mesh.scale.setScalar(Math.max(0.1, (this.radius / 0.5) * factor * 0.85));
-      t.mesh.visible = true;
-    }
+    updateProjectileVisual(this, dt, this.particleSys);
 
     if (this.distanceTraveled >= this.maxRange) {
       this.reachedMaxRange = true;

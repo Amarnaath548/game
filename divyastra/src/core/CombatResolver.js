@@ -58,7 +58,8 @@ export class CombatResolver {
       if (cfg.aoeRadius) cfg.aoeRadius *= 1.4;
     }
     if (cfg.damageReduction && owner?.applyDamageReduction) owner.applyDamageReduction(cfg.damageTakenMult ?? 0.7, cfg.damageTakenDuration ?? 4.0);
-    if (cfg.selfShield && owner?.applyShield) owner.applyShield(cfg.selfShield, cfg.selfShieldDuration || 4.0);
+    if (cfg.selfShield && owner?.applyShield) owner.applyShield(cfg.selfShield, cfg.selfShieldDuration || 4.0, cfg.id === 'E_KAVACHA');
+    if (isP && cfg.id === 'E_PARVAT' && HitFeedback.isShakeEnabled()) this.sceneManager.addTrauma?.(0.16);
     const sx = cfg.originX ?? owner.x, sz = cfg.originZ ?? owner.z;
 
     if (cfg.trajectory === 'MELEE') return this.executeMelee(cfg, owner);
@@ -189,6 +190,7 @@ export class CombatResolver {
   updateProjectiles(dt, allActors, chests, crystals, bots) {
     this.projectiles.forEach((p) => {
       if (!p.active) return;
+      if (!p.particleSys) p.particleSys = this.particleSys;
       p.update(dt, allActors);
       if (p.active && p.spellConfig?.deflectsProjectiles) destroyProjectilesInCircle(p.x, p.z, p.radius, p.owner, p.spellConfig, this.projectiles, this.particleSys, this.sound);
       const tgts = (p.owner === this.player || !!p.owner?.isPlayer) ? bots : [this.player, ...bots.filter((b) => b !== p.owner)];

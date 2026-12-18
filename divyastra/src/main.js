@@ -77,7 +77,7 @@ assetsReady.then(() => {
 const projPool = new ObjectPool(() => {
   const group = new THREE.Group(); sceneManager.scene.add(group); return group;
 }, 50);
-const projectiles = projPool.pool.map((group) => new Projectile(group, projPool));
+const projectiles = projPool.pool.map((group) => new Projectile(group, projPool, particleSys));
 
 const litPickups = !!QUALITY_PRESETS[sceneManager.qualityTier]?.litPickups;
 const SHARED_GEM_GEO = new THREE.OctahedronGeometry(0.35);

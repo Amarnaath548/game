@@ -1,4 +1,5 @@
 import { QUALITY_PRESETS, getLowerQualityTier, saveQuality } from '../config/quality.js';
+import { setSpellVisualQuality } from '../systems/SpellVisuals.js';
 
 export class SceneQuality {
   constructor(sceneManager) {
@@ -41,6 +42,7 @@ export class SceneQuality {
     if (!preset) return;
     this.qualityTier = tier;
     this.sm.qualityTier = tier;
+    setSpellVisualQuality(tier);
     if (this.sm.map?.setWindEnabled) this.sm.map.setWindEnabled(tier !== 'LOW');
     this.sm.renderer.setPixelRatio(preset.pixelRatio);
     if (this.sm.postProcessing) this.sm.postProcessing.setQuality(tier);

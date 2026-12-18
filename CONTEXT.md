@@ -58,7 +58,8 @@
 - `divyastra/src/entities/Bot.js`: Bot entity controller, level progression, dash execution, personality traits.
 - `divyastra/src/entities/BotBrain.js`: State decision engine (FORAGE/SKIRMISH/EVADE), target leading, dash trigger.
 - `divyastra/src/entities/BotSenses.js`: Spatial perception, projectile ray collision avoidance, target scoring.
-- `divyastra/src/entities/Projectile.js`: Spell projectile physics, homing trajectories, piercing hits, visual particles.
+- `divyastra/src/entities/Projectile.js`: Spell projectile physics, homing trajectories, piercing hits, pooled per-spell visuals via `SpellVisuals`.
+- `divyastra/src/systems/SpellVisuals.js`, `SpellVisualsT2.js`, `SpellVisualsT3.js`, `SpellVisualAssets.js`, `SpellVisualAnimator.js`: Pooled per-spell visual specs (distinct T1/T2/T3/cross-school silhouettes, canvas-generated textures, trail modes, and LOW/MEDIUM/HIGH budgets).
 - `divyastra/src/entities/Prop.js`: Chests (Wooden/Mythic), Arcane Crystals, Bushes.
 - `divyastra/src/entities/Collectibles.js`: XP Gems and Health Orbs.
 - `divyastra/src/systems/CollisionSystem.js`: 2D circle-circle collision helper math.
@@ -90,7 +91,7 @@
 - `divyastra/src/config/spellRegistry.js`: Elemental enum (E/F/W), trajectory enum, T1 & T2 spell definitions, and sorted combo lookup `getSpell()`.
 - `divyastra/src/config/spellRegistryT3.js`: Tier 3 Astra spell definitions (10 mythological spells including Samudra Manthan `E_F_W`).
 - `divyastra/src/entities/SpellSlotController.js`: Player spell controller with 3-element sorted multiset key lookup, cooldown tracking, and cast payload generation.
-- `divyastra/src/systems/SpellEffects.js`: Pooled special spell shapes (Radials, Waves, Hazard Zones, and Lightning Beams) with hit checks and lifecycle management.
+- `divyastra/src/systems/SpellEffects.js`: Pooled special spell shapes (Radials with T3 Astra visuals, Crescent foam Waves, Hazard Zones, and Lightning Beams) with hit checks and lifecycle management.
 - `divyastra/src/ui/ElementPicker.js`: In-match non-pausing 3-card elemental level-up picker with spell outcome previews and 5s auto-pick fallback.
 - `divyastra/src/core/SpellbookManager.js`: Spellbook mastery progression state in localStorage, unlock/milestone tracking, stars, and damage bonus lookup.
 - `divyastra/src/ui/SpellbookView.js`: Lobby GRANTH tab renderer displaying all 19 spells grouped by tier with mastery stars and victory progress.

@@ -4,6 +4,7 @@ import { buildHeroVisual } from './HeroVisual.js';
 import { updateTierVisuals } from './HeroTierVisuals.js';
 import { setActorWobble } from './ActorAnim.js';
 import { getActorStaffTipWorld } from './StaffTip.js';
+import { getSpellTextures, getSpellGeos } from '../systems/SpellVisuals.js';
 
 export class Actor {
   constructor(scene, options = {}) {
@@ -75,19 +76,36 @@ export class Actor {
     }
   }
 
-  _hideShield() { if (this.shieldMesh && this.damageTakenTimer <= 0) this.shieldMesh.visible = false; }
-  _showShield(color) {
-    if (!this.shieldMesh) return;
-    this.shieldMesh.visible = true;
-    if (this.shieldMesh.material) { this.shieldMesh.material.color.setHex(color); this.shieldMesh.material.opacity = 0.45; }
+  _hideShield() {
+    if (this.shieldMesh && this.damageTakenTimer <= 0) this.shieldMesh.visible = false;
+    if (this.kavachaRing && !this.shieldActive) this.kavachaRing.visible = false;
+  }
+  _showShield(color, isKavacha = false) {
+    if (this.shieldMesh) {
+      this.shieldMesh.visible = true;
+      if (this.shieldMesh.material) { this.shieldMesh.material.color.setHex(color); this.shieldMesh.material.opacity = isKavacha ? 0.25 : 0.45; }
+    }
+    if (isKavacha) {
+      if (!this.kavachaRing) {
+        const mat = new THREE.MeshBasicMaterial({
+          map: getSpellTextures().rune(), color: 0xe3b04b, transparent: true, opacity: 0.92,
+          blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false, side: THREE.DoubleSide
+        });
+        this.kavachaRing = new THREE.Mesh(getSpellGeos().flatRing, mat);
+        this.kavachaRing.position.y = 0.85;
+        this.kavachaRing.scale.setScalar(1.85);
+        this.visualMesh.add(this.kavachaRing);
+      }
+      this.kavachaRing.visible = true;
+    }
   }
 
   applyDamageReduction(mult = 0.7, duration = 4.0) {
     this.damageTakenMult = mult; this.damageTakenTimer = duration; this._showShield(0x8b5a2b);
   }
 
-  applyShield(amount = 80, duration = 3.0) {
-    this.shieldHp = amount; this.shieldTimer = duration; this.shieldActive = true; this._showShield(0x38bdf8);
+  applyShield(amount = 80, duration = 3.0, isKavacha = false) {
+    this.shieldHp = amount; this.shieldTimer = duration; this.shieldActive = true; this._showShield(isKavacha ? 0xe3b04b : 0x38bdf8, isKavacha);
   }
 
   takeDamage(amount, sourceSpell = null) {
@@ -170,6 +188,7 @@ export class Actor {
       const tier = this.spellSlot?.elements?.length || this.spellSlot?.activeSpell?.tier || 0;
       updateTierVisuals(this, tier, dt);
       if (this.spinningStaffTip) this.spinningStaffTip.rotation.y += dt * 3.0;
+      if (this.kavachaRing?.visible) this.kavachaRing.rotation.y += dt * 2.8;
 
       if (this.orbTimer > 0) {
         this.orbTimer -= dt;
@@ -240,6 +259,7 @@ export class Actor {
     if (!this.isBot) {
       for (const m of this.visualMats || this.heroMats || []) m.dispose();
       this.shieldMesh?.material?.dispose();
+      this.kavachaRing?.material?.dispose();
     }
   }
 
