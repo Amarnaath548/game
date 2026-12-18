@@ -33,8 +33,16 @@
   <div id="lobby-screen">
     <div id="lobby-preloader" class="lobby-preloader">
       <div class="preloader-inner">
-        <div class="preloader-logo">DIVYASTRA</div>
-        <div id="preloader-status" class="preloader-status">Loading...</div>
+        <svg class="preloader-chakra" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="28" fill="none" stroke="#c8963e" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7" />
+          <circle cx="32" cy="32" r="21" fill="none" stroke="#ffd166" stroke-width="1.8" />
+          <path d="M32 6v12M32 46v12M6 32h12M46 32h12M13.6 13.6l8.5 8.5M41.9 41.9l8.5 8.5M50.4 13.6l-8.5 8.5M22.1 41.9l-8.5 8.5" stroke="#ffd166" stroke-width="1.5" stroke-linecap="round" />
+          <circle cx="32" cy="32" r="7" fill="none" stroke="#ffd166" stroke-width="1.5" />
+          <circle cx="32" cy="32" r="2.5" fill="#ffd166" />
+        </svg>
+        <div class="preloader-logo" data-text="DIVYASTRA">DIVYASTRA</div>
+        <div class="preloader-bar"><div id="preloader-bar-fill" class="preloader-bar-fill"></div></div>
+        <div id="preloader-status" class="preloader-status">Choose your element wisely</div>
       </div>
     </div>
     <div class="lobby-bg-cover">
