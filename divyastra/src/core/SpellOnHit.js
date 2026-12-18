@@ -1,6 +1,14 @@
 import { AOE_SPLASH_DAMAGE_MULT } from '../config/constants.js';
 import { damageObjectsInCircle } from './EnvironmentDamage.js';
 
+function getElementDamageColor(cfg) {
+  const el = cfg?.school || cfg?.elements?.[0] || '';
+  if (el === 'F' || cfg?.id?.startsWith('F')) return 0xff6b2b;
+  if (el === 'W' || cfg?.id?.startsWith('W')) return 0x38bdf8;
+  if (el === 'E' || cfg?.id?.startsWith('E')) return 0xd4a359;
+  return cfg?.color || 0xfacc15;
+}
+
 export function applyStatuses(target, cfg, particleSys = null, owner = null) {
   if (!target || target.isDead) return;
   if (cfg.stunDuration || cfg.freezeDuration) {
@@ -67,14 +75,18 @@ export function applySpellHit(resolver, target, cfg, owner, hitX, hitZ, dirX = n
   const tx = target.x !== undefined ? target.x : (hitX ?? 0);
   const tz = target.z !== undefined ? target.z : (hitZ ?? 0);
   if (!cfg.aoeRadius && resolver.particleSys) {
-    resolver.particleSys.spawnImpact(tx, tz, cfg.color || 0xff5500, cfg.radius || 0.7, 0, cfg.elements);
+    if (resolver.particleSys.impactVfx?.spawnSpellImpact) {
+      resolver.particleSys.impactVfx.spawnSpellImpact(tx, tz, cfg, target);
+    } else {
+      resolver.particleSys.spawnImpact(tx, tz, cfg.color || 0xff5500, cfg.radius || 0.7, 0, cfg.elements);
+    }
   }
   if (resolver.damageNumbers) {
     resolver.damageNumbers.spawn(tx, tz, dealt, {
       isPlayerHit: isOwnerPlayer,
       isPlayerHurt: isTargetPlayer,
       isCrit,
-      color: cfg.color
+      color: getElementDamageColor(cfg)
     });
   }
 
@@ -95,7 +107,11 @@ export function detonateAoE(resolver, x, z, cfg, owner, directTarget = null, tar
   const sc = cfg.tier === 3 ? 1.4 : 1.0;
   if (resolver.sound) resolver.sound.playAt?.('explosion', x, z);
   if (resolver.particleSys) {
-    resolver.particleSys.spawnImpact(x, z, cfg.color || 0xff5500, (cfg.radius || 0.5) * sc, aoe * sc, cfg.elements);
+    if (resolver.particleSys.impactVfx?.spawnSpellImpact) {
+      resolver.particleSys.impactVfx.spawnSpellImpact(x, z, { ...cfg, aoeRadius: aoe * sc }, directTarget);
+    } else {
+      resolver.particleSys.spawnImpact(x, z, cfg.color || 0xff5500, (cfg.radius || 0.5) * sc, aoe * sc, cfg.elements);
+    }
   }
   if (cfg.hazardZone && resolver.spellEffects) resolver.spellEffects.spawnHazardZone(x, z, cfg, owner);
   if (cfg.onImpactSpawn) resolver.spawnSubMunitions(x, z, cfg, owner);

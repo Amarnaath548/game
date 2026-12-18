@@ -1,26 +1,10 @@
 import * as THREE from 'three';
 import { CAST_MOVE_SLOW } from '../config/constants.js';
+import { getSpellTextures } from '../systems/SpellVisuals.js';
 
 const _tipPos = new THREE.Vector3();
 const _orbColor = new THREE.Color();
 const _zeroColor = new THREE.Color(0x000000);
-let _glowTex = null;
-
-function getGlowTexture() {
-  if (_glowTex) return _glowTex;
-  if (typeof document === 'undefined') return null;
-  const c = document.createElement('canvas');
-  c.width = c.height = 32;
-  const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(16, 16, 1, 16, 16, 16);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.45, 'rgba(255,255,255,0.65)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 32, 32);
-  _glowTex = new THREE.CanvasTexture(c);
-  return _glowTex;
-}
 
 export class CastWindup {
   constructor(player, scene, particleSys = null) {
@@ -30,6 +14,7 @@ export class CastWindup {
     this.active = false;
     this.timer = 0;
     this.duration = 0.10;
+    this.tier = 1;
     this.isTier3 = false;
     this.payloads = [];
     this.input = null;
@@ -53,7 +38,7 @@ export class CastWindup {
     this.glowRing.visible = false;
     this.scene.add(this.glowRing);
 
-    const tex = getGlowTexture();
+    const tex = getSpellTextures().glow();
     this.flashes = [];
     for (let i = 0; i < 6; i++) {
       const mat = new THREE.SpriteMaterial({
@@ -66,6 +51,14 @@ export class CastWindup {
       this.scene.add(sprite);
       this.flashes.push({ sprite, mat, active: false, elapsed: 0, maxScale: 1.2 });
     }
+    this.chargeMat = new THREE.SpriteMaterial({
+      map: tex, color: 0xffffff, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false
+    });
+    this.chargeSprite = new THREE.Sprite(this.chargeMat);
+    this.chargeSprite.visible = false;
+    this.chargeSprite.renderOrder = 8;
+    this.scene.add(this.chargeSprite);
   }
 
   isWindingUp() { return this.active; }
@@ -99,6 +92,7 @@ export class CastWindup {
     if (this.active || this.player.isDead) return;
     const isRigged = !!this.player.glbHero?.isRigged;
     const tier = payloads[0]?.tier ?? spell?.tier ?? 1;
+    this.tier = tier;
     this.isTier3 = tier === 3;
     const useCastClip = isRigged && !this.isTier3 && !!this.player.glbHero.actions?.cast;
     this.duration = isRigged ? (this.isTier3 ? 0.65 : (useCastClip ? 0.20 : 0.25)) : (this.isTier3 ? 0.25 : 0.10);
@@ -187,11 +181,23 @@ export class CastWindup {
       if (this.player.staffShaft) this.player.staffShaft.rotation.x = 0.65;
     }
 
-    if (this.particleSys && this.player.visible && this.player.group.visible) {
+    if (this.player.visible && this.player.group.visible) {
       this.player.getStaffTipWorld(_tipPos);
-      const count = 2 + (Math.random() < 0.5 ? 1 : 0);
-      for (let i = 0; i < count; i++) {
-        this.particleSys.spawnSpiralParticle(this.player.x, this.player.z, _tipPos.x, _tipPos.y, _tipPos.z, this.orbElemColor);
+      if (this.particleSys) {
+        const count = 2 + (Math.random() < 0.5 ? 1 : 0);
+        for (let i = 0; i < count; i++) {
+          this.particleSys.spawnSpiralParticle(this.player.x, this.player.z, _tipPos.x, _tipPos.y, _tipPos.z, this.orbElemColor);
+        }
+      }
+      if (this.tier >= 2 && this.timer <= 0.11) {
+        const cp = 1.0 - Math.max(0, this.timer) / 0.11;
+        this.chargeSprite.visible = true;
+        this.chargeSprite.position.copy(_tipPos);
+        this.chargeMat.color.setHex(this.orbElemColor);
+        this.chargeMat.opacity = 0.25 + cp * 0.7;
+        this.chargeSprite.scale.setScalar((this.isTier3 ? 1.55 : 1.05) * (0.4 + cp * 0.75));
+      } else {
+        this.chargeSprite.visible = false;
       }
     }
 
@@ -206,6 +212,7 @@ export class CastWindup {
     if (this.timer <= 0) {
       this.active = false;
       this.glowRing.visible = false;
+      this.chargeSprite.visible = false;
       this.orbFadeTimer = 0.25;
       if (this.player.glbHero) {
         if (!isRigged) this.snapTimer = 0.10;
@@ -224,6 +231,7 @@ export class CastWindup {
   cancel() {
     this.active = false;
     this.glowRing.visible = false;
+    this.chargeSprite.visible = false;
     this.snapTimer = 0;
     this.orbFadeTimer = 0;
     this.restoreTimer = 0;

@@ -54,10 +54,14 @@ export class HitFeedback {
       this.onPlayerHit?.(owner);
     }
 
-    // 1. Material Flash
+    // 1. Element Material Tint / Flash
     if (isWithinRange && !target.isDead) {
-      target.hitTimer = 0.08;
-      target.setHeroEmissive?.(0xffffff);
+      if (this.particleSys?.impactVfx?.spawnHitTint) {
+        this.particleSys.impactVfx.spawnHitTint(target, cfg);
+      } else {
+        target.hitTimer = 0.12;
+        target.setHeroEmissive?.(0xffffff);
+      }
       target.triggerHitAnim?.(dirX ?? 0, dirZ ?? 0);
     }
 

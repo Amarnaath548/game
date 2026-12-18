@@ -61,7 +61,7 @@ const offscreenIndicators = new OffscreenIndicators();
 
 // Player Entity
 const player = new Player(sceneManager.scene, input);
-const impactVfx = new ImpactVfx(sceneManager.scene, particleSys, player);
+const impactVfx = new ImpactVfx(sceneManager.scene, particleSys, player, sceneManager);
 particleSys.impactVfx = impactVfx;
 floatingBars.setPlayer(player);
 player.onTapasReadyCallback = () => { sound.playTapasReady(); tutorialHints.onTapasReady(); };
@@ -158,7 +158,7 @@ let devPanel = null;
 if (devTools.enabled) {
   setDifficulty('NORMAL');
   import('./ui/DevPanel.js').then(({ DevPanel }) => {
-    devPanel = new DevPanel({ player, spawnManager, matchManager, sceneManager, ui, devInspectView, campaignManager });
+    devPanel = new DevPanel({ player, spawnManager, matchManager, sceneManager, ui, devInspectView, campaignManager, combatResolver });
   });
 }
 

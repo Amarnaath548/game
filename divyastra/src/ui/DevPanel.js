@@ -3,6 +3,7 @@ import { getDevTools } from '../core/DevTools.js';
 import { ALL_SPELLS } from '../config/spellRegistry.js';
 import { STORM_PHASES, LEVEL_TABLE } from '../config/constants.js';
 import { setDifficulty } from '../config/difficulty.js';
+import { prepareTipPayloads } from '../entities/StaffTip.js';
 
 export class DevPanel {
   constructor(deps) {
@@ -13,8 +14,10 @@ export class DevPanel {
     this.ui = deps.ui;
     this.devInspectView = deps.devInspectView;
     this.campaignManager = deps.campaignManager;
+    this.combatResolver = deps.combatResolver || deps.matchManager?.combatResolver;
     this.dev = getDevTools();
     this.circleEls = [];
+    this.previewTimer = null;
     this._build();
   }
 
@@ -75,6 +78,41 @@ export class DevPanel {
     sel.innerHTML = '<option value="fist">fist - Mushti</option>' + Object.entries(ALL_SPELLS).map(([k, sp]) => `<option value="${k}">${k} - ${sp?.name || k}</option>`).join('');
     sel.onchange = () => { this.dev.markCheat(); this.player.setSpell(sel.value); };
     selRow.appendChild(sel);
+
+    const previewBtn = document.createElement('button');
+    previewBtn.textContent = 'Spell Preview: OFF';
+    previewBtn.style.cssText = 'background:#0f766e;color:#fff;border:1px solid #14b8a6;padding:3px 6px;border-radius:3px;cursor:pointer;font:bold 10px monospace;margin:2px;display:block;width:100%;';
+    const castPreview = () => {
+      if (!this.player || this.player.isDead) return;
+      const resolver = this.combatResolver || this.matchManager?.combatResolver;
+      if (!resolver) return;
+      this.dev.markCheat();
+      this.player.setSpell(sel.value);
+      const yaw = this.player.faceYaw || 0;
+      const aimDir = { x: Math.sin(yaw), z: Math.cos(yaw) };
+      const spell = this.player.currentSpell;
+      const payloads = this.player.spellSlot.buildCastPayloads(this.player.x, this.player.z, aimDir, 1.0, 1.0, spell);
+      if (payloads[0]?.tier === 3) {
+        resolver.astraVisuals?.spawnAstraRing(this.player.x, this.player.z);
+        resolver.particleSys?.impactVfx?.spawnAstraCast(this.player.x, this.player.z, payloads[0].color);
+      }
+      prepareTipPayloads(this.player, payloads, aimDir, resolver.castWindup, resolver.particleSys);
+      payloads.forEach((payload) => resolver.executeCastPayload(payload, this.player));
+    };
+    previewBtn.onclick = () => {
+      if (this.previewTimer) {
+        clearInterval(this.previewTimer);
+        this.previewTimer = null;
+        previewBtn.textContent = 'Spell Preview: OFF';
+        previewBtn.style.background = '#0f766e';
+      } else {
+        previewBtn.textContent = 'Spell Preview: ON';
+        previewBtn.style.background = '#dc2626';
+        castPreview();
+        this.previewTimer = setInterval(castPreview, 1500);
+      }
+    };
+    panel.appendChild(previewBtn);
 
     // 5: Bot controls
     toggle('Freeze bots', () => this.dev.freezeBots, (v) => { this.dev.freezeBots = v; });

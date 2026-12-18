@@ -57,12 +57,12 @@ export class DamageNumbers {
 
     const isBig = isCrit || amount >= 25;
     let colorHex = '#e2e8f0';
-    if (isPlayerHit) {
-      colorHex = '#ffd700'; // Gold for player's hits
-    } else if (isPlayerHurt) {
-      colorHex = '#ffffff'; // White for hits taken
+    if (isPlayerHurt) {
+      colorHex = '#ffffff';
     } else if (fallbackColor) {
       colorHex = typeof fallbackColor === 'number' ? `#${fallbackColor.toString(16).padStart(6, '0')}` : fallbackColor;
+    } else if (isPlayerHit) {
+      colorHex = '#ffd700';
     }
 
     item.active = true;

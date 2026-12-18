@@ -141,11 +141,27 @@ export function prepareTipPayloads(owner, payloads, aimDir, castWindup, particle
   const first = payloads[0];
   if (!first || first.trajectory === 'MELEE' || first.trajectory === 'SELF_DASH') return;
   if (owner.visible && owner.group.visible) {
-    const col = first.color || 0xf97316, isT3 = first.tier === 3;
-    castWindup?.triggerMuzzleFlash(_v.x, _v.y, _v.z, col, isT3);
-    const ax = aimDir?.x ?? first.dirX ?? 0, az = aimDir?.z ?? first.dirZ ?? 1;
-    particleSys?.spawnMuzzleBurst(_v.x, _v.y, _v.z, ax, az, col, 7, first.elements);
-    if (isT3) particleSys?.spawnRing(_v.x, _v.z, col, 2.2, 0.22, _v.y);
+    const camT = particleSys?.scene?.userData?.cameraTarget;
+    const farFromCam = camT && (((_v.x - camT.x) ** 2 + (_v.z - camT.z) ** 2) > 1444);
+    if (!farFromCam) {
+      const elem = first.school || first.elements?.[0] || 'F';
+      const col = elem === 'F' ? 0xff6b1a : (elem === 'W' ? 0x38bdf8 : 0xd6b88d);
+      const isT3 = first.tier === 3;
+      castWindup?.triggerMuzzleFlash(_v.x, _v.y, _v.z, col, isT3);
+      const ax = aimDir?.x ?? first.dirX ?? 0, az = aimDir?.z ?? first.dirZ ?? 1;
+      if (elem === 'E') {
+        particleSys?.spawnRing(_v.x, _v.z, 0xc2a378, isT3 ? 2.2 : 1.45, 0.24, _v.y * 0.55);
+        particleSys?.spawnMuzzleBurst(_v.x, _v.y, _v.z, ax, az, 0x8c7b65, 6, ['E']);
+        particleSys?.spawnMuzzleBurst(_v.x, _v.y, _v.z, ax, az, 0xfbbf24, 3, ['E']);
+      } else if (elem === 'W') {
+        particleSys?.spawnRing(_v.x, _v.z, 0x38bdf8, isT3 ? 2.3 : 1.55, 0.26, _v.y * 0.55);
+        particleSys?.spawnMuzzleBurst(_v.x, _v.y, _v.z, ax, az, 0xbae6fd, 7, ['W']);
+      } else {
+        particleSys?.spawnMuzzleBurst(_v.x, _v.y, _v.z, ax, az, 0xff6b1a, 7, ['F']);
+        particleSys?.spawnMuzzleBurst(_v.x, _v.y, _v.z, ax, az, 0xfef08a, 4, ['F']);
+      }
+      if (isT3) particleSys?.spawnRing(_v.x, _v.z, first.color || col, 2.4, 0.24, _v.y);
+    }
   }
   for (const p of payloads) {
     if (p.trajectory !== 'LINEAR' && p.trajectory !== 'SPREAD' && p.trajectory !== 'LOBBED') continue;

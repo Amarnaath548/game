@@ -166,9 +166,16 @@ export function updateProjectileVisual(proj, dt, particleSys, budget) {
 
 export function emitWaveFoamParticles(w, dt, ps, quality) {
   if (!ps?.spawnTrailParticle || quality === 'LOW') return;
+  const camT = ps.scene?.userData?.cameraTarget;
+  if (camT && ((w.x - camT.x) ** 2 + (w.z - camT.z) ** 2) > 1444) return;
+  const interval = 0.045 / Math.max(0.5, ps.particleScale || 1.0);
   w.particleTimer = (w.particleTimer || 0) + dt;
-  if (w.particleTimer < 0.05) return;
+  if (w.particleTimer < interval) return;
   w.particleTimer = 0;
-  const side = (Math.random() - 0.5) * w.width * 0.7;
-  ps.spawnTrailParticle(w.x - w.dirZ * side, 0.35, w.z + w.dirX * side, -w.dirX * 2, 1.2, -w.dirZ * 2, 0xe0f2fe, 0.7, 'DROPLET', 0.25);
+  const drops = quality === 'HIGH' ? 3 : 2;
+  for (let i = 0; i < drops; i++) {
+    const side = (Math.random() - 0.5) * w.width * 0.85;
+    const col = i === 0 ? 0xf0f9ff : 0x7dd3fc;
+    ps.spawnTrailParticle(w.x - w.dirZ * side, 0.38, w.z + w.dirX * side, -w.dirX * 2.5, 1.4, -w.dirZ * 2.5, col, 0.72, 'DROPLET', 0.28);
+  }
 }

@@ -69,7 +69,8 @@
 - `divyastra/src/systems/ProjectileDeflect.js`: Barrier tracking for Tier 3 RADIAL spells deflecting incoming enemy projectiles with edge flash.
 - `divyastra/src/systems/ActorSeparation.js`: Soft push-apart actor separation keeping actors from overlapping while preserving dashes and knockback.
 - `divyastra/src/systems/ParticleSystem.js`: GPU instanced particle pool and burst effects.
-- `divyastra/src/systems/ImpactVfx.js`: Elemental impact choreography (Agni/Jala/Prithvi), distance-scaled VFX (>25u), and pooled 0.6s Tier 3 Astra cast columns.
+- `divyastra/src/systems/ImpactVfx.js` & `ImpactDecals.js`: Per-spell impact choreography (cracks, scorch marks, splash crowns, frost patches, stun stars, Astra decals & screen flash), element hit tints, camera-distance culling (>38u), and LOW/MEDIUM/HIGH impact caps (6/12/20).
+- `divyastra/src/systems/SideEffectZones.js`: Pooled Lava/Steam/Mud ground pools with textured surfaces, zone-radius scaling, duration fade, and camera-culled bubbles/wisps/splashes.
 - `divyastra/src/systems/ZoneSystem.js`: Shrinking storm cylinder, perimeter ring, tick damage.
 - `divyastra/src/ui/UIManager.js`: Lobby tabs, HUD, pointer-lock coordination, and spell bar wiring.
 - `divyastra/src/ui/LobbyShell.js`: Fixed-stage lobby hero pedestal cycling/preview, `syncHero(heroId)` synchronization with `HeroSelectView` and panel close, staff chip, mode toggle, rank badge claim dot (`updateRanksBadge`), and modal sheet tabs (including `ranks`).
@@ -78,7 +79,7 @@
 - `divyastra/src/ui/Banners.js`: Animated multi-victory banners (Double Victory, Triple Victory, Astra Storm, Unstoppable) and zone transition toasts.
 - `divyastra/src/ui/HeroSelectView.js` & `divyastra/src/ui/HeroDetailView.js`: Redesigned 3-column Heroes modal with medallion roster, focused portrait, XP/gold level-up button, and 6 stat bars (including Cooldown).
 - `divyastra/src/ui/FloatingBarSystem.js`: 2D overhead projected health bars and Lv N tags for bots.
-- `divyastra/src/ui/DamageNumbers.js`: Pooled 2D floating combat damage numbers over targets.
+- `divyastra/src/ui/DamageNumbers.js`: Pooled 2D floating element-coloured combat damage numbers over targets.
 - `divyastra/src/ui/KillFeed.js`: Top-right animated match elimination feed.
 - `divyastra/src/ui/OffscreenIndicators.js`: Pooled off-screen enemy edge arrows and directional damage arc indicator for third-person combat.
 - `divyastra/src/ui/TutorialHints.js`: Ordered in-match tutorial hint banner (`move`, `cast`, `tapas`, `levelUp`, `dash`) and third-person look hint.
