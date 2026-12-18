@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PALETTE } from '../config/palette.js';
-import { IMPACT_TEX } from './ImpactDecals.js';
+import { IMPACT_TEX } from './ImpactDecalsZones.js';
 
 const SKIP_DIST_SQ = 1444;
 

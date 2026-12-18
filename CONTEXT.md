@@ -69,7 +69,7 @@
 - `divyastra/src/systems/ProjectileDeflect.js`: Barrier tracking for Tier 3 RADIAL spells deflecting incoming enemy projectiles with edge flash.
 - `divyastra/src/systems/ActorSeparation.js`: Soft push-apart actor separation keeping actors from overlapping while preserving dashes and knockback.
 - `divyastra/src/systems/ParticleSystem.js`: GPU instanced particle pool and burst effects.
-- `divyastra/src/systems/ImpactVfx.js` & `ImpactDecals.js`: Per-spell impact choreography (cracks, scorch marks, splash crowns, frost patches, stun stars, Astra decals & screen flash), element hit tints, camera-distance culling (>38u), and LOW/MEDIUM/HIGH impact caps (6/12/20).
+- `divyastra/src/systems/ImpactVfx.js`, `ImpactDecals.js` & `ImpactDecalsZones.js`: Per-spell impact choreography (cracks, scorch marks, splash crowns, frost patches, stun stars, Astra decals & screen flash, canvas decal/zone textures), element hit tints, camera-distance culling (>38u), and LOW/MEDIUM/HIGH impact caps (6/12/20).
 - `divyastra/src/systems/SideEffectZones.js`: Pooled Lava/Steam/Mud ground pools with textured surfaces, zone-radius scaling, duration fade, and camera-culled bubbles/wisps/splashes.
 - `divyastra/src/systems/ZoneSystem.js`: Shrinking storm cylinder, perimeter ring, tick damage.
 - `divyastra/src/ui/UIManager.js`: Lobby tabs, HUD, pointer-lock coordination, and spell bar wiring.
