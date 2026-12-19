@@ -144,14 +144,14 @@ export class LevelSelectView {
             ${!unlocked ? `<div class="level-lock-badge"><div class="gm-medallion level-lock-medallion">${paintIcon('lock', 28)}</div></div>` : ''}
           </div>
           <div class="level-card-body">
-            <div style="font-family:'Yatra One',cursive,sans-serif; font-size:16px; color:#EFE6D2; margin:0 0 4px;">${level.name}</div>
+            <div class="level-card-name">${level.name}</div>
             <div class="level-diff-chip" style="background:${diff.badgeColor};">${diff.name}</div>
-            <div style="font-size:10.5px; font-weight:700; color:#EFE6D2; margin-bottom:2px; display:flex; align-items:center; justify-content:center; gap:4px;">${iconMap(12)} ${mapName} &bull; ${iconSwords(12)} ${level.botCount}</div>
+            <div class="level-card-meta">${iconMap(12)} ${mapName} &bull; ${iconSwords(12)} ${level.botCount}</div>
             <div class="level-card-desc">${level.description}</div>
           </div>
           <div class="level-card-footer">
             <div class="level-stars-row">${starsHtml}</div>
-            <div style="font-size:9.5px; font-weight:700; color:#E08A2E; text-transform:uppercase;">Goal: Top ${level.completeRank}</div>
+            <div class="level-card-goal">Goal: Top ${level.completeRank}</div>
           </div>
         </div>
       `;

@@ -7,6 +7,7 @@ export class BannerManager {
     this.killHistory = {};
     this.toastTimer = null;
     this.lastZoneSafe = null;
+    this.levelUpState = { el: null, level: 0, fadeTimer: null, removeTimer: null };
   }
 
   onKill(killerName, isPlayer) {
@@ -49,17 +50,50 @@ export class BannerManager {
     }, 1800);
   }
 
+  _clearLevelUpTimers() {
+    clearTimeout(this.levelUpState.fadeTimer);
+    clearTimeout(this.levelUpState.removeTimer);
+    this.levelUpState.fadeTimer = null;
+    this.levelUpState.removeTimer = null;
+  }
+
   showLevelUp(level) {
-    const el = document.createElement('div');
-    el.className = 'level-up-banner dv-panel';
-    el.innerHTML = `
-      <div class="banner-title" style="font-family:'Yatra One',cursive,sans-serif;font-size:24px;color:#E3B04B;text-shadow:0 0 16px rgba(227,176,75,0.7);">LEVEL UP!</div>
-      <div class="banner-sub" style="font-size:12px;font-weight:700;color:#f8fafc;">Reached Level ${level}</div>
-    `;
-    this.container.appendChild(el);
-    setTimeout(() => {
-      el.classList.add('banner-fade');
-      setTimeout(() => el.remove(), 400);
+    this._clearLevelUpTimers();
+    const state = this.levelUpState;
+    state.level = Math.max(state.level || 0, level);
+
+    if (!state.el || !state.el.isConnected) {
+      const wrap = document.createElement('div');
+      wrap.id = 'level-up-toast';
+      wrap.innerHTML = `
+        <div class="level-up-banner dv-panel">
+          <div class="banner-title">LEVEL UP!</div>
+          <div class="banner-sub">Reached Level ${state.level}</div>
+        </div>
+      `;
+      (document.getElementById('hud') || document.body).appendChild(wrap);
+      state.el = wrap;
+    } else {
+      const banner = state.el.querySelector('.level-up-banner');
+      const sub = state.el.querySelector('.banner-sub');
+      if (sub) sub.textContent = `Reached Level ${state.level}`;
+      if (banner) {
+        banner.classList.remove('banner-fade');
+        banner.style.animation = 'none';
+        void banner.offsetWidth;
+        banner.style.animation = '';
+      }
+    }
+
+    state.fadeTimer = setTimeout(() => {
+      state.el?.querySelector('.level-up-banner')?.classList.add('banner-fade');
+      state.removeTimer = setTimeout(() => {
+        state.el?.remove();
+        state.el = null;
+        state.level = 0;
+        state.fadeTimer = null;
+        state.removeTimer = null;
+      }, 400);
     }, 1500);
   }
 
@@ -109,6 +143,10 @@ export class BannerManager {
     this.killHistory = {};
     this.lastZoneSafe = null;
     this.container.innerHTML = '';
+    this._clearLevelUpTimers();
+    this.levelUpState.el?.remove();
+    this.levelUpState.el = null;
+    this.levelUpState.level = 0;
   }
 }
 

@@ -110,17 +110,46 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0d0e15; f
   100% { transform: scale(1.0); opacity: 1; }
 }
 
+#level-up-toast {
+  position: absolute;
+  top: calc(62px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  pointer-events: none;
+  max-width: min(260px, 54vw);
+  max-height: 60px;
+}
+
 .level-up-banner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px 24px;
+  justify-content: center;
+  max-height: 60px;
+  padding: 5px 18px;
   border-radius: 12px;
   backdrop-filter: blur(8px);
   background: linear-gradient(135deg, rgba(2, 132, 199, 0.95), rgba(59, 130, 246, 0.95));
   border: 2px solid #38bdf8;
   box-shadow: 0 0 24px rgba(0, 242, 255, 0.5);
   animation: popPulse 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+.level-up-banner .banner-title {
+  font-family: 'Yatra One', cursive, sans-serif;
+  font-size: 18px;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  color: #E3B04B;
+  text-shadow: 0 0 12px rgba(227, 176, 75, 0.7);
+}
+
+.level-up-banner .banner-sub {
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #f8fafc;
 }
 
 .new-astra-pill {
