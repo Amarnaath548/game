@@ -1,14 +1,13 @@
 /* DIVYASTRA HUD ART (loaded after all other HUD CSS) */
 
 #hud #counter-gems, #hud #counter-kills, #hud #zone-badge,
-#hud #player-status, #hud .element-pick-card, #hud #dash-btn,
+#hud #player-status, #hud #dash-btn,
 #hud #spell-indicator .spell-ind-orb, #hud .top-subrow .hud-mute-btn,
 #hud #player-status .bar-xp::after, #hud #xp-fill,
 #hud .leaderboard-header, .actor-overhead.is-player > div:first-child { image-rendering: auto; }
 
 #hud #counter-gems, #hud #counter-kills, #hud #zone-badge,
-#hud #player-status, #hud .element-pick-card,
-#hud .top-subrow .hud-mute-btn, #hud #dash-btn {
+#hud #player-status, #hud .top-subrow .hud-mute-btn, #hud #dash-btn {
   border: none;
   box-shadow: none;
   border-radius: 0;
@@ -19,8 +18,7 @@
 #hud #counter-kills::before, #hud #counter-kills::after,
 #hud #zone-badge::before, #hud #zone-badge::after,
 #hud #player-status::before, #hud #player-status::after,
-#hud .element-pick-card::before, #hud .leaderboard-header::before,
-#hud .leaderboard-header::after { display: none; content: none; }
+#hud .leaderboard-header::before, #hud .leaderboard-header::after { display: none; content: none; }
 
 /* Dash & Mushti round buttons (1:1 aspect, icon centred, label under it) */
 #hud #dash-btn {
@@ -162,57 +160,6 @@
   text-overflow: ellipsis;
 }
 
-/* Element pick cards (360x472, ribbon on top, per-school inner glow) */
-#hud .element-pick-card {
-  width: 156px;
-  height: 204px;
-  max-width: 30vw;
-  min-height: 0;
-  padding: 25% 11% 11%;
-  justify-content: center;
-  gap: 5px;
-  background: url('/hud/card.webp') center / 100% 100% no-repeat;
-  overflow: hidden;
-  --glow-soft: rgba(0, 217, 255, 0.2);
-  --glow-mid: rgba(0, 217, 255, 0.65);
-  --glow-edge: rgba(0, 217, 255, 0.85);
-}
-#hud .element-pick-card[data-elem="E"] { --glow-soft: rgba(52, 211, 153, 0.22); --glow-mid: rgba(52, 211, 153, 0.65); --glow-edge: rgba(52, 211, 153, 0.85); }
-#hud .element-pick-card[data-elem="F"] { --glow-soft: rgba(255, 90, 31, 0.22); --glow-mid: rgba(255, 90, 31, 0.65); --glow-edge: rgba(255, 90, 31, 0.85); }
-#hud .element-pick-card::after {
-  content: '';
-  position: absolute;
-  inset: 20% 8% 7%;
-  border-radius: 8px;
-  background: radial-gradient(circle at 50% 42%, var(--glow-soft), transparent 72%);
-  box-shadow: inset 0 0 18px var(--glow-mid), inset 0 0 5px var(--glow-edge);
-  pointer-events: none;
-  z-index: 0;
-}
-#hud .element-pick-icon, #hud .element-pick-preview, #hud .element-pick-lore { position: relative; z-index: 1; }
-#hud .element-pick-name {
-  position: absolute;
-  top: 5%;
-  left: 12%;
-  right: 12%;
-  height: 14%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font: 13px/1 'Yatra One', cursive, sans-serif;
-  text-shadow: 0 1px 3px #000, 0 0 4px #000;
-  z-index: 2;
-}
-#hud .element-pick-key { position: absolute; top: 22.5%; left: 10.5%; font-size: 10px; z-index: 2; }
-#hud .element-pick-auto { position: absolute; top: 22.5%; right: 10.5%; font-size: 10px; padding: 0 4px; z-index: 2; }
-#hud .element-pick-icon { margin-top: 2px; }
-#hud .element-pick-icon img, #hud .element-pick-icon svg { width: 36px; height: 36px; }
-#hud .element-pick-preview { font-size: 11px; color: #f8fafc; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 2px #000; }
-#hud .element-pick-lore { font-size: 10px; color: #d8deec; max-width: 100%; text-align: center; word-break: break-word; text-shadow: 0 1px 2px #000; }
-
 /* Compact landscape mobile (844x390, 800x360, 740x340) */
 @media (max-height: 440px), (pointer: coarse) {
   #hud .leaderboard-header {
@@ -239,9 +186,4 @@
   #hud #kill-feed { max-width: 162px; }
   #hud .kill-feed-row { font-size: 10px; }
   #zone-toast, #level-up-toast { top: calc(46px + env(safe-area-inset-top, 0px)); font-size: 10px; }
-  #perk-overlay { bottom: calc(54px + env(safe-area-inset-bottom, 0px)); }
-  #hud .element-pick-card { width: 118px; height: 154px; padding: 25% 11% 11%; gap: 3px; }
-  #hud .element-pick-name { font-size: 11px; }
-  #hud .element-pick-icon img, #hud .element-pick-icon svg { width: 26px; height: 26px; }
-  #hud .element-pick-preview, #hud .element-pick-lore { font-size: 10px; line-height: 1.16; }
 }

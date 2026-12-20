@@ -80,23 +80,20 @@ export class ElementPicker {
       const elemIconUrl = assetLoader.getSpellIconUrl(elem);
       const iconHtml = elemIconUrl
         ? `<img src="${elemIconUrl}" alt="${ELEMENT_NAMES[elem]}" />`
-        : elementIcon(elem, 30);
+        : elementIcon(elem, 26);
 
       const card = document.createElement('div');
       card.className = 'element-pick-card dv-panel';
       card.dataset.elem = elem;
-      card.style.color = colorHex;
-      card.style.borderColor = colorHex;
-      card.style.boxShadow = isAuto
-        ? `0 0 18px ${colorHex}66, 0 6px 20px rgba(0,0,0,0.6)`
-        : '0 6px 20px rgba(0,0,0,0.6)';
       card.innerHTML = `
+        <div class="element-pick-name"><span style="border-bottom:2px solid ${colorHex};padding-bottom:1px;">${ELEMENT_NAMES[elem]}</span></div>
         <div class="element-pick-key">${index + 1}</div>
         ${isAuto ? '<div class="element-pick-auto">AUTO</div>' : ''}
-        <div class="element-pick-icon">${iconHtml}</div>
-        <div class="element-pick-name" style="color:${colorHex};">${ELEMENT_NAMES[elem]}</div>
-        <div class="element-pick-preview">&rarr; <b>${previewText}</b></div>
-        ${previewLore ? `<div class="element-pick-lore">${previewLore}</div>` : ''}
+        <div class="element-pick-body">
+          <div class="element-pick-icon">${iconHtml}</div>
+          <div class="element-pick-preview">&rarr;&nbsp;${previewText}</div>
+          ${previewLore ? `<div class="element-pick-lore">${previewLore}</div>` : ''}
+        </div>
       `;
 
       card.addEventListener('click', (e) => {
