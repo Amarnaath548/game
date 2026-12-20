@@ -11,14 +11,15 @@ export class Leaderboard {
     }
     this.container.innerHTML = `
       <div class="leaderboard-header dv-panel">
-        <span class="leaderboard-title">${iconCrown(14)} LEADERS</span>
-        <span class="leaderboard-alive">${iconPeople(13)} <span id="alive-count">12</span></span>
+        <span class="leaderboard-title">${iconCrown(14)} <span class="lb-title-desktop">LEADERS</span><span class="lb-mobile-pill">Rank <span id="lb-rank-val">1</span> &middot;</span></span>
+        <span class="leaderboard-alive"><span class="lb-alive-icon">${iconPeople(13)}</span> <span id="alive-count">12</span><span class="lb-alive-suffix"> alive</span></span>
       </div>
       <div class="leaderboard-cols"><span>RIVAL</span><span>WINS</span></div>
       <div id="leaderboard-rows" class="leaderboard-rows"></div>
     `;
     this.rowsContainer = this.container.querySelector('#leaderboard-rows');
     this.aliveCountEl = this.container.querySelector('#alive-count');
+    this.rankValEl = this.container.querySelector('#lb-rank-val');
     this.timer = 0;
     this.rowEls = [];
   }
@@ -38,6 +39,9 @@ export class Leaderboard {
     });
 
     const playerIdx = sorted.findIndex((a) => a === player || a.isPlayer);
+    if (this.rankValEl) {
+      this.rankValEl.textContent = playerIdx >= 0 ? `${playerIdx + 1}` : '-';
+    }
     const top5 = sorted.slice(0, 5).map((actor, i) => ({
       actor,
       rank: i + 1,
@@ -77,6 +81,7 @@ export class Leaderboard {
 
   reset() {
     this.timer = 0;
+    if (this.rankValEl) this.rankValEl.textContent = '1';
     if (this.rowEls) {
       this.rowEls.forEach((r) => { r.style.display = 'none'; });
     }

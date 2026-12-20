@@ -16,6 +16,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Yatra+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/style.css" />
   <link rel="stylesheet" href="./src/hud.css" />
+  <link rel="stylesheet" href="./src/hud-feed.css" />
+  <link rel="stylesheet" href="./src/hud-controls.css" />
   <link rel="stylesheet" href="./src/lobby.css" />
   <link rel="stylesheet" href="./src/lobby-chrome.css" />
   <link rel="stylesheet" href="./src/panels.css" />
@@ -27,6 +29,8 @@
   <link rel="stylesheet" href="./src/gameui-buttons.css" />
   <link rel="stylesheet" href="./src/gameui-layout.css" />
   <link rel="stylesheet" href="./src/indicators.css" />
+  <link rel="stylesheet" href="./src/hud-mobile.css" />
+  <link rel="stylesheet" href="./src/hud-picker.css" />
 </head>
 <body>
   <!-- LOBBY SCREEN -->
@@ -208,8 +212,8 @@
     <!-- TOP-LEFT LEADERBOARD -->
     <div id="leaderboard">
       <div class="leaderboard-header dv-panel">
-        <span class="leaderboard-title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18l-2-11-5 5-4-7-4 7-5-5z"/><line x1="3" y1="20" x2="21" y2="20"/></svg> LEADERS</span>
-        <span class="leaderboard-alive"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> <span id="alive-count">12</span></span>
+        <span class="leaderboard-title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18h18l-2-11-5 5-4-7-4 7-5-5z"/><line x1="3" y1="20" x2="21" y2="20"/></svg> <span class="lb-title-desktop">LEADERS</span><span class="lb-mobile-pill">Rank <span id="lb-rank-val">1</span> &middot;</span></span>
+        <span class="leaderboard-alive"><span class="lb-alive-icon"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span> <span id="alive-count">12</span><span class="lb-alive-suffix"> alive</span></span>
       </div>
       <div class="leaderboard-cols"><span>RIVAL</span><span>WINS</span></div>
       <div id="leaderboard-rows" class="leaderboard-rows"></div>

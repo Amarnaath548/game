@@ -1,0 +1,40 @@
+/* DIVYASTRA HUD KILL FEED */
+
+#kill-feed {
+  position: absolute;
+  bottom: calc(130px + env(safe-area-inset-bottom, 0px));
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+  z-index: 20;
+  max-width: 240px;
+}
+
+.kill-feed-row {
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f1f5f9;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  text-shadow: 0 1px 2px #000;
+  transition: opacity 0.4s, transform 0.4s;
+  white-space: nowrap;
+}
+
+.kill-feed-row.fade-out { opacity: 0; transform: translateX(-12px); }
+
+.kill-feed-player,
+.kill-feed-actor {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kill-feed-player { color: #E3B04B; font-weight: 700; }
+.kill-feed-actor { color: #f1f5f9; }
+.kill-feed-action-red { color: #C8431E; font-weight: 700; margin: 0 4px; }

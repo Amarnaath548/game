@@ -1,0 +1,199 @@
+/* ELEMENT PICKER (desktop defaults + mobile compact override) */
+
+#element-picker-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+  z-index: 40;
+  transform: translateY(40px);
+}
+
+.element-picker-title {
+  font-family: 'Yatra One', cursive, sans-serif;
+  color: #f8fafc;
+  font-size: 14px;
+  text-shadow: 0 2px 4px #000;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.element-picker-row {
+  display: flex;
+  gap: 12px;
+}
+
+.element-pick-card {
+  position: relative;
+  width: 150px;
+  max-width: 30vw;
+  min-height: 108px;
+  background: rgba(27, 31, 59, 0.95);
+  border: 2px solid currentColor;
+  border-radius: 12px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  text-align: center;
+  user-select: none;
+}
+
+.element-pick-key {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+  background: rgba(13, 16, 32, 0.85);
+  border: 1px solid rgba(227, 176, 75, 0.35);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.element-pick-auto {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #ffd166;
+  background: rgba(227, 176, 75, 0.2);
+  border: 1px solid #e3b04b;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.element-pick-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.element-pick-icon img,
+.element-pick-icon svg {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.element-pick-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.element-pick-preview {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.2;
+}
+
+.element-pick-lore {
+  font-size: 9.5px;
+  color: #a8b0c4;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Mobile landscape / touch compact picker */
+@media (max-height: 440px), (pointer: coarse) {
+  #perk-overlay {
+    bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    gap: 8px;
+  }
+
+  #element-picker-wrapper {
+    gap: 4px;
+    transform: none;
+  }
+
+  .element-picker-title {
+    font-size: 11px;
+    letter-spacing: 0.4px;
+  }
+
+  .element-picker-row {
+    gap: 8px;
+  }
+
+  #hud .element-pick-card {
+    width: 110px;
+    max-width: 30vw;
+    height: 78px;
+    min-height: 44px;
+    padding: 4px 5px;
+    gap: 1px;
+    border-width: 1px;
+    border-radius: 8px;
+    justify-content: center;
+    background: rgba(10, 14, 30, 0.6);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  }
+
+  .element-pick-key {
+    display: none;
+  }
+
+  .element-pick-auto {
+    top: 2px;
+    right: 3px;
+    font-size: 7px;
+    padding: 0 3px;
+    border-width: 1px;
+  }
+
+  .element-pick-icon {
+    margin-top: 0;
+  }
+
+  .element-pick-icon img,
+  .element-pick-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .element-pick-name {
+    font-size: 11px;
+    line-height: 1.08;
+  }
+
+  .element-pick-preview {
+    font-size: 9px;
+    line-height: 1.08;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .element-pick-lore {
+    font-size: 9px;
+    line-height: 1.12;
+    -webkit-line-clamp: 2;
+    max-width: 100%;
+  }
+
+  #hud .perk-card {
+    background: rgba(10, 14, 30, 0.6);
+    border: 1px solid rgba(227, 176, 75, 0.55);
+    border-radius: 8px;
+    width: 116px;
+    min-height: 44px;
+    padding: 6px;
+  }
+}
