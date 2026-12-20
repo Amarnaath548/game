@@ -71,30 +71,46 @@ export class DevPanel {
       this.player.addXP(200, (lvl) => this.ui?.showLevelUp(this.player, lvl));
     });
 
-    // 4: Spell picker
+    // 4: Spell picker (with dedicated Tier-3 Astra + variants preview group)
+    const ASTRA_PREVIEW_LIST = [
+      'E_ASTRA', 'E_ASTRA_LAVA', 'E_ASTRA_MUD',
+      'F_ASTRA', 'F_ASTRA_LAVA', 'F_ASTRA_STEAM',
+      'W_ASTRA', 'W_ASTRA_STEAM', 'W_ASTRA_MUD'
+    ];
     const selRow = row('Spell: ');
     const sel = document.createElement('select');
-    sel.style.cssText = 'font:10px monospace;background:#1e293b;color:#fff;border:1px solid #475569;max-width:180px;';
-    sel.innerHTML = '<option value="fist">fist - Mushti</option>' + Object.entries(ALL_SPELLS).map(([k, sp]) => `<option value="${k}">${k} - ${sp?.name || k}</option>`).join('');
+    sel.style.cssText = 'font:10px monospace;background:#1e293b;color:#fff;border:1px solid #475569;max-width:185px;';
+    const astraOpts = ASTRA_PREVIEW_LIST.map((k) => `<option value="${k}">${k} - ${ALL_SPELLS[k]?.name || k}</option>`).join('');
+    const otherOpts = Object.entries(ALL_SPELLS)
+      .filter(([k]) => !ASTRA_PREVIEW_LIST.includes(k))
+      .map(([k, sp]) => `<option value="${k}">${k} - ${sp?.name || k}</option>`).join('');
+    sel.innerHTML = `<option value="fist">fist - Mushti</option><optgroup label="Tier-3 Astras + Variants">${astraOpts}</optgroup><optgroup label="Other Spells">${otherOpts}</optgroup>`;
     sel.onchange = () => { this.dev.markCheat(); this.player.setSpell(sel.value); };
     selRow.appendChild(sel);
 
     const previewBtn = document.createElement('button');
     previewBtn.textContent = 'Spell Preview: OFF';
     previewBtn.style.cssText = 'background:#0f766e;color:#fff;border:1px solid #14b8a6;padding:3px 6px;border-radius:3px;cursor:pointer;font:bold 10px monospace;margin:2px;display:block;width:100%;';
-    const castPreview = () => {
+    const castPreview = (forcedKey = null) => {
       if (!this.player || this.player.isDead) return;
       const resolver = this.combatResolver || this.matchManager?.combatResolver;
       if (!resolver) return;
       this.dev.markCheat();
-      this.player.setSpell(sel.value);
+      const key = forcedKey || sel.value;
+      if (forcedKey) sel.value = forcedKey;
+      this.player.setSpell(key);
       const yaw = this.player.faceYaw || 0;
       const aimDir = { x: Math.sin(yaw), z: Math.cos(yaw) };
       const spell = this.player.currentSpell;
       const payloads = this.player.spellSlot.buildCastPayloads(this.player.x, this.player.z, aimDir, 1.0, 1.0, spell);
-      if (payloads[0]?.tier === 3) {
-        resolver.astraVisuals?.spawnAstraRing(this.player.x, this.player.z);
-        resolver.particleSys?.impactVfx?.spawnAstraCast(this.player.x, this.player.z, payloads[0].color);
+      if (payloads[0]?.tier === 3 && resolver.castWindup) {
+        resolver.castWindup.cancel();
+        resolver.castWindup.start(payloads, aimDir, spell, () => {
+          resolver.astraVisuals?.spawnAstraRing(this.player.x, this.player.z);
+          prepareTipPayloads(this.player, payloads, aimDir, resolver.castWindup, resolver.particleSys);
+          payloads.forEach((payload) => resolver.executeCastPayload(payload, this.player));
+        });
+        return;
       }
       prepareTipPayloads(this.player, payloads, aimDir, resolver.castWindup, resolver.particleSys);
       payloads.forEach((payload) => resolver.executeCastPayload(payload, this.player));
@@ -109,10 +125,25 @@ export class DevPanel {
         previewBtn.textContent = 'Spell Preview: ON';
         previewBtn.style.background = '#dc2626';
         castPreview();
-        this.previewTimer = setInterval(castPreview, 1500);
+        const interval = ASTRA_PREVIEW_LIST.includes(sel.value) ? 2600 : 1500;
+        this.previewTimer = setInterval(() => castPreview(), interval);
       }
     };
     panel.appendChild(previewBtn);
+
+    const astraRow = row('Astra Quick Preview:');
+    astraRow.style.cssText = 'margin:4px 0 2px;color:#fbbf24;font-weight:bold;';
+    const astraGrid = document.createElement('div');
+    astraGrid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-bottom:4px;';
+    ASTRA_PREVIEW_LIST.forEach((k) => {
+      const b = document.createElement('button');
+      b.textContent = k.replace('_ASTRA', '');
+      b.title = ALL_SPELLS[k]?.name || k;
+      b.style.cssText = 'background:#451a03;color:#fde68a;border:1px solid #d97706;padding:2px 3px;border-radius:3px;cursor:pointer;font:9px monospace;';
+      b.onclick = () => castPreview(k);
+      astraGrid.appendChild(b);
+    });
+    panel.appendChild(astraGrid);
 
     // 5: Bot controls
     toggle('Freeze bots', () => this.dev.freezeBots, (v) => { this.dev.freezeBots = v; });

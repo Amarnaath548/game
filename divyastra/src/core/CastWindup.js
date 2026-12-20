@@ -95,7 +95,7 @@ export class CastWindup {
     this.tier = tier;
     this.isTier3 = tier === 3;
     const useCastClip = isRigged && !this.isTier3 && !!this.player.glbHero.actions?.cast;
-    this.duration = isRigged ? (this.isTier3 ? 0.65 : (useCastClip ? 0.20 : 0.25)) : (this.isTier3 ? 0.25 : 0.10);
+    this.duration = this.isTier3 ? 0.65 : (isRigged ? (useCastClip ? 0.20 : 0.25) : 0.10);
     this.timer = this.duration;
     this.payloads = payloads;
     this.input = input;
@@ -123,6 +123,7 @@ export class CastWindup {
       this.glowRingMat.color.setHex(elemColor);
       this.glowRing.scale.set(0.1, 1, 0.1);
       this.glowRing.position.set(this.player.x, 0.06, this.player.z);
+      this.particleSys?.impactVfx?.spawnAstraCast(this.player.x, this.player.z, elemColor, payloads[0] || spell, this.player, this.duration);
     }
   }
 
@@ -184,7 +185,9 @@ export class CastWindup {
     if (this.player.visible && this.player.group.visible) {
       this.player.getStaffTipWorld(_tipPos);
       if (this.particleSys) {
-        const count = 2 + (Math.random() < 0.5 ? 1 : 0);
+        const qTier = this.particleSys.qualityTier || 'HIGH';
+        const qScale = qTier === 'LOW' ? 0.4 : (qTier === 'MEDIUM' ? 0.7 : 1.0);
+        const count = this.isTier3 ? Math.max(1, Math.round(4 * qScale)) : (qTier === 'LOW' ? 1 : (2 + (Math.random() < 0.5 ? 1 : 0)));
         for (let i = 0; i < count; i++) {
           this.particleSys.spawnSpiralParticle(this.player.x, this.player.z, _tipPos.x, _tipPos.y, _tipPos.z, this.orbElemColor);
         }
@@ -224,6 +227,7 @@ export class CastWindup {
       if (!isRigged && this.player.rightArm) this.player.rightArm.rotation.x = -1.1;
       this.restoreFromMult = this.slowMult;
       this.restoreTimer = 0.15;
+      if (this.isTier3) this.particleSys?.impactVfx?.triggerAstraRelease(this.player, this.orbElemColor);
       this.onFire?.(this.payloads, this.input);
     }
   }

@@ -9,7 +9,7 @@ export class ImpactDecals {
     const planeGeo = new THREE.PlaneGeometry(2, 2);
     planeGeo.rotateX(-Math.PI / 2);
     this.decals = [];
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 28; i++) {
       const mat = new THREE.MeshBasicMaterial({
         color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false,
         side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2
@@ -81,10 +81,12 @@ export class ImpactDecals {
     slot.active = true; slot.elapsed = 0; slot.duration = duration; slot.baseOpacity = opacity;
     slot.mat.map = tex;
     slot.mat.color.setHex(colorHex);
-    slot.mat.blending = type === 'astra' ? THREE.AdditiveBlending : THREE.NormalBlending;
-    slot.mat.toneMapped = type !== 'astra';
+    const prevTone = slot.mat.toneMapped;
+    const nextTone = type !== 'astra' && type !== 'mandala' && type !== 'lavaCrack';
+    slot.mat.blending = (type === 'astra' || type === 'mandala' || type === 'whirlpool' || type === 'lavaCrack') ? THREE.AdditiveBlending : THREE.NormalBlending;
+    slot.mat.toneMapped = nextTone;
     slot.mat.opacity = opacity;
-    if (mapChanged) slot.mat.needsUpdate = true;
+    if (mapChanged || prevTone !== nextTone) slot.mat.needsUpdate = true;
     slot.mesh.position.set(x, 0.04, z);
     slot.mesh.rotation.set(0, Math.random() * Math.PI * 2, 0);
     slot.mesh.scale.set(radius, 1, radius);
@@ -142,7 +144,7 @@ export class ImpactDecals {
       d.elapsed += dt;
       const p = d.elapsed / d.duration;
       if (p >= 1) { d.active = false; d.mesh.visible = false; continue; }
-      d.mat.opacity = p > 0.55 ? d.baseOpacity * (1 - (p - 0.55) / 0.45) : d.baseOpacity;
+      d.mat.opacity = p > 0.65 ? d.baseOpacity * (1 - (p - 0.65) / 0.35) : d.baseOpacity;
     }
 
     for (const c of this.crowns) {

@@ -71,7 +71,8 @@ export class CombatResolver {
       return;
     }
     if (cfg.trajectory === 'RADIAL') {
-      if (cfg.sideEffect) this.sideEffectZones.spawnZone(sx, sz, cfg.sideEffect, owner, cfg.id, 1.5);
+      if (cfg.sideEffect) this.sideEffectZones.spawnZone(sx, sz, cfg.sideEffect, owner, cfg.id, cfg.tier === 3 ? 1.8 : 1.5);
+      if (cfg.tier === 3) this.particleSys?.impactVfx?.spawnSpellImpact(sx, sz, cfg, null);
       return this.spellEffects.spawnRadial(sx, sz, cfg, owner);
     }
     if (cfg.trajectory === 'WAVE') return this.spellEffects.spawnWave(sx, sz, cfg.dirX, cfg.dirZ, cfg, owner);
@@ -132,7 +133,6 @@ export class CombatResolver {
       if (freshPayloads[0]?.tier === 3) this.sound.playAstraCast?.();
       else if (lockedSpell?.id !== 'fist') this.sound.playCast(lockedSpell?.id || lockedSpell);
       if (this.astraVisuals && freshPayloads[0]?.tier === 3) this.astraVisuals.spawnAstraRing(this.player.x, this.player.z);
-      if (freshPayloads[0]?.tier === 3) this.particleSys?.impactVfx?.spawnAstraCast(this.player.x, this.player.z, freshPayloads[0].color);
       prepareTipPayloads(this.player, freshPayloads, lockedAimDir, this.castWindup, this.particleSys);
       freshPayloads.forEach((payload) => this.executeCastPayload(payload, this.player));
     });
@@ -150,7 +150,7 @@ export class CombatResolver {
     if (this.sound && lockedSpell?.id !== 'fist') this.sound.playCastAt?.(lockedSpell?.id || lockedSpell, bot.x, bot.z, payloads[0]?.tier === 3);
     if (tapasBonus > 0) this.particleSys?.spawnBurst(bot.x, 0.8, bot.z, 0xfacc15, 16, 6, 1.2, 'EMBER');
     if (this.astraVisuals && payloads[0]?.tier === 3 && Math.hypot(bot.x - this.player.x, bot.z - this.player.z) <= 30) this.astraVisuals.spawnAstraRing(bot.x, bot.z);
-    if (payloads[0]?.tier === 3) this.particleSys?.impactVfx?.spawnAstraCast(bot.x, bot.z, payloads[0].color);
+    if (payloads[0]?.tier === 3) this.particleSys?.impactVfx?.spawnAstraCast(bot.x, bot.z, payloads[0].color, payloads[0], bot, 0.55);
     prepareTipPayloads(bot, payloads, lockedAimDir, this.castWindup, this.particleSys);
     payloads.forEach((payload) => this.executeCastPayload(payload, bot));
   }

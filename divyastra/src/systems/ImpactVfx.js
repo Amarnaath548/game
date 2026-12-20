@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { PALETTE } from '../config/palette.js';
 import { ImpactDecals } from './ImpactDecals.js';
-import { HitFeedback } from './HitFeedback.js';
+import { AstraCinematics } from './AstraCinematics.js';
+import { AstraImpact } from './AstraImpact.js';
 
-const DIST_SCALE_THRESHOLD_SQ = 625; // 25^2 units
-const SKIP_DIST_SQ = 1444; // 38^2 units from camera/player
+const DIST_SCALE_THRESHOLD_SQ = 625;
+const SKIP_DIST_SQ = 1444;
 const IMPACT_CAPS = { LOW: 6, MEDIUM: 12, HIGH: 20 };
 
 export class ImpactVfx {
@@ -13,41 +14,23 @@ export class ImpactVfx {
     this.ps = particleSys;
     this.player = player;
     this.sceneManager = sceneManager;
-    this.tempColor = new THREE.Color();
     this.decals = new ImpactDecals(scene);
+    this.astraCinematics = new AstraCinematics(scene, particleSys, sceneManager, player);
+    this.astraImpact = new AstraImpact(scene, particleSys, this.decals, player, sceneManager);
     this.impactSlots = new Float32Array(20);
-
-    // Pooled Tier 3 Astra Casts (ground ring + rising light column, 0.6s)
-    this.maxAstraCasts = 4;
-    this.astraCasts = [];
-    const ringGeo = new THREE.RingGeometry(1.15, 1.55, 32);
-    ringGeo.rotateX(-Math.PI / 2);
-    const colGeo = new THREE.CylinderGeometry(0.5, 1.0, 7.0, 18, 1, true);
-    colGeo.translate(0, 3.5, 0);
-
-    for (let i = 0; i < this.maxAstraCasts; i++) {
-      const group = new THREE.Group();
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: PALETTE.gold, transparent: true, opacity: 0.9,
-        blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false, side: THREE.DoubleSide
-      });
-      const colMat = new THREE.MeshBasicMaterial({
-        color: PALETTE.gold, transparent: true, opacity: 0.85,
-        blending: THREE.AdditiveBlending, toneMapped: false, depthWrite: false, side: THREE.DoubleSide
-      });
-      const ring = new THREE.Mesh(ringGeo, ringMat);
-      ring.position.y = 0.06; ring.renderOrder = 35;
-      const column = new THREE.Mesh(colGeo, colMat);
-      column.position.y = 0.02; column.renderOrder = 36;
-      group.add(ring, column);
-      group.visible = false;
-      this.scene.add(group);
-      this.astraCasts.push({ group, ring, column, ringMat, colMat, active: false, elapsed: 0, duration: 0.6, dScale: 1.0 });
-    }
   }
 
-  setPlayer(player) { this.player = player; }
-  setSceneManager(sm) { this.sceneManager = sm; }
+  setPlayer(player) {
+    this.player = player;
+    this.astraCinematics.setPlayer(player);
+    this.astraImpact.setPlayer(player);
+  }
+
+  setSceneManager(sm) {
+    this.sceneManager = sm;
+    this.astraCinematics.setSceneManager(sm);
+    this.astraImpact.setSceneManager(sm);
+  }
 
   _distSqFromCamera(x, z) {
     const camT = this.scene?.userData?.cameraTarget;
@@ -88,6 +71,15 @@ export class ImpactVfx {
     return 'F';
   }
 
+  _resolveSideEffect(cfg) {
+    if (cfg?.sideEffect?.id) return cfg.sideEffect.id;
+    const id = cfg?.id || '';
+    if (id.includes('LAVA')) return 'LAVA';
+    if (id.includes('MUD')) return 'MUD';
+    if (id.includes('STEAM')) return 'STEAM';
+    return null;
+  }
+
   spawnHitTint(target, cfg) {
     if (!target || target.isDead) return;
     if (this._distSqFromCamera(target.x, target.z) > SKIP_DIST_SQ) return;
@@ -107,24 +99,14 @@ export class ImpactVfx {
     const isAstra = cfg?.tier === 3 || id.includes('ASTRA') || id === 'E_E_E' || id === 'F_F_F' || id === 'W_W_W';
     if (!this._tryAcquireImpactSlot(isAstra)) return;
 
+    if (isAstra) {
+      this.astraImpact.spawnImpact(x, z, cfg, this._resolveSideEffect(cfg));
+      return;
+    }
+
     const dScale = this.getDistScale(x, z);
     const elem = this._resolveElement(cfg?.elements || cfg?.school, cfg?.color);
     const col = cfg?.color || PALETTE.elements.AGNI;
-
-    if (isAstra) {
-      const aoe = Math.max(4.5, cfg?.radius || cfg?.aoeRadius || 6.5);
-      this.spawnImpact(x, z, col, cfg?.radius || 1.5, aoe, cfg?.elements);
-      this.decals.spawnDecal(x, z, 'astra', aoe * 0.9, 1.8, col, 0.78);
-      if (distSq <= 1225) {
-        this.decals.triggerScreenFlash(col);
-        if (HitFeedback.isShakeEnabled() && this.sceneManager) {
-          const dist = Math.sqrt(distSq);
-          const trauma = Math.max(0.08, 0.58 * (1 - dist / 35));
-          this.sceneManager.addTrauma?.(trauma);
-        }
-      }
-      return;
-    }
 
     if (id === 'F_JWALA') {
       const aoe = cfg?.aoeRadius || 3.2;
@@ -194,23 +176,12 @@ export class ImpactVfx {
     }
   }
 
-  spawnAstraCast(x, z, colorHex = PALETTE.gold) {
-    if (this._distSqFromCamera(x, z) > SKIP_DIST_SQ) return;
-    const slot = this.astraCasts.find((c) => !c.active) || this.astraCasts[0];
-    if (!slot) return;
-    const dScale = this.getDistScale(x, z);
-    slot.active = true; slot.elapsed = 0; slot.duration = 0.6; slot.dScale = dScale;
-    this.tempColor.setHex(colorHex).multiplyScalar(1.4);
-    slot.ringMat.color.copy(this.tempColor); slot.colMat.color.copy(this.tempColor);
-    slot.ringMat.opacity = 0.9; slot.colMat.opacity = 0.85;
-    slot.group.position.set(x, 0, z);
-    slot.ring.scale.set(0.5 * dScale, 1, 0.5 * dScale);
-    slot.column.scale.set(1.2 * dScale, 0.1, 1.2 * dScale);
-    slot.group.visible = true;
-    if (this.ps) {
-      this.ps.spawnBurst(x, 0.4, z, colorHex, Math.max(4, Math.round(14 * dScale)), 7, 0.85 * dScale, 'EMBER');
-      this.ps.spawnFlash(x, 0.9, z, colorHex, 1.6 * dScale, 0.18);
-    }
+  spawnAstraCast(x, z, colorHex = PALETTE.gold, spellCfg = null, caster = null, duration = 0.65) {
+    return this.astraCinematics.spawnCast(x, z, colorHex, duration, caster, this._resolveSideEffect(spellCfg));
+  }
+
+  triggerAstraRelease(caster = null, colorHex = PALETTE.gold) {
+    this.astraCinematics.triggerRelease(caster, colorHex);
   }
 
   update(dt) {
@@ -218,26 +189,14 @@ export class ImpactVfx {
       if (this.impactSlots[i] > 0) this.impactSlots[i] = Math.max(0, this.impactSlots[i] - dt);
     }
     this.decals.update(dt);
-    for (let i = 0; i < this.maxAstraCasts; i++) {
-      const c = this.astraCasts[i];
-      if (!c.active) continue;
-      c.elapsed += dt;
-      const p = c.elapsed / c.duration;
-      if (p >= 1.0) { c.active = false; c.group.visible = false; continue; }
-      const ds = c.dScale;
-      const ringScale = THREE.MathUtils.lerp(0.5, 2.2, Math.sqrt(p)) * ds;
-      c.ring.scale.set(ringScale, 1, ringScale);
-      c.ring.rotation.y += 3.2 * dt;
-      c.ringMat.opacity = 0.9 * (1.0 - p);
-      const rise = Math.min(1.0, p * 2.5);
-      c.column.scale.set(THREE.MathUtils.lerp(1.25, 0.45, p) * ds, THREE.MathUtils.lerp(0.15, 1.15, rise) * ds, THREE.MathUtils.lerp(1.25, 0.45, p) * ds);
-      c.colMat.opacity = 0.85 * (1.0 - p * p);
-    }
+    this.astraCinematics.update(dt);
+    this.astraImpact.update(dt);
   }
 
   reset() {
     this.impactSlots.fill(0);
     this.decals.reset();
-    for (const c of this.astraCasts) { c.active = false; c.group.visible = false; }
+    this.astraCinematics.reset();
+    this.astraImpact.reset();
   }
 }

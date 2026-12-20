@@ -98,6 +98,13 @@ export function updateProjectileVisual(proj, dt, particleSys, budget) {
         const ang = (spec.orbitPhase || 0) + proj.animTime * (spec.orbitSpeed || 3.0);
         slot.mesh.position.set(Math.cos(ang) * spec.orbitRadius, Math.sin(ang * 0.7) * (spec.orbitTilt || 0.2), Math.sin(ang) * spec.orbitRadius);
       }
+      if (spec.wingFlap) {
+        const flapSpd = anim.wingFlapSpeed || 16;
+        const flapAmp = anim.wingFlapAmp || 0.55;
+        const baseZ = spec.rot ? spec.rot[2] : 0;
+        slot.mesh.rotation.z = baseZ + Math.sin(proj.animTime * flapSpd) * flapAmp * spec.wingFlap;
+        slot.mesh.position.y = (spec.pos ? spec.pos[1] : 0) + Math.sin(proj.animTime * flapSpd) * 0.25;
+      }
       if (spec.bobAmp) slot.mesh.position.y += Math.sin(proj.animTime * 10 + i) * spec.bobAmp * dt * 8;
       if (spec.spinX) slot.mesh.rotation.x += spec.spinX * dt;
       if (spec.spinY) slot.mesh.rotation.y += spec.spinY * dt;
@@ -139,6 +146,28 @@ export function updateProjectileVisual(proj, dt, particleSys, budget) {
     if (tr.mode === 'twinkle') sc *= (0.6 + 0.55 * Math.sin(proj.animTime * 24 + i * 2.1));
     node.mesh.scale.setScalar(Math.max(0.08, sc));
     node.mesh.visible = true;
+  }
+
+  // Signature Astra projectile ground trails (cracks+pillars, 1.5s scorch, whirlpools, variant cloud/magma/mud)
+  if (vis.isAstra && particleSys?.impactVfx?.astraImpact) {
+    proj._astraTrailTimer = (proj._astraTrailTimer || 0) + dt;
+    const qTier = particleSys.qualityTier || 'HIGH';
+    const qScale = qTier === 'LOW' ? 0.4 : (qTier === 'MEDIUM' ? 0.7 : 1.0);
+    if (proj._astraTrailTimer >= 0.085 / Math.max(0.4, qScale)) {
+      proj._astraTrailTimer = 0;
+      const ai = particleSys.impactVfx.astraImpact;
+      const v = vis.astraVariant;
+      if (v === 'STEAM') {
+        ai.spawnCloudPuff(proj.x, 0.75, proj.z, 1.25, 0xf8fafc, 1.2);
+      } else if (vis.astraSchool === 'E') {
+        ai.spawnTrailStrip(proj.x, proj.z, yaw, v === 'LAVA' ? 'lavaCrack' : 'crackLine', 1.25, 1.5, 0xffffff, 0.88);
+        ai.spawnRockPillar(proj.x - (proj.vx / spd) * 1.4, proj.z - (proj.vz / spd) * 1.4, 0.75, v === 'LAVA', v === 'MUD');
+      } else if (vis.astraSchool === 'F') {
+        ai.spawnTrailStrip(proj.x, proj.z, yaw, v === 'LAVA' ? 'lavaCrack' : 'scorchLine', 1.45, 1.5, 0xffffff, 0.85);
+      } else if (vis.astraSchool === 'W') {
+        ai.spawnWhirlpool(proj.x, proj.z, 1.2, v === 'MUD' ? 0x7a5030 : 0x38bdf8, 1.35);
+      }
+    }
   }
 
   if (particleSys && vis.particles && proj.particlesEmitted < budget.maxParticles) {

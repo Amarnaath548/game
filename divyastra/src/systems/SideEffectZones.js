@@ -73,36 +73,42 @@ export class SideEffectZones {
     zItem.dps = sideEffect.dps || 0;
     zItem.slowFactor = sideEffect.slowFactor || 0;
 
-    let tex = IMPACT_TEX.lavaPool(), col = 0xffaa66, op = 0.88, pCol = PALETTE.elements.AGNI;
+    let tex = IMPACT_TEX.lavaCrack(), col = 0xffffff, op = 0.92, pCol = 0xff5a00;
     if (type === 'STEAM') {
-      tex = IMPACT_TEX.steamPool(); col = 0xf1f5f9; op = 0.72; pCol = 0xe2e8f0;
+      tex = IMPACT_TEX.steamCloud(); col = 0xf8fafc; op = 0.82; pCol = 0xf1f5f9;
     } else if (type === 'MUD') {
-      tex = IMPACT_TEX.mudPool(); col = 0xffffff; op = 0.9; pCol = 0x785535;
+      tex = IMPACT_TEX.mudSplash(); col = 0xffffff; op = 0.94; pCol = 0x6b4423;
     }
 
     const mapChanged = Boolean(zItem.mat.map) !== Boolean(tex);
+    const prevTone = zItem.mat.toneMapped;
+    const nextTone = type !== 'LAVA';
     zItem.baseOpacity = op;
     zItem.mat.map = tex;
     zItem.mat.color.setHex(col);
-    zItem.mat.toneMapped = type !== 'LAVA';
+    zItem.mat.blending = type === 'LAVA' ? THREE.AdditiveBlending : THREE.NormalBlending;
+    zItem.mat.toneMapped = nextTone;
     zItem.mat.opacity = op;
-    if (mapChanged) zItem.mat.needsUpdate = true;
+    if (mapChanged || prevTone !== nextTone) zItem.mat.needsUpdate = true;
 
-    zItem.mesh.position.set(x, 0.06, z);
+    zItem.mesh.position.set(x, type === 'LAVA' ? 0.065 : 0.06, z);
     zItem.mesh.rotation.y = Math.random() * Math.PI * 2;
     zItem.mesh.scale.set(zItem.radius, 1, zItem.radius);
     zItem.mesh.visible = true;
 
     if (this.particleSys && this._isNearCamera(x, z)) {
-      const pStyle = type === 'STEAM' ? 'EMBER' : (type === 'LAVA' ? 'EMBER' : 'DROPLET');
-      this.particleSys.spawnBurst(x, 0.3, z, pCol, 6, 3.2, 0.8, pStyle);
+      const qTier = this.particleSys.qualityTier || 'HIGH';
+      const qScale = qTier === 'LOW' ? 0.4 : (qTier === 'MEDIUM' ? 0.7 : 1.0);
+      const pStyle = type === 'STEAM' ? 'EMBER' : 'DROPLET';
+      this.particleSys.spawnBurst(x, 0.35, z, pCol, Math.max(3, Math.round(10 * qScale)), 4.2, type === 'MUD' ? 1.1 : 0.95, pStyle);
     }
   }
 
   _emitZoneEffect(zone, dt) {
     if (!this.particleSys || !this._isNearCamera(zone.x, zone.z)) return;
-    const pScale = this.particleSys.particleScale || 1.0;
-    const interval = (zone.type === 'STEAM' ? 0.14 : 0.18) / Math.max(0.4, pScale);
+    const qTier = this.particleSys.qualityTier || 'HIGH';
+    const qScale = qTier === 'LOW' ? 0.4 : (qTier === 'MEDIUM' ? 0.7 : 1.0);
+    const interval = (zone.type === 'STEAM' ? 0.14 : 0.17) / Math.max(0.4, qScale);
     zone.puffTimer += dt;
     if (zone.puffTimer < interval) return;
     zone.puffTimer = 0;
@@ -113,12 +119,18 @@ export class SideEffectZones {
     const pz = zone.z + Math.sin(ang) * rDist;
 
     if (zone.type === 'LAVA') {
-      const col = Math.random() < 0.5 ? 0xff6a00 : 0xfacc15;
-      this.particleSys.spawnTrailParticle?.(px, 0.18, pz, 0, 2.4, 0, col, 0.75, 'EMBER', 0.32);
+      const isBlob = Math.random() < 0.45;
+      const col = isBlob ? 0xff5500 : 0xfef08a;
+      this.particleSys.spawnTrailParticle?.(px, 0.2, pz, (Math.random() - 0.5) * 1.4, isBlob ? 4.4 : 2.6, (Math.random() - 0.5) * 1.4, col, isBlob ? 0.95 : 0.72, isBlob ? 'DROPLET' : 'EMBER', 0.36);
     } else if (zone.type === 'STEAM') {
-      this.particleSys.spawnTrailParticle?.(px, 0.25, pz, (Math.random() - 0.5) * 1.2, 2.6, (Math.random() - 0.5) * 1.2, 0xf1f5f9, 1.05, 'EMBER', 0.45);
+      const ai = this.particleSys.impactVfx?.astraImpact;
+      if (ai && Math.random() < 0.5) {
+        ai.spawnCloudPuff(px, 0.4, pz, 0.85 + Math.random() * 0.35, 0xf8fafc, 1.15);
+      } else {
+        this.particleSys.spawnTrailParticle?.(px, 0.28, pz, (Math.random() - 0.5) * 1.4, 2.8, (Math.random() - 0.5) * 1.4, 0xf8fafc, 1.18, 'EMBER', 0.5);
+      }
     } else {
-      this.particleSys.spawnTrailParticle?.(px, 0.15, pz, (Math.random() - 0.5) * 2.2, 3.4, (Math.random() - 0.5) * 2.2, 0x6b4423, 0.72, 'DROPLET', 0.28);
+      this.particleSys.spawnTrailParticle?.(px, 0.16, pz, (Math.random() - 0.5) * 2.4, 3.8, (Math.random() - 0.5) * 2.4, 0x6b4423, 0.88, 'DROPLET', 0.32);
     }
   }
 

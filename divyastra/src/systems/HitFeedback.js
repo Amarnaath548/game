@@ -17,11 +17,11 @@ export class HitFeedback {
     }
   }
 
-  triggerHitStop(isKill = false) {
+  triggerHitStop(isKill = false, customDuration = null) {
     const now = performance.now();
     if (now - this.lastHitStopTime < 150) return;
     this.lastHitStopTime = now;
-    this.hitStopTimer = isKill ? 0.060 : 0.030; // 60ms on kill, 30ms (2-frame) on hit
+    this.hitStopTimer = customDuration !== null ? customDuration : (isKill ? 0.060 : 0.030);
   }
 
   isHitStopped() {
@@ -65,30 +65,35 @@ export class HitFeedback {
       target.triggerHitAnim?.(dirX ?? 0, dirZ ?? 0);
     }
 
-    // 2. Hit-Stop (30ms) + short bright flash when player lands a hit on a bot
-    if (isOwnerPlayer && !isTargetPlayer && damage > 0) {
-      if (target.isDead || target.hp <= 0) {
+    // 2. Hit-Stop (120ms for Tier-3 Astra, 60ms kill, 30ms normal hit) + short bright flash
+    const isAstra = (cfg?.tier || 1) >= 3;
+    if ((isOwnerPlayer && !isTargetPlayer && damage > 0) || (isAstra && isTargetPlayer && damage > 0)) {
+      if (isAstra) {
+        this.triggerHitStop(false, 0.120);
+      } else if (target.isDead || target.hp <= 0) {
         this.triggerHitStop(true);
       } else {
         this.triggerHitStop(false);
       }
       if (isWithinRange && this.particleSys) {
-        this.particleSys.spawnFlash(target.x, 1.05, target.z, 0xffffff, 1.85, 0.09);
+        this.particleSys.spawnFlash(target.x, 1.05, target.z, 0xffffff, isAstra ? 2.6 : 1.85, 0.11);
       }
     }
 
-    // 3. Camera Shake: tied to spell tier using existing trauma system
+    // 3. Camera Shake: Tier-3 strong shake ONLY when player is within 20 units
     if (HitFeedback.isShakeEnabled() && this.sceneManager) {
       const playerHurt = isTargetPlayer && damage > 0;
       const playerLandedHit = isOwnerPlayer && damage > 0;
       if (playerHurt || playerLandedHit) {
         const tier = cfg?.tier || 1;
-        let trauma = 0.12; // Tier 1: tiny
-        if (tier === 2) trauma = 0.28; // Tier 2: small
-        else if (tier >= 3) trauma = 0.65; // Tier 3 Astra: strong
-
+        let trauma = 0.12;
+        if (tier === 2) trauma = 0.28;
+        else if (tier >= 3) {
+          const pDistSq = this.player ? ((target.x - this.player.x) ** 2 + (target.z - this.player.z) ** 2) : 0;
+          trauma = pDistSq <= 400 ? 0.72 : 0;
+        }
         if (playerHurt) trauma = Math.max(trauma, 0.24);
-        this.sceneManager.addTrauma?.(trauma);
+        if (trauma > 0) this.sceneManager.addTrauma?.(trauma);
         if (tier >= 3 || target.isDead || target.hp <= 0) {
           this.sceneManager.postProcessing?.pulseBloom?.(tier >= 3 ? 0.58 : 0.48, 0.22);
         }

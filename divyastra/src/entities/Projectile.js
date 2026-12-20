@@ -111,7 +111,11 @@ export class Projectile {
     this.mesh.rotation.set(0, 0, 0);
     applyProjectileVisual(this, spellConfig);
 
-    const baseScale = Math.max(0.7, (this.radius / 0.5) * 1.15);
+    const isAstraProj = !!this.visualSpec?.isAstra;
+    this._astraTrailTimer = 0;
+    const baseScale = isAstraProj
+      ? Math.min(2.2, Math.max(1.6, this.visualSpec.visualScale || 1.8))
+      : Math.max(0.7, (this.radius / 0.5) * 1.15);
     this.mesh.scale.setScalar(baseScale);
     this.mesh.position.set(this.x, this.y, this.z);
     this.mesh.visible = true;

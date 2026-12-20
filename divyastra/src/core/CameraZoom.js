@@ -81,6 +81,17 @@ export class CameraZoom {
     this.aiming = false;
     this.combatDistOffset = 0;
     this.combatFovOffset = 0;
+    this.fovPunchPeak = 0;
+    this.fovPunchTimer = 0;
+    this.fovPunchUp = 0.25;
+    this.fovPunchDown = 0.35;
+  }
+
+  triggerFovPunch(peakDeg = 6, upDur = 0.25, downDur = 0.35) {
+    this.fovPunchPeak = peakDeg;
+    this.fovPunchUp = Math.max(0.05, upDur);
+    this.fovPunchDown = Math.max(0.05, downDur);
+    this.fovPunchTimer = 0.0001;
   }
 
   setMap(map) {
@@ -179,6 +190,8 @@ export class CameraZoom {
     this.aiming = false;
     this.combatDistOffset = 0;
     this.combatFovOffset = 0;
+    this.fovPunchTimer = 0;
+    this.fovPunchPeak = 0;
     this.collisionFrac = 1.0;
 
     if (thirdPerson) {
@@ -250,7 +263,23 @@ export class CameraZoom {
       if (playerPos.z - target.z > maxLead) target.z = playerPos.z - maxLead;
     }
 
-    const targetFov = thirdPerson ? ((camCfg.FOV || 62) + this.combatFovOffset) : (CAMERA_CONFIG.FOV || 58);
+    let punchFov = 0;
+    if (this.fovPunchTimer > 0) {
+      this.fovPunchTimer += safeDt;
+      const total = this.fovPunchUp + this.fovPunchDown;
+      if (this.fovPunchTimer <= this.fovPunchUp) {
+        const p = this.fovPunchTimer / this.fovPunchUp;
+        punchFov = this.fovPunchPeak * Math.sin(p * Math.PI * 0.5);
+      } else if (this.fovPunchTimer < total) {
+        const p = (this.fovPunchTimer - this.fovPunchUp) / this.fovPunchDown;
+        punchFov = this.fovPunchPeak * (1 - p * p);
+      } else {
+        this.fovPunchTimer = 0;
+      }
+    }
+
+    const baseFov = thirdPerson ? ((camCfg.FOV || 62) + this.combatFovOffset) : (CAMERA_CONFIG.FOV || 58);
+    const targetFov = baseFov + punchFov;
     if (Math.abs(camera.fov - targetFov) > 0.05) {
       camera.fov += (targetFov - camera.fov) * (1 - Math.exp(-FOV_LERP_RATE * safeDt));
       camera.updateProjectionMatrix();
