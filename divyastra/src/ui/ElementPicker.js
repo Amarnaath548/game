@@ -84,6 +84,7 @@ export class ElementPicker {
 
       const card = document.createElement('div');
       card.className = 'element-pick-card dv-panel';
+      card.dataset.elem = elem;
       card.style.color = colorHex;
       card.style.borderColor = colorHex;
       card.style.boxShadow = isAuto

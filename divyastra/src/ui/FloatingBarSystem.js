@@ -222,6 +222,7 @@ export class FloatingBarSystem {
       const nameText = actor.displayName || 'Mage';
       if (state.name !== nameText) {
         name.textContent = nameText;
+        el.classList.toggle('is-player', isPlayer);
         name.style.color = isPlayer ? '#E3B04B' : '#EFE6D2';
         name.style.fontWeight = isPlayer ? '900' : '800';
         state.name = nameText;
