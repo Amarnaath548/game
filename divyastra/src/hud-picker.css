@@ -199,12 +199,4 @@
     aspect-ratio: 360 / 472;
     height: auto;
   }
-  #hud .perk-card {
-    background: rgba(10, 14, 30, 0.6);
-    border: 1px solid rgba(227, 176, 75, 0.55);
-    border-radius: 8px;
-    width: 116px;
-    min-height: 44px;
-    padding: 6px;
-  }
 }

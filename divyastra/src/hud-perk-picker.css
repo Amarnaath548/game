@@ -1,0 +1,137 @@
+/* LEVEL-UP PERK PICKER — matches element card.webp frame & top-centre layout */
+
+#perk-picker-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: auto;
+  transform: none;
+  z-index: 40;
+}
+
+#perk-picker-wrapper .perk-picker-row {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  align-items: stretch;
+  flex-wrap: nowrap;
+}
+
+#hud .perk-card {
+  position: relative;
+  width: clamp(104px, 17vw, 128px);
+  aspect-ratio: 360 / 472;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  background: url('/hud/card.webp') center / 100% 100% no-repeat;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  transition: transform 0.14s ease, filter 0.14s ease;
+  animation: elementPopIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+#hud .perk-card:nth-child(2) { animation-delay: 40ms; }
+#hud .perk-card:nth-child(3) { animation-delay: 80ms; }
+
+#hud .perk-card::before,
+#hud .perk-card::after {
+  display: none;
+  content: none;
+}
+
+#hud .perk-card:hover,
+#hud .perk-card:active,
+#hud .perk-card:focus-visible,
+#hud .perk-card.selected {
+  transform: scale(1.03);
+  filter: drop-shadow(0 0 10px rgba(255, 209, 102, 0.72));
+  z-index: 5;
+}
+
+#hud .perk-pick-name {
+  position: absolute;
+  top: 5%;
+  left: 13%;
+  right: 13%;
+  height: 14.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 11px/1 'Yatra One', cursive, sans-serif;
+  color: #ffffff;
+  text-shadow: 0 1px 3px #000, 0 0 3px #000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 2;
+}
+
+#hud .perk-pick-name.is-long {
+  font-size: 9px;
+}
+
+#hud .perk-pick-body {
+  inset: 24% 12% 12%;
+  padding: 8px 3px 2px;
+  gap: 3px;
+}
+
+#hud .perk-pick-icon {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--perk-color, #ffd166);
+  overflow: visible;
+}
+
+#hud .perk-pick-icon::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--perk-glow, rgba(255, 209, 102, 0.34)) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#hud .perk-emblem-svg {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: block;
+  z-index: 1;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+}
+
+#hud .perk-pick-desc {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #f8fafc;
+  opacity: 0.85;
+  text-align: center;
+  white-space: normal;
+  text-overflow: clip;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 100%;
+  text-shadow: 0 1px 2px #000;
+}
+
+@media (max-height: 440px), (pointer: coarse) {
+  #perk-picker-wrapper { gap: 4px; }
+}

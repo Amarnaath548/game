@@ -1,4 +1,7 @@
+import { getPerkVisual, renderPerkIcon } from '../ui/perkIcons.js';
+
 const PROJECTILE_TRAJECTORIES = ['LINEAR', 'SPREAD', 'LOBBED', 'WAVE'];
+let activePerkTimer = null;
 
 export const PERK_POOL = [
   {
@@ -53,9 +56,18 @@ export const STACKABLE_PERK_POOL = [
   { id: 'ENDLESS_WISDOM', title: 'Rishi Insight', desc: '+15% XP Gain (Stackable)', stackable: true }
 ];
 
+function clearPerkTimer() {
+  if (activePerkTimer) {
+    clearInterval(activePerkTimer);
+    activePerkTimer = null;
+  }
+}
+
 export function renderPerkSelection(container, onPick, player = null, onMousePick = null) {
   if (!container) return;
+  clearPerkTimer();
   container.innerHTML = '';
+
   const spell = player?.currentSpell;
   const taken = player?.perks || [];
   const available = PERK_POOL.filter((perk) => {
@@ -71,16 +83,70 @@ export function renderPerkSelection(container, onPick, player = null, onMousePic
   }
 
   const shuffled = [...pool].sort(() => 0.5 - Math.random()).slice(0, 3);
+  const autoPerk = shuffled[Math.floor(Math.random() * shuffled.length)];
+  const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  let timeLeft = isTouch ? 7.0 : 5.0;
+  let active = true;
+
+  const wrapper = document.createElement('div');
+  wrapper.id = 'perk-picker-wrapper';
+
+  const header = document.createElement('div');
+  header.className = 'element-picker-title';
+  header.innerHTML = `CHOOSE A PERK &bull; <span id="perk-timer-text" style="color:#E3B04B;">${Math.ceil(timeLeft)}s</span>`;
+  wrapper.appendChild(header);
+
+  const cardsRow = document.createElement('div');
+  cardsRow.className = 'element-picker-row perk-picker-row';
+
+  const finish = (perk, isTrusted = false) => {
+    if (!active) return;
+    active = false;
+    clearPerkTimer();
+    container.style.display = 'none';
+    container.innerHTML = '';
+    if (onPick) onPick(perk);
+    if (isTrusted) onMousePick?.();
+  };
+
   shuffled.forEach((perk, idx) => {
+    const visual = getPerkVisual(perk.id);
+    const isLong = perk.title.length > 12;
+    const isAuto = perk.id === autoPerk.id;
+
     const card = document.createElement('div');
-    card.className = 'perk-card dv-panel';
-    card.innerHTML = `<div class="perk-title">(${idx + 1}) ${perk.title}</div><div class="perk-desc">${perk.desc}</div>`;
+    card.className = 'perk-card';
+    card.dataset.perk = perk.id;
+    card.style.setProperty('--perk-color', visual.color);
+    card.style.setProperty('--perk-glow', visual.glow);
+    card.innerHTML = `
+      <div class="perk-pick-name${isLong ? ' is-long' : ''}">${perk.title}</div>
+      <div class="element-pick-key">${idx + 1}</div>
+      ${isAuto ? '<div class="element-pick-auto">AUTO</div>' : ''}
+      <div class="element-pick-body perk-pick-body">
+        <div class="perk-pick-icon">${renderPerkIcon(perk.id, 36)}</div>
+        <div class="element-pick-lore perk-pick-desc">${perk.desc}</div>
+      </div>
+    `;
     card.addEventListener('click', (e) => {
-      container.style.display = 'none';
-      if (onPick) onPick(perk);
-      if (e.isTrusted) onMousePick?.();
+      e.stopPropagation();
+      finish(perk, e.isTrusted);
     });
-    container.appendChild(card);
+    cardsRow.appendChild(card);
   });
+
+  wrapper.appendChild(cardsRow);
+  container.appendChild(wrapper);
   container.style.display = 'flex';
+
+  const timerText = document.getElementById('perk-timer-text');
+  activePerkTimer = setInterval(() => {
+    if (!active || !wrapper.isConnected) {
+      clearPerkTimer();
+      return;
+    }
+    timeLeft -= 0.1;
+    if (timerText) timerText.textContent = `${Math.max(0, Math.ceil(timeLeft))}s`;
+    if (timeLeft <= 0) finish(autoPerk, false);
+  }, 100);
 }
