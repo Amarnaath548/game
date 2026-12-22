@@ -1,6 +1,8 @@
 import { UPGRADES } from '../config/spellSchools.js';
 import { ELEMENT_COLORS, ELEMENT_NAMES } from '../config/spellRegistry.js';
 import { PALETTE } from '../config/palette.js';
+import { elementIcon } from './icons.js';
+import { assetLoader } from '../core/AssetLoader.js';
 
 const UPGRADE_DESCRIPTIONS = {
   JWALA: 'Arrow explodes in a small area',
@@ -62,30 +64,41 @@ export class UpgradePicker {
 
     const upgradesMap = UPGRADES[school] || {};
     this.currentUpgrades = Object.values(upgradesMap);
+    const autoUpgrade = this.currentUpgrades[Math.floor(Math.random() * this.currentUpgrades.length)] || null;
     const colorHex = `#${(ELEMENT_COLORS[school] || PALETTE.elements.JALA).toString(16).padStart(6, '0')}`;
     const schoolName = ELEMENT_NAMES[school] || school;
 
     const wrapper = document.createElement('div');
     wrapper.id = 'upgrade-picker-wrapper';
-    wrapper.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto;z-index:40;transform:translateY(40px);';
 
     const header = document.createElement('div');
-    header.style.cssText = "font-family:'Yatra One',cursive,sans-serif;color:#f8fafc;font-size:14px;text-shadow:0 2px 4px #000;letter-spacing:1px;text-transform:uppercase;";
+    header.className = 'element-picker-title';
     header.innerHTML = `${schoolName} UPGRADE &bull; <span id="upgrade-timer-text" style="color:#E3B04B;">5s</span>`;
     wrapper.appendChild(header);
 
     const cardsRow = document.createElement('div');
-    cardsRow.style.cssText = 'display:flex;gap:12px;';
+    cardsRow.className = 'element-picker-row';
 
     this.currentUpgrades.forEach((upg, index) => {
       const desc = UPGRADE_DESCRIPTIONS[upg.id] || '';
+      const isAuto = autoUpgrade && upg.id === autoUpgrade.id;
+      const iconUrl = assetLoader.getSpellIconUrl(`${school}_${upg.id}`) || assetLoader.getSpellIconUrl(school);
+      const iconHtml = iconUrl
+        ? `<img src="${iconUrl}" alt="${upg.name}" />`
+        : elementIcon(school, 26);
+
       const card = document.createElement('div');
       card.className = 'element-pick-card upgrade-pick-card dv-panel';
-      card.style.cssText = `width:160px;min-height:96px;background:rgba(27,31,59,0.95);border:2px solid ${colorHex};border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.6);transition:transform 0.15s,box-shadow 0.15s;text-align:center;user-select:none;`;
+      card.dataset.elem = school;
       card.innerHTML = `
-        <div style="font-size:11px;font-weight:800;color:#94a3b8;">(${index + 1}) CHOOSE</div>
-        <div style="font-size:16px;font-weight:900;color:${colorHex};">${upg.name}</div>
-        <div style="font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.2;">${desc}</div>
+        <div class="element-pick-name"><span style="border-bottom:2px solid ${colorHex};padding-bottom:1px;">${schoolName}</span></div>
+        <div class="element-pick-key">${index + 1}</div>
+        ${isAuto ? '<div class="element-pick-auto">AUTO</div>' : ''}
+        <div class="element-pick-body">
+          <div class="element-pick-icon">${iconHtml}</div>
+          <div class="element-pick-preview">${upg.name}</div>
+          ${desc ? `<div class="element-pick-lore upgrade-pick-desc">${desc}</div>` : ''}
+        </div>
       `;
       card.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -110,8 +123,7 @@ export class UpgradePicker {
       if (this.timeLeft <= 0) {
         if (this.interval) { clearInterval(this.interval); this.interval = null; }
         if (!this.active) return;
-        const rand = this.currentUpgrades[Math.floor(Math.random() * this.currentUpgrades.length)];
-        this.choose(rand ? rand.id : null);
+        this.choose(autoUpgrade ? autoUpgrade.id : null);
       }
     }, 100);
   }

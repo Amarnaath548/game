@@ -67,28 +67,32 @@ export class BannerManager {
       wrap.id = 'level-up-toast';
       wrap.innerHTML = `
         <div class="level-up-banner dv-panel">
-          <div class="banner-title">LEVEL UP!</div>
-          <div class="banner-sub">Reached Level ${state.level}</div>
+          <span class="banner-title">LEVEL UP!</span>
+          <span class="banner-sub">Lv ${state.level}</span>
         </div>
       `;
-      (document.getElementById('hud') || document.body).appendChild(wrap);
+      const hud = document.getElementById('hud');
+      (hud || document.body).appendChild(wrap);
+      hud?.classList.add('has-level-up-toast');
       state.el = wrap;
     } else {
       const banner = state.el.querySelector('.level-up-banner');
       const sub = state.el.querySelector('.banner-sub');
-      if (sub) sub.textContent = `Reached Level ${state.level}`;
+      if (sub) sub.textContent = `Lv ${state.level}`;
       if (banner) {
         banner.classList.remove('banner-fade');
         banner.style.animation = 'none';
         void banner.offsetWidth;
         banner.style.animation = '';
       }
+      document.getElementById('hud')?.classList.add('has-level-up-toast');
     }
 
     state.fadeTimer = setTimeout(() => {
       state.el?.querySelector('.level-up-banner')?.classList.add('banner-fade');
       state.removeTimer = setTimeout(() => {
         state.el?.remove();
+        document.getElementById('hud')?.classList.remove('has-level-up-toast');
         state.el = null;
         state.level = 0;
         state.fadeTimer = null;
@@ -145,6 +149,7 @@ export class BannerManager {
     this.container.innerHTML = '';
     this._clearLevelUpTimers();
     this.levelUpState.el?.remove();
+    document.getElementById('hud')?.classList.remove('has-level-up-toast');
     this.levelUpState.el = null;
     this.levelUpState.level = 0;
   }
