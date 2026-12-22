@@ -1,6 +1,6 @@
 import { ELEMENTS, ELEMENT_NAMES, ELEMENT_COLORS, resolveSpell } from '../config/spellRegistry.js';
 import { PALETTE } from '../config/palette.js';
-import { elementIcon } from './icons.js';
+import { elementEmblem, elementRuneRing } from './icons.js';
 import { assetLoader } from '../core/AssetLoader.js';
 
 export class ElementPicker {
@@ -80,7 +80,7 @@ export class ElementPicker {
       const elemIconUrl = assetLoader.getSpellIconUrl(elem);
       const iconHtml = elemIconUrl
         ? `<img src="${elemIconUrl}" alt="${ELEMENT_NAMES[elem]}" />`
-        : elementIcon(elem, 26);
+        : elementEmblem(elem, 40);
 
       const card = document.createElement('div');
       card.className = 'element-pick-card dv-panel';
@@ -90,9 +90,9 @@ export class ElementPicker {
         <div class="element-pick-key">${index + 1}</div>
         ${isAuto ? '<div class="element-pick-auto">AUTO</div>' : ''}
         <div class="element-pick-body">
-          <div class="element-pick-icon">${iconHtml}</div>
-          <div class="element-pick-preview">&rarr;&nbsp;${previewText}</div>
-          ${previewLore ? `<div class="element-pick-lore">${previewLore}</div>` : ''}
+          <div class="element-pick-icon">${elementRuneRing(54)}${iconHtml}</div>
+          <div class="element-pick-preview">${previewText}</div>
+          ${previewLore ? `<div class="element-pick-divider"></div><div class="element-pick-lore">${previewLore}</div>` : ''}
         </div>
       `;
 

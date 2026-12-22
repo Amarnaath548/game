@@ -1,7 +1,7 @@
 import { UPGRADES } from '../config/spellSchools.js';
 import { ELEMENT_COLORS, ELEMENT_NAMES } from '../config/spellRegistry.js';
 import { PALETTE } from '../config/palette.js';
-import { elementIcon } from './icons.js';
+import { elementEmblem, elementRuneRing } from './icons.js';
 import { assetLoader } from '../core/AssetLoader.js';
 
 const UPGRADE_DESCRIPTIONS = {
@@ -85,7 +85,7 @@ export class UpgradePicker {
       const iconUrl = assetLoader.getSpellIconUrl(`${school}_${upg.id}`) || assetLoader.getSpellIconUrl(school);
       const iconHtml = iconUrl
         ? `<img src="${iconUrl}" alt="${upg.name}" />`
-        : elementIcon(school, 26);
+        : elementEmblem(school, 40);
 
       const card = document.createElement('div');
       card.className = 'element-pick-card upgrade-pick-card dv-panel';
@@ -95,9 +95,9 @@ export class UpgradePicker {
         <div class="element-pick-key">${index + 1}</div>
         ${isAuto ? '<div class="element-pick-auto">AUTO</div>' : ''}
         <div class="element-pick-body">
-          <div class="element-pick-icon">${iconHtml}</div>
+          <div class="element-pick-icon">${elementRuneRing(54)}${iconHtml}</div>
           <div class="element-pick-preview">${upg.name}</div>
-          ${desc ? `<div class="element-pick-lore upgrade-pick-desc">${desc}</div>` : ''}
+          ${desc ? `<div class="element-pick-divider"></div><div class="element-pick-lore upgrade-pick-desc">${desc}</div>` : ''}
         </div>
       `;
       card.addEventListener('click', (e) => {

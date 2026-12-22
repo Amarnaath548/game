@@ -74,25 +74,29 @@ export class SpellIndicator {
   update(player) {
     if (!player) return;
     const spell = player.currentSpell || {};
-    const schoolColor = spell.school && ELEMENT_COLORS[spell.school] ? ELEMENT_COLORS[spell.school] : (spell.color || PALETTE.elements.JALA);
-    const colorHex = `#${schoolColor.toString(16).padStart(6, '0')}`;
+    const schoolColorMap = { E: '#7fb069', F: '#f2683c', W: '#35b8d6' };
+    const schoolKey = spell.school || '';
+    const schoolColor = schoolColorMap[schoolKey] || (spell.school && ELEMENT_COLORS[spell.school] ? `#${ELEMENT_COLORS[spell.school].toString(16).padStart(6, '0')}` : '#e3b04b');
+    const colorHex = schoolKey ? schoolColor : (spell.color ? `#${spell.color.toString(16).padStart(6, '0')}` : '#e3b04b');
 
     if (this.nameEl) {
       this.nameEl.textContent = spell.name || (spell.id === 'fist' ? 'Mushti' : '');
-      this.nameEl.style.color = colorHex;
+      this.nameEl.style.color = '#f8fafc';
     }
     if (this.tierEl) {
-      this.tierEl.style.display = spell.tier === 3 ? 'inline-block' : 'none';
-      this.tierEl.style.color = colorHex;
+      this.tierEl.style.display = 'none';
     }
     if (this.sideEl) {
       this.sideEl.style.display = 'none';
     }
 
     if (this.lastColor !== colorHex || this.lastSpellId !== spell.id) {
+      this.container.dataset.school = schoolKey;
+      this.container.style.setProperty('--spell-ring', colorHex);
       if (this.orbEl) {
-        this.orbEl.style.background = '#15172B';
-        this.orbEl.style.border = '2.5px solid #E3B04B';
+        this.orbEl.style.background = '';
+        this.orbEl.style.border = '';
+        this.orbEl.style.boxShadow = '';
         this.orbEl.style.color = colorHex;
         this.orbEl.style.setProperty('--spell-glow', colorHex);
       }
@@ -139,19 +143,14 @@ export class SpellIndicator {
 
     const isReady = cdRatio <= 0.01;
     if (this.orbEl) {
-      if (isReady) {
-        this.orbEl.classList.add('ready');
-        this.orbEl.style.boxShadow = `0 0 16px ${colorHex}, inset 0 0 8px ${colorHex}55`;
-      } else {
-        this.orbEl.classList.remove('ready');
-        this.orbEl.style.boxShadow = 'none';
-      }
+      this.orbEl.classList.toggle('ready', isReady);
+      this.orbEl.style.boxShadow = 'none';
     }
 
     if (this.lastDeg !== sweepDeg) {
       if (this.cdEl) {
-        const sweepColor = cdRatio > 0 ? '#E08A2E' : colorHex;
-        this.cdEl.style.background = `conic-gradient(${sweepColor} ${sweepDeg}deg, rgba(27, 31, 59, 0.9) ${sweepDeg}deg 360deg)`;
+        const sweepColor = colorHex;
+        this.cdEl.style.background = `conic-gradient(${sweepColor} ${sweepDeg}deg, rgba(10, 14, 30, 0.45) ${sweepDeg}deg 360deg)`;
       }
       this.lastDeg = sweepDeg;
     }
@@ -163,7 +162,11 @@ export class SpellIndicator {
     this.lastDeg = -1;
     this.lastScale = 1.0;
     this.lastBadgesHtml = '';
-    if (this.container) this.container.style.transform = 'none';
+    if (this.container) {
+      this.container.style.transform = 'none';
+      this.container.dataset.school = '';
+      this.container.style.removeProperty('--spell-ring');
+    }
     if (this.badgeRow) this.badgeRow.innerHTML = '';
   }
 }

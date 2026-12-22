@@ -127,6 +127,21 @@ export const elementIcon = (elem, size = 14) => {
   return '';
 };
 
+export const elementEmblem = (elem, size = 40) => {
+  let body = '';
+  if (elem === 'E') {
+    body = '<path d="M12 2.5L20 9.5L17.2 19.5L12 21.5L6.8 19.5L4 9.5Z" fill="currentColor"/><path d="M12 2.5L16.5 9.8L12 21.5L7.5 9.8Z" fill="#fff" fill-opacity="0.16"/><path d="M12 7L14.5 11.2L12 16.5L9.5 11.2Z" fill="#fff" fill-opacity="0.22"/>';
+  } else if (elem === 'F') {
+    body = '<path d="M12.4 2c.7 3.8 6.1 5.8 6.1 11.4A6.5 6.5 0 0 1 5.5 13.8c0-2.5 1.4-4.1 2.4-5.7.9 1.6 1.8 1.8 2.2.2.4-1.8.8-3.8 2.3-6.3Z" fill="currentColor"/><path d="M12.1 10.6c.7 1.8 2.8 2.8 2.8 5.2a2.9 2.9 0 0 1-5.8 0c0-1.2.8-2 1.3-2.9.6.8 1.2.8 1.7-2.3Z" fill="#fff" fill-opacity="0.26"/>';
+  } else if (elem === 'W') {
+    body = '<path d="M12 2.3S5.2 9.4 5.2 14.3a6.8 6.8 0 0 0 13.6 0C18.8 9.4 12 2.3 12 2.3Z" fill="currentColor"/><path d="M9.6 11.6a4.2 4.2 0 0 0-.8 3.1c.2 1.4 1.1 2.6 2.3 3.2-1.9-.1-3.5-1.6-3.7-3.6-.1-1.2.7-2.2 2.2-2.7Z" fill="#fff" fill-opacity="0.32"/>';
+  }
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" class="dv-icon element-emblem-svg" aria-hidden="true">${body}</svg>`;
+};
+
+export const elementRuneRing = (size = 54) =>
+  `<svg viewBox="0 0 56 56" width="${size}" height="${size}" class="element-pick-rune" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 3.5" opacity="0.45"/><circle cx="28" cy="28" r="22.5" fill="none" stroke="currentColor" stroke-width="0.7" opacity="0.28"/><circle cx="28" cy="2" r="1.4" fill="currentColor" opacity="0.55"/><circle cx="54" cy="28" r="1.4" fill="currentColor" opacity="0.55"/><circle cx="28" cy="54" r="1.4" fill="currentColor" opacity="0.55"/><circle cx="2" cy="28" r="1.4" fill="currentColor" opacity="0.55"/></svg>`;
+
 export const renderStars = (count, max = 5, size = 13) => {
   let res = '';
   for (let i = 1; i <= max; i++) {

@@ -240,7 +240,7 @@ export class UIManager {
     this.hpFillEl.style.width = `${hpPct}%`;
     this.hpFillEl.classList.toggle('hp-low', isHpLow);
     this.hpFillEl.classList.toggle('hp-critical', isHpCrit);
-    this.hpTextEl.textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
+    this.hpTextEl.textContent = `${Math.ceil(player.hp)}/${player.maxHp}`;
     this.hpTextEl.classList.toggle('hp-low', isHpLow);
     this.hpTextEl.classList.toggle('hp-critical', isHpCrit);
     const statusEl = this.hpFillEl.closest('#player-status');

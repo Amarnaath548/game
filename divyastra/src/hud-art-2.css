@@ -1,38 +1,122 @@
-/* DIVYASTRA HUD ART 2 — Picker parity, toast stacking, spell chip & Astra label */
+/* DIVYASTRA HUD ART 2 — Card inner restyle, toast stacking & non-overlap layout */
 
-/* 1. Tier-2 upgrade picker matches element picker wrapper, row & card.webp layout */
+/* A. Shared picker wrapper & row */
 #element-picker-wrapper, #upgrade-picker-wrapper {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   pointer-events: auto;
   transform: none;
   z-index: 40;
 }
-#upgrade-picker-wrapper .element-picker-row {
+#element-picker-wrapper .element-picker-row, #upgrade-picker-wrapper .element-picker-row {
   display: flex;
-  gap: 14px;
+  gap: 12px;
   justify-content: center;
   align-items: stretch;
   flex-wrap: nowrap;
 }
-#hud .element-pick-card.upgrade-pick-card {
+
+/* School palette & card.webp frame */
+#hud .element-pick-card, #hud .element-pick-card.upgrade-pick-card {
   position: relative;
+  width: 158px;
+  aspect-ratio: 360 / 472;
+  height: auto;
   padding: 0;
   margin: 0;
   background: url('/hud/card.webp') center / 100% 100% no-repeat;
   border: none;
   border-radius: 0;
   box-shadow: none;
+  --school-color: #35b8d6;
+  --school-glow: rgba(53, 184, 214, 0.28);
 }
-.element-pick-lore.upgrade-pick-desc {
-  font-size: 9px;
-  line-height: 1.15;
-  color: #e2e8f0;
-  opacity: 0.88;
-  white-space: normal;
+#hud .element-pick-card[data-elem="E"] { --school-color: #7fb069; --school-glow: rgba(127, 176, 105, 0.28); }
+#hud .element-pick-card[data-elem="F"] { --school-color: #f2683c; --school-glow: rgba(242, 104, 60, 0.28); }
+#hud .element-pick-card[data-elem="W"] { --school-color: #35b8d6; --school-glow: rgba(53, 184, 214, 0.28); }
+#hud .element-pick-card::after { display: none; content: none; }
+
+/* Number badge (top-left) & AUTO badge (top-right) inside cavity */
+#hud .element-pick-key, #hud .element-pick-auto {
+  top: 23%;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 1px 4px;
+  border-radius: 3px;
+  z-index: 3;
+}
+#hud .element-pick-key { left: 13%; color: #f8fafc; background: rgba(10, 14, 30, 0.85); border: 1px solid rgba(227, 176, 75, 0.55); }
+#hud .element-pick-auto { right: 13%; color: #ffd166; background: rgba(227, 176, 75, 0.2); border: 1px solid #e3b04b; }
+
+/* Vertically centred inner area with equal padding */
+#hud .element-pick-body {
+  position: absolute;
+  inset: 22.5% 12% 13%;
+  padding: 4px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  z-index: 1;
+}
+
+/* 40px filled school emblem + 28% radial glow + faint rune-circle ring */
+#hud .element-pick-icon {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--school-color);
+  overflow: visible;
+}
+#hud .element-pick-icon::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--school-glow) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+#hud .element-pick-rune {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  transform: translate(-50%, -50%);
+  color: var(--school-color);
+  pointer-events: none;
+  z-index: 0;
+}
+#hud .element-pick-icon .element-emblem-svg, #hud .element-pick-icon img {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: block;
+  object-fit: contain;
+  z-index: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+/* Spell name: 13px bold white, centred, max 2 lines, balanced */
+#hud .element-pick-preview {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.08;
+  color: #ffffff;
   text-wrap: balance;
+  white-space: normal;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -41,169 +125,74 @@
   text-shadow: 0 1px 2px #000;
 }
 
-/* 5. Picker cards: ~8% narrower and lowered ~12px so bot nameplates stay visible */
-#hud #perk-overlay { top: calc(14% + 12px + env(safe-area-inset-top, 0px)); }
-#hud .element-pick-card { width: 136px; }
-
-/* 2. Compact one-line LEVEL UP! pill at top: 6px; push picker down ~10px when both visible */
-#hud #level-up-toast, #level-up-toast {
-  top: calc(6px + env(safe-area-inset-top, 0px)) !important;
-  max-width: min(240px, 70vw);
-  max-height: none;
-  z-index: 45;
+/* Thin gold divider line between name and description */
+#hud .element-pick-divider {
+  width: 60%;
+  height: 1px;
+  flex-shrink: 0;
+  margin: 1px 0;
+  background: linear-gradient(90deg, transparent, rgba(227, 176, 75, 0.85), transparent);
 }
+
+/* Description: 10px, 85% opacity, centred, up to 3 lines, no single-line "..." */
+#hud .element-pick-lore, #hud .element-pick-lore.upgrade-pick-desc {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #f8fafc;
+  opacity: 0.85;
+  white-space: normal;
+  text-overflow: clip;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 100%;
+  text-shadow: 0 1px 2px #000;
+}
+
+/* Toasts placed cleanly beneath the 26px top pills (no overlap at 740/800/844) */
+#zone-toast, #hud #zone-toast { top: calc(40px + env(safe-area-inset-top, 0px)); font-size: 10px; padding: 3px 12px; }
+#hud #level-up-toast, #level-up-toast { top: calc(38px + env(safe-area-inset-top, 0px)) !important; max-width: min(220px, 68vw); z-index: 45; }
 #hud .level-up-banner, .level-up-banner {
   flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  max-height: 24px;
-  padding: 3px 12px;
+  max-height: 22px;
+  padding: 2px 12px;
   border-radius: 999px;
   white-space: nowrap;
-  background: rgba(15, 23, 42, 0.92);
-  border: 1.5px solid rgba(227, 176, 75, 0.85);
+  background: rgba(10, 14, 30, 0.88);
+  border: 1px solid rgba(227, 176, 75, 0.75);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
 }
 #hud .level-up-banner::before, #hud .level-up-banner::after,
 .level-up-banner::before, .level-up-banner::after { display: none; content: none; }
-#hud .level-up-banner .banner-title, .level-up-banner .banner-title {
-  font-size: 11px;
-  line-height: 1.2;
-  letter-spacing: 0.6px;
-  color: #ffd166;
-  text-shadow: 0 1px 2px #000;
-}
-#hud .level-up-banner .banner-sub, .level-up-banner .banner-sub {
-  font-size: 10px;
-  line-height: 1.2;
-  font-weight: 700;
-  color: #f8fafc;
-  text-shadow: 0 1px 2px #000;
-}
-#hud.has-level-up-toast #perk-overlay,
-#hud:has(#level-up-toast) #perk-overlay {
-  top: calc(14% + 22px + env(safe-area-inset-top, 0px));
-}
+#hud .level-up-banner .banner-title, .level-up-banner .banner-title { font-size: 11px; line-height: 1.1; letter-spacing: 0.6px; color: #ffd166; text-shadow: 0 1px 2px #000; }
+#hud .level-up-banner .banner-sub, .level-up-banner .banner-sub { font-size: 10px; line-height: 1.1; font-weight: 700; color: #f8fafc; text-shadow: 0 1px 2px #000; }
 
-/* 3. Bottom spell chip stacked cleanly 4px above Lv N label, max-width 260px + ellipsis */
-#hud #player-status { gap: 2px 10px; }
-#hud #player-lvl-text, #hud #player-hp-text {
-  height: 14px;
-  line-height: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#hud #player-lvl-text { max-width: 62%; }
-#hud #player-hp-text { flex-shrink: 0; }
-#hud #spell-bar {
-  bottom: calc(54px + env(safe-area-inset-bottom, 0px));
-  max-width: min(260px, calc(100vw - 24px));
-  box-sizing: border-box;
-}
-#hud #spell-panel {
-  max-width: min(260px, calc(100vw - 24px));
-  box-sizing: border-box;
-  overflow: hidden;
-  padding: 4px 10px !important;
-  transform: none;
-}
-#hud #spell-panel > div,
-#hud #spell-panel > div > div:first-child {
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-}
-#hud #spell-name-label {
-  min-width: 0;
-  flex: 0 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11px !important;
-}
-#hud #spell-side-tag, #hud #spell-tier-label, #hud #tapas-indicator {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-#hud #spell-chips-box {
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  flex-wrap: nowrap;
-}
-#hud #spell-chips-box > span {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+/* Picker vertical anchor clears top pills + level-up toast and bottom XP bar */
+#hud #perk-overlay { top: calc(46px + env(safe-area-inset-top, 0px)); }
+#hud.has-level-up-toast #perk-overlay, #hud:has(#level-up-toast) #perk-overlay { top: calc(64px + env(safe-area-inset-top, 0px)); }
 
-/* 4. Spell/Astra label under spell button: max 120px, 9px, centred, ellipsis, >=6px above Dash */
-#hud #spell-indicator {
-  bottom: calc(114px + env(safe-area-inset-bottom, 0px));
-  right: calc(22px + env(safe-area-inset-right, 0px));
-}
-#hud #spell-ind-info {
-  position: absolute !important;
-  bottom: -14px !important;
-  left: auto !important;
-  right: 0 !important;
-  transform: none !important;
-  min-width: 100%;
-  max-width: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center !important;
-  gap: 3px;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  pointer-events: none;
-}
-#hud #spell-ind-name {
-  font-size: 9px !important;
-  line-height: 1.1;
-  min-width: 0;
-  flex: 0 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#hud #spell-ind-tier, #hud #spell-ind-radius {
-  font-size: 8px !important;
-  line-height: 1.1;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
+/* Non-touch spell bar sits cleanly above the slim XP bar */
+#hud #spell-bar { bottom: calc(44px + env(safe-area-inset-bottom, 0px)); max-width: min(260px, calc(100vw - 24px)); box-sizing: border-box; }
+#hud #spell-panel { max-width: min(260px, calc(100vw - 24px)); box-sizing: border-box; overflow: hidden; padding: 4px 10px !important; transform: none; }
+#hud #spell-panel > div, #hud #spell-panel > div > div:first-child { min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; }
+#hud #spell-name-label { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px !important; }
+#hud #spell-chips-box { min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; flex-wrap: nowrap; }
+#hud #spell-chips-box > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Keep perk badges clear of the raised spell button */
-#hud .perk-badge-row {
-  bottom: calc(188px + env(safe-area-inset-bottom, 0px));
-  right: calc(22px + env(safe-area-inset-right, 0px));
-}
-
-/* Compact landscape mobile (844x390, 800x360, 740x340) */
+/* Mobile landscape sizing (844x390, 800x360, 740x340) */
 @media (max-height: 440px), (pointer: coarse) {
   #element-picker-wrapper, #upgrade-picker-wrapper { gap: 4px; }
-  #hud .element-pick-card { width: clamp(96px, 15.6vw, 118px); }
-  #hud #spell-bar { bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
-  #hud #spell-indicator {
-    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
-    right: calc(12px + env(safe-area-inset-right, 0px));
-  }
-  #hud .perk-badge-row {
-    bottom: calc(168px + env(safe-area-inset-bottom, 0px));
-    right: calc(12px + env(safe-area-inset-right, 0px));
-  }
+  #hud .element-pick-card, #hud .element-pick-card.upgrade-pick-card { width: clamp(144px, 19.6vw, 158px); }
 }
 
-/* Narrow portrait safety (360x800): prevent horizontal overflow */
+/* Narrow portrait safety */
 @media (max-width: 480px) {
-  #hud .element-pick-card { width: clamp(92px, 26vw, 118px); }
-  #hud #spell-bar, #hud #spell-panel { max-width: min(260px, calc(100vw - 192px)); }
+  #hud .element-pick-card, #hud .element-pick-card.upgrade-pick-card { width: clamp(102px, 29vw, 132px); }
+  #hud #spell-bar, #hud #spell-panel { max-width: min(260px, calc(100vw - 170px)); }
 }
