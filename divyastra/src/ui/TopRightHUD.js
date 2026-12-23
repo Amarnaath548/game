@@ -23,7 +23,7 @@ export class TopRightHUD {
         </div>
       </div>
       <div class="top-subrow">
-        <div class="badge badge-zone dv-panel" id="zone-badge">ZONE: <span id="zone-status">Safe</span> &bull; <span id="zone-countdown" style="color:#E3B04B;">Next shrink 0:25</span></div>
+        <div class="badge badge-zone dv-panel" id="zone-badge"><span class="zone-prefix">ZONE: </span><span id="zone-status">Safe</span> &bull; <span id="zone-countdown" style="color:#E3B04B;"><span class="zone-cd-prefix">Next shrink </span>0:25</span></div>
         <button id="hud-mute-btn" class="fs-btn hud-mute-btn" title="Toggle Sound">${iconSpeaker(14)}</button>
       </div>
     `;
@@ -60,6 +60,7 @@ export class TopRightHUD {
     const zSys = zoneSysParam || activeZoneSystem || (typeof window !== 'undefined' ? window.__zoneSys : null);
     if (this.zoneCountdownEl && zSys) {
       let text = '';
+      let html = null;
       if (zSys.isEndless && endlessMgr) {
         text = `TIER ${endlessMgr.currentTier} \u2022 ${formatEndlessTime(endlessMgr.elapsed)}`;
       } else if (zSys.isShrinking()) {
@@ -69,9 +70,11 @@ export class TopRightHUD {
         const m = Math.floor(t / 60);
         const s = (t % 60).toString().padStart(2, '0');
         text = `Next shrink ${m}:${s}`;
+        html = `<span class="zone-cd-prefix">Next shrink </span>${m}:${s}`;
       }
       if (text !== this.lastCountdownText) {
-        this.zoneCountdownEl.textContent = text;
+        if (html !== null) this.zoneCountdownEl.innerHTML = html;
+        else this.zoneCountdownEl.textContent = text;
         this.lastCountdownText = text;
       }
     }
@@ -84,6 +87,6 @@ export class TopRightHUD {
     this.lastCountdownText = '';
     if (this.gemsEl) this.gemsEl.textContent = '0';
     if (this.killsEl) this.killsEl.textContent = '0';
-    if (this.zoneCountdownEl) this.zoneCountdownEl.textContent = 'Next shrink 0:25';
+    if (this.zoneCountdownEl) this.zoneCountdownEl.innerHTML = '<span class="zone-cd-prefix">Next shrink </span>0:25';
   }
 }

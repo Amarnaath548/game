@@ -81,7 +81,7 @@ body.using-touch #spell-bar {
     right: calc(10px + env(safe-area-inset-right, 0px));
     flex-direction: row;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     flex-wrap: nowrap;
   }
 
@@ -89,7 +89,7 @@ body.using-touch #spell-bar {
   .top-subrow {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     flex-wrap: nowrap;
   }
 

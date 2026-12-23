@@ -20,7 +20,7 @@
 
 #hud .perk-card {
   position: relative;
-  width: clamp(104px, 17vw, 128px);
+  width: clamp(94px, 15.3vw, 115px);
   aspect-ratio: 360 / 472;
   height: auto;
   min-height: 0;

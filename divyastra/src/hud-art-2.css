@@ -21,7 +21,7 @@
 /* School palette & card.webp frame */
 #hud .element-pick-card, #hud .element-pick-card.upgrade-pick-card {
   position: relative;
-  width: 158px;
+  width: 142px;
   aspect-ratio: 360 / 472;
   height: auto;
   padding: 0;
@@ -154,14 +154,14 @@
 
 /* Toasts placed cleanly beneath the 26px top pills (no overlap at 740/800/844) */
 #zone-toast, #hud #zone-toast { top: calc(40px + env(safe-area-inset-top, 0px)); font-size: 10px; padding: 3px 12px; }
-#hud #level-up-toast, #level-up-toast { top: calc(38px + env(safe-area-inset-top, 0px)) !important; max-width: min(220px, 68vw); z-index: 45; }
+#hud #level-up-toast, #level-up-toast { top: calc(34px + env(safe-area-inset-top, 0px)) !important; max-width: min(220px, 68vw); z-index: 45; }
 #hud .level-up-banner, .level-up-banner {
   flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  max-height: 22px;
-  padding: 2px 12px;
+  max-height: 18px;
+  padding: 1px 10px;
   border-radius: 999px;
   white-space: nowrap;
   background: rgba(10, 14, 30, 0.88);
@@ -174,8 +174,8 @@
 #hud .level-up-banner .banner-sub, .level-up-banner .banner-sub { font-size: 10px; line-height: 1.1; font-weight: 700; color: #f8fafc; text-shadow: 0 1px 2px #000; }
 
 /* Picker vertical anchor clears top pills + level-up toast and bottom XP bar */
-#hud #perk-overlay { top: calc(46px + env(safe-area-inset-top, 0px)); }
-#hud.has-level-up-toast #perk-overlay, #hud:has(#level-up-toast) #perk-overlay { top: calc(64px + env(safe-area-inset-top, 0px)); }
+#hud #perk-overlay { top: calc(34px + env(safe-area-inset-top, 0px)); }
+#hud.has-level-up-toast #perk-overlay, #hud:has(#level-up-toast) #perk-overlay { top: calc(52px + env(safe-area-inset-top, 0px)); }
 
 /* Non-touch spell bar sits cleanly above the slim XP bar */
 #hud #spell-bar { bottom: calc(44px + env(safe-area-inset-bottom, 0px)); max-width: min(260px, calc(100vw - 24px)); box-sizing: border-box; }
@@ -188,7 +188,7 @@
 /* Mobile landscape sizing (844x390, 800x360, 740x340) */
 @media (max-height: 440px), (pointer: coarse) {
   #element-picker-wrapper, #upgrade-picker-wrapper { gap: 4px; }
-  #hud .element-pick-card, #hud .element-pick-card.upgrade-pick-card { width: clamp(144px, 19.6vw, 158px); }
+  #hud .element-pick-card, #hud .element-pick-card.upgrade-pick-card { width: clamp(130px, 17.6vw, 142px); }
 }
 
 /* Narrow portrait safety */
