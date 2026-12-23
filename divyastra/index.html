@@ -228,11 +228,11 @@
     <div id="top-right-hud">
       <div class="top-counters">
         <div class="top-counter-pill dv-panel" id="counter-gems">
-          <img src="./lobby/icon_gem.png" class="counter-currency-img" alt="Gems" />
+          <img src="/hud/ic_gem.webp" class="counter-currency-img" alt="Gems" draggable="false" />
           <span id="match-gems-count" class="counter-num">0</span>
         </div>
         <div class="top-counter-pill dv-panel" id="counter-kills" title="Victories" aria-label="Victories">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18v3h6v-3"/><path d="M5 12c0-4.4 3.1-8 7-8s7 3.6 7 8c0 3.2-1.8 5.7-4 6.8V18H9v.8C6.8 17.7 5 15.2 5 12z"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/></svg>
+          <img src="/hud/ic_skull.webp" class="counter-currency-img" alt="Victories" draggable="false" />
           <span id="match-kills-count" class="counter-num">0</span>
         </div>
       </div>
@@ -257,10 +257,10 @@
     <!-- BOTTOM-CENTER SPELL STATUS PANEL -->
     <div id="spell-bar"></div>
     <!-- BOTTOM-RIGHT ROUND SPELL INDICATOR (64px) -->
-    <div id="spell-indicator">
+    <div id="spell-indicator" data-mode="mushti">
       <div id="spell-ind-cd" class="spell-ind-cd">
         <div id="spell-ind-orb" class="spell-ind-orb">
-          <span id="spell-ind-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg></span>
+          <span id="spell-ind-icon"><img src="/hud/ic_fist.webp" class="hud-btn-icon" alt="Mushti" draggable="false" /></span>
         </div>
       </div>
     </div>
@@ -272,7 +272,7 @@
     <div id="left-base" class="joystick-base"><div id="left-knob" class="joystick-knob"></div></div>
     <div id="right-base" class="joystick-base"><div id="right-knob" class="joystick-knob"></div></div>
     <div id="crosshair"></div>
-    <div id="dash-btn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>DASH</span></div>
+    <div id="dash-btn"><img src="/hud/ic_bolt.webp" class="hud-btn-icon" alt="" draggable="false" /><span>DASH</span></div>
   </div>
 
   <!-- MATCH END MODAL -->

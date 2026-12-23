@@ -1,6 +1,6 @@
 import { activeZoneSystem } from '../systems/ZoneSystem.js';
 import { formatEndlessTime } from '../config/endless.js';
-import { iconSkull, iconSpeaker } from './icons.js';
+import { iconSpeaker } from './icons.js';
 
 export class TopRightHUD {
   constructor(containerEl = null) {
@@ -14,11 +14,11 @@ export class TopRightHUD {
     this.container.innerHTML = `
       <div class="top-counters">
         <div class="top-counter-pill dv-panel" id="counter-gems">
-          <img src="./lobby/icon_gem.png" class="counter-currency-img" alt="Gems" />
+          <img src="/hud/ic_gem.webp" class="counter-currency-img" alt="Gems" draggable="false" />
           <span id="match-gems-count" class="counter-num">0</span>
         </div>
         <div class="top-counter-pill dv-panel" id="counter-kills" title="Victories" aria-label="Victories">
-          ${iconSkull(14)}
+          <img src="/hud/ic_skull.webp" class="counter-currency-img" alt="Victories" draggable="false" />
           <span id="match-kills-count" class="counter-num">0</span>
         </div>
       </div>
