@@ -176,7 +176,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: #0d0e15; f
 .player-banner .banner-title { text-shadow: 0 1px 2px rgba(255, 255, 255, 0.4); }
 .bot-banner .banner-title { text-shadow: 0 2px 5px rgba(0, 0, 0, 0.95); }
 .banner-sub { font-size: 13px; font-weight: 700; opacity: 0.95; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
-.match-start-banner { display: flex; flex-direction: column; align-items: center; padding: 6px 20px; border-radius: 12px; background: rgba(15, 23, 42, 0.92); border: 2px solid #eab308; box-shadow: 0 10px 25px rgba(0,0,0,0.7); animation: bannerPopIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.match-start-banner { position: fixed; top: calc(44px + env(safe-area-inset-top, 0px)); left: 0; right: 0; margin: 0 auto; width: max-content; max-width: calc(100vw - 24px); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 16px; border-radius: 10px; background: rgba(15, 23, 42, 0.92); border: 1.5px solid #eab308; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65); pointer-events: none; z-index: 95; animation: bannerPopIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.match-start-banner .banner-title { font-family: 'Yatra One', cursive, sans-serif; font-size: 13px; line-height: 1.1; color: #E3B04B; letter-spacing: 0.8px; text-shadow: 0 0 10px rgba(227, 176, 75, 0.6); }
+.match-start-banner .banner-sub { font-size: 9px; line-height: 1.1; font-weight: 700; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.8px; }
 .banner-fade { opacity: 0; transform: scale(0.9); transition: all 0.4s ease-out; }
 @keyframes bannerPopIn { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1.0); opacity: 1; } }
 

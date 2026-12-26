@@ -130,13 +130,14 @@ export class BannerManager {
   }
 
   showMatchStartBanner(levelName, difficultyName) {
+    document.querySelectorAll('.match-start-banner').forEach((n) => n.remove());
     const el = document.createElement('div');
     el.className = 'match-start-banner dv-panel';
     el.innerHTML = `
-      <div class="banner-title" style="font-family:'Yatra One',cursive,sans-serif;font-size:18px;color:#E3B04B;letter-spacing:1px;text-shadow:0 0 12px rgba(227,176,75,0.6);">${levelName}</div>
-      <div class="banner-sub" style="font-size:11px;font-weight:700;color:#e2e8f0;text-transform:uppercase;letter-spacing:1px;">Difficulty: ${difficultyName}</div>
+      <div class="banner-title">${levelName}</div>
+      <div class="banner-sub">Difficulty: ${difficultyName}</div>
     `;
-    this.container.appendChild(el);
+    document.body.appendChild(el);
     setTimeout(() => {
       el.classList.add('banner-fade');
       setTimeout(() => el.remove(), 400);
@@ -147,6 +148,7 @@ export class BannerManager {
     this.killHistory = {};
     this.lastZoneSafe = null;
     this.container.innerHTML = '';
+    document.querySelectorAll('.match-start-banner').forEach((n) => n.remove());
     this._clearLevelUpTimers();
     this.levelUpState.el?.remove();
     document.getElementById('hud')?.classList.remove('has-level-up-toast');

@@ -27,24 +27,24 @@
   flex-wrap: nowrap;
 }
 
-/* Gems / kills pills: 104x26 (420:106 ratio), icon over left socket, value right-aligned */
+/* Gems / kills pills: 108x27 (420x106), icon in left ~22% socket, value centred in plate */
 #hud #counter-gems, #hud #counter-kills {
   position: relative;
-  width: 104px;
-  height: 26px;
-  aspect-ratio: 420 / 106;
-  padding: 0 11px 0 28px;
+  width: 108px;
+  min-width: 108px;
+  height: 27px;
+  padding: 0 9px 0 45px; /* 8% right, 42% left of 108px pill (flex % uses parent) */
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   background: url('/hud/pill.webp') center / 100% 100% no-repeat;
   white-space: nowrap;
 }
 #hud #counter-gems .counter-currency-img,
 #hud #counter-kills .counter-currency-img {
   position: absolute;
-  left: 13%;
+  left: 11.5%;
   top: 50%;
   transform: translate(-50%, -50%);
   width: 22%;
@@ -53,21 +53,23 @@
   pointer-events: none;
 }
 #hud .counter-num {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1;
   color: #ffffff;
-  text-align: right;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
   text-shadow: 0 1px 2px #000, 0 0 3px rgba(0, 0, 0, 0.9);
 }
+#hud .counter-num.digits-3 { font-size: 11px; }
 
-/* Zone banner: 640:68 ratio at 26px height (~245px wide), lotus ends clear via 14% padding */
+/* Zone banner: 190x26, lotus ends clear via 16% padding (30px of 190px) */
 #hud #zone-badge {
   height: 26px;
-  width: 245px;
-  aspect-ratio: 640 / 68;
-  padding: 0 34px; /* 14% of 245px banner width (parent-relative % breaks in flex) */
-  gap: 3px;
+  width: 190px;
+  padding: 0 30px; /* 16% of 190px banner width (parent-relative % breaks in flex) */
+  gap: 4px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -83,28 +85,26 @@
   text-overflow: ellipsis;
 }
 
-/* Sound button: btn_spell at 30px with ic_sound centred at 55% */
+/* Sound button: btn_spell at 36px with ic_sound centred at 62% */
 #hud .top-subrow .hud-mute-btn {
   position: relative;
-  width: 30px;
-  height: 30px;
-  min-width: 30px;
-  min-height: 30px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
   padding: 0;
   flex-shrink: 0;
   background: url('/hud/btn_spell.webp') center / contain no-repeat;
   color: transparent;
 }
-#hud .top-subrow .hud-mute-btn svg {
-  display: none;
-}
+#hud .top-subrow .hud-mute-btn svg { display: none; }
 #hud .top-subrow .hud-mute-btn::before {
   content: '';
   position: absolute;
   inset: 0;
   margin: auto;
-  width: 55%;
-  height: 55%;
+  width: 62%;
+  height: 62%;
   background: url('/hud/ic_sound.webp') center / contain no-repeat;
   pointer-events: none;
 }

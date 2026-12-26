@@ -105,6 +105,13 @@ export class ZoneSystem {
     return Math.max(0, duration - this.phaseTime);
   }
 
+  getPhaseTimeRemaining() {
+    const currentPhase = STORM_PHASES[this.currentPhaseIndex];
+    if (!currentPhase) return 0;
+    const duration = currentPhase.duration * (getDifficulty()?.zoneTimeMult ?? 1.0);
+    return Math.max(0, duration - this.phaseTime);
+  }
+
   getSafeDistance(x, z) {
     const dist = Math.hypot(x - this.centerX, z - this.centerZ);
     return this.currentRadius - dist;

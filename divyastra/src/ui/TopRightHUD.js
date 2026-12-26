@@ -23,18 +23,20 @@ export class TopRightHUD {
         </div>
       </div>
       <div class="top-subrow">
-        <div class="badge badge-zone dv-panel" id="zone-badge"><span class="zone-prefix">ZONE: </span><span id="zone-status">Safe</span> &bull; <span id="zone-countdown" style="color:#E3B04B;"><span class="zone-cd-prefix">Next shrink </span>0:25</span></div>
+        <div class="badge badge-zone dv-panel" id="zone-badge"><span id="zone-status">Safe</span><span id="zone-sep">&bull;</span><span id="zone-countdown">0:25</span></div>
         <button id="hud-mute-btn" class="fs-btn hud-mute-btn" title="Toggle Sound">${iconSpeaker(14)}</button>
       </div>
     `;
     this.gemsEl = this.container.querySelector('#match-gems-count');
     this.killsEl = this.container.querySelector('#match-kills-count');
     this.zoneStatusEl = this.container.querySelector('#zone-status');
+    this.zoneSepEl = this.container.querySelector('#zone-sep');
     this.zoneCountdownEl = this.container.querySelector('#zone-countdown');
     this.muteBtn = this.container.querySelector('#hud-mute-btn');
     this.lastGems = -1;
     this.lastKills = -1;
     this.lastSafe = null;
+    this.lastShrinking = null;
     this.lastCountdownText = '';
   }
 
@@ -42,39 +44,54 @@ export class TopRightHUD {
     if (player) {
       const gems = player.gemsCollected || 0;
       if (this.lastGems !== gems) {
-        if (this.gemsEl) this.gemsEl.textContent = `${gems}`;
+        if (this.gemsEl) {
+          this.gemsEl.textContent = `${gems}`;
+          this.gemsEl.classList.toggle('digits-3', gems >= 100);
+        }
         this.lastGems = gems;
       }
       const kills = player.kills || 0;
       if (this.lastKills !== kills) {
-        if (this.killsEl) this.killsEl.textContent = `${kills}`;
+        if (this.killsEl) {
+          this.killsEl.textContent = `${kills}`;
+          this.killsEl.classList.toggle('digits-3', kills >= 100);
+        }
         this.lastKills = kills;
       }
     }
-    if (this.zoneStatusEl && this.lastSafe !== isSafe) {
-      this.zoneStatusEl.textContent = isSafe ? 'Safe' : 'STORM';
-      this.zoneStatusEl.style.color = isSafe ? '#E3B04B' : '#C8431E';
-      this.lastSafe = isSafe;
-    }
 
     const zSys = zoneSysParam || activeZoneSystem || (typeof window !== 'undefined' ? window.__zoneSys : null);
+    const shrinking = !!(zSys && !zSys.isEndless && zSys.isShrinking());
+    const fmtTime = (sec) => {
+      const t = Math.max(0, Math.ceil(sec));
+      return `${Math.floor(t / 60)}:${(t % 60).toString().padStart(2, '0')}`;
+    };
+
+    if (this.zoneStatusEl && (this.lastSafe !== isSafe || this.lastShrinking !== shrinking)) {
+      const hideStatus = shrinking || !!(zSys?.isEndless && endlessMgr);
+      this.zoneStatusEl.style.display = hideStatus ? 'none' : '';
+      if (this.zoneSepEl) this.zoneSepEl.style.display = hideStatus ? 'none' : '';
+      if (!hideStatus) {
+        this.zoneStatusEl.textContent = isSafe ? 'Safe' : 'STORM';
+        this.zoneStatusEl.style.color = isSafe ? '#E3B04B' : '#C8431E';
+      }
+      this.lastSafe = isSafe;
+      this.lastShrinking = shrinking;
+    }
+
     if (this.zoneCountdownEl && zSys) {
       let text = '';
-      let html = null;
       if (zSys.isEndless && endlessMgr) {
-        text = `TIER ${endlessMgr.currentTier} \u2022 ${formatEndlessTime(endlessMgr.elapsed)}`;
-      } else if (zSys.isShrinking()) {
-        text = 'Shrinking...';
+        text = `T${endlessMgr.currentTier} \u2022 ${formatEndlessTime(endlessMgr.elapsed)}`;
+      } else if (shrinking) {
+        const left = zSys.getPhaseTimeRemaining ? zSys.getPhaseTimeRemaining() : 0;
+        text = `Shrink ${fmtTime(left)}`;
       } else {
-        const t = Math.max(0, Math.ceil(zSys.getTimeUntilNextShrink()));
-        const m = Math.floor(t / 60);
-        const s = (t % 60).toString().padStart(2, '0');
-        text = `Next shrink ${m}:${s}`;
-        html = `<span class="zone-cd-prefix">Next shrink </span>${m}:${s}`;
+        text = fmtTime(zSys.getTimeUntilNextShrink());
       }
       if (text !== this.lastCountdownText) {
-        if (html !== null) this.zoneCountdownEl.innerHTML = html;
-        else this.zoneCountdownEl.textContent = text;
+        this.zoneCountdownEl.textContent = text;
+        this.zoneCountdownEl.style.color = shrinking ? '#fbbf24' : '#ffffff';
         this.lastCountdownText = text;
       }
     }
@@ -84,9 +101,25 @@ export class TopRightHUD {
     this.lastGems = -1;
     this.lastKills = -1;
     this.lastSafe = null;
+    this.lastShrinking = null;
     this.lastCountdownText = '';
-    if (this.gemsEl) this.gemsEl.textContent = '0';
-    if (this.killsEl) this.killsEl.textContent = '0';
-    if (this.zoneCountdownEl) this.zoneCountdownEl.innerHTML = '<span class="zone-cd-prefix">Next shrink </span>0:25';
+    if (this.gemsEl) {
+      this.gemsEl.textContent = '0';
+      this.gemsEl.classList.remove('digits-3');
+    }
+    if (this.killsEl) {
+      this.killsEl.textContent = '0';
+      this.killsEl.classList.remove('digits-3');
+    }
+    if (this.zoneStatusEl) {
+      this.zoneStatusEl.style.display = '';
+      this.zoneStatusEl.textContent = 'Safe';
+      this.zoneStatusEl.style.color = '#E3B04B';
+    }
+    if (this.zoneSepEl) this.zoneSepEl.style.display = '';
+    if (this.zoneCountdownEl) {
+      this.zoneCountdownEl.textContent = '0:25';
+      this.zoneCountdownEl.style.color = '#ffffff';
+    }
   }
 }
